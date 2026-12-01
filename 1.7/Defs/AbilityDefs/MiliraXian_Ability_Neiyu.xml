@@ -180,9 +180,6 @@
                 <moodThought>MX_Neiyu_FlowerBlessedThought</moodThought>
                 <buffDurationTicks>1800</buffDurationTicks>
                 <includeCaster>true</includeCaster>
-                <areaEffecterDefName>MXNL_ForFeatherCastingCircle</areaEffecterDefName>
-                <areaFleckDefName>MXNL_ForFeatherCircle</areaFleckDefName>
-                <areaFleckScale>1.0</areaFleckScale>
             </li>
             <li Class="MiliraXian.Characters.Neiyu.Cultivation.CompProperties_AbilityNeiyuCultivationInfo" />
         </comps>

@@ -10,6 +10,7 @@ using Verse;
 using Verse.AI;
 using Verse.Sound;
 using MiliraXian.Characters.Common;
+using MiliraXian.Characters.Common.Vfx.Emitter;
 
 namespace MiliraXian.Characters.Neiyu
 {
@@ -367,9 +368,6 @@ namespace MiliraXian.Characters.Neiyu
         public ThoughtDef moodThought;
         public int buffDurationTicks = 18000;
         public bool includeCaster = true;
-        public string areaEffecterDefName = "MXNL_ForFeatherCastingCircle";
-        public string areaFleckDefName = "MXNL_ForFeatherCircle";
-        public float areaFleckScale = 1f;
 
         public CompProperties_AbilityNeiyuFlowerBless()
         {
@@ -379,6 +377,9 @@ namespace MiliraXian.Characters.Neiyu
 
     public class CompAbilityEffect_NeiyuFlowerBless : CompAbilityEffect
     {
+        private static readonly Color PreviewColor = new(0.58f, 0.88f, 1f);
+        private Stance_Warmup visualStance;
+        private VfxEmitterHandle warmupVisual;
         private new CompProperties_AbilityNeiyuFlowerBless Props => (CompProperties_AbilityNeiyuFlowerBless)props;
 
         private float Radius => CultivationService.AbilityValues(parent.pawn, parent.def)?.radius is >= 0f and var value ? value : Props.radius;
@@ -412,8 +413,55 @@ namespace MiliraXian.Characters.Neiyu
             return false;
         }
 
+        public override void CompTick()
+        {
+            base.CompTick();
+            UpdateWarmupVisual();
+        }
+
+        public override void PostExposeData()
+        {
+            base.PostExposeData();
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+                LongEventHandler.ExecuteWhenFinished(UpdateWarmupVisual);
+        }
+
+        private void UpdateWarmupVisual()
+        {
+            Pawn caster = parent.pawn;
+            if (!caster.Spawned || parent.verb.WarmupStance is not { } stance ||
+                NeiyuPowerBalance.AbilitiesDisabled || !stance.focusTarg.Cell.InBounds(caster.Map))
+            {
+                EndWarmupVisual();
+                return;
+            }
+
+            if (visualStance != stance || (!warmupVisual.IsNone && warmupVisual.Host.Map != caster.Map))
+            {
+                EndWarmupVisual();
+                visualStance = stance;
+                warmupVisual = NeiyuPrayerEmitter.Play(caster.Map, NeiyuVisualDefOf.MX_NY_PrayerHeld,
+                    VfxAnchor.At(stance.focusTarg.Cell), NeiyuPrayerPhase.Warmup, Radius,
+                    caster.thingIDNumber, stance.startedTick, Find.TickManager.TicksGame + stance.ticksLeft + 1);
+                if (caster.CurJob?.ability == parent)
+                    caster.jobs.curDriver?.AddFinishAction(_ =>
+                    {
+                        if (visualStance == stance) EndWarmupVisual();
+                    });
+            }
+            warmupVisual.Host?.Maintain(warmupVisual);
+        }
+
+        private void EndWarmupVisual()
+        {
+            warmupVisual.Host?.Destroy(warmupVisual);
+            warmupVisual = default;
+            visualStance = null;
+        }
+
         public override void Apply(LocalTargetInfo target, LocalTargetInfo dest)
         {
+            EndWarmupVisual();
             if (NeiyuPowerBalance.AbilitiesDisabled)
             {
                 return;
@@ -429,20 +477,13 @@ namespace MiliraXian.Characters.Neiyu
             }
 
             IntVec3 center = target.Cell;
-            bool usingUnityVfx = MiliraXian.Characters.Common.CharacterUnityVfxRuntime.TryPlayWorld(
-                MiliraXian.Characters.Common.CharacterUnityVfxKind.NeiyuFlowerCircle,
-                map,
-                center,
-                Mathf.Max(0.1f, Props.areaFleckScale),
-                66);
-            if (!usingUnityVfx)
-            {
-                NeiyuFlowerSwordSkillUtility.PlayEffecterAt(map, center, Props.areaEffecterDefName, 1f);
-                NeiyuFlowerSwordSkillUtility.PlayFleckAt(map, center, Props.areaFleckDefName, Props.areaFleckScale);
-            }
-
+            float radius = Radius;
+            int now = Find.TickManager.TicksGame;
+            int seed = caster.thingIDNumber ^ now;
+            NeiyuPrayerEmitter.Play(map, NeiyuVisualDefOf.MX_NY_PrayerBloom, VfxAnchor.At(center),
+                NeiyuPrayerPhase.Bloom, radius, seed, now);
             int affected = 0;
-            HashSet<Pawn> pawns = NeiyuFlowerSwordSkillUtility.CollectPawnsInRadius(map, center, Radius);
+            HashSet<Pawn> pawns = NeiyuFlowerSwordSkillUtility.CollectPawnsInRadius(map, center, radius);
             foreach (Pawn pawn in pawns)
             {
                 if (!Props.includeCaster && pawn == caster)
@@ -478,7 +519,7 @@ namespace MiliraXian.Characters.Neiyu
                 return;
             }
 
-            GenDraw.DrawRadiusRing(target.Cell, Radius, Color.green);
+            GenDraw.DrawRadiusRing(target.Cell, Radius, PreviewColor);
         }
 
         private void ApplyBlessToPawn(Pawn caster, Pawn pawn, int durationTicks)
@@ -515,6 +556,7 @@ namespace MiliraXian.Characters.Neiyu
             {
                 pawn.needs.mood.thoughts.memories.TryGainMemoryFast(Props.moodThought);
             }
+            NeiyuPrayerEmitter.PlayRecipient(pawn, caster.thingIDNumber, Find.TickManager.TicksGame);
         }
 
         private static bool IsMechanoid(Pawn pawn)

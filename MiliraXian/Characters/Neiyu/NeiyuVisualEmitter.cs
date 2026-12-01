@@ -21,6 +21,9 @@ public static class NeiyuVisualDefOf
     public static VfxDef MX_NY_ThunderWarmup;
     public static VfxDef MX_NY_SwordFlashes;
     public static VfxDef MX_NY_WarpFeather;
+    public static VfxDef MX_NY_PrayerHeld;
+    public static VfxDef MX_NY_PrayerBloom;
+    public static VfxDef MX_NY_PrayerRecipient;
 
     static NeiyuVisualDefOf() => DefOfHelper.EnsureInitializedInCtor(typeof(NeiyuVisualDefOf));
 }
