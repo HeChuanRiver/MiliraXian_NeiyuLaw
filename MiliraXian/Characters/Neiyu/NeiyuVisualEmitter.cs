@@ -24,6 +24,10 @@ public static class NeiyuVisualDefOf
     public static VfxDef MX_NY_PrayerHeld;
     public static VfxDef MX_NY_PrayerBloom;
     public static VfxDef MX_NY_PrayerRecipient;
+    public static VfxDef MX_NY_BarrageCharge;
+    public static VfxDef MX_NY_BarrageRelease;
+    public static VfxDef MX_NY_BarrageFlight;
+    public static VfxDef MX_NY_BarrageImpact;
 
     static NeiyuVisualDefOf() => DefOfHelper.EnsureInitializedInCtor(typeof(NeiyuVisualDefOf));
 }

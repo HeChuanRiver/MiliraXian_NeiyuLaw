@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ShaderDef>
+    <defName>MX_NeiyuBarrageLight</defName>
+    <shaderProgram>
+      <vertexShaderFileName>MX_NeiyuBarrageLight.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>MX_NeiyuBarrageLight.frag.glsl</fragmentShaderFileName>
+      <blendMode>Additive</blendMode>
+      <depthWrite>false</depthWrite>
+      <cullMode>None</cullMode>
+      <renderQueue>3191</renderQueue>
+    </shaderProgram>
+  </ShaderDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef Name="MX_NY_BarrageCast" Abstract="True">
+    <emitterClass>MiliraXian.Characters.Neiyu.NeiyuBarrageCastEmitter</emitterClass>
+    <fadeOutSeconds>0</fadeOutSeconds>
+    <capacity>72</capacity>
+    <passes>
+      <li>
+        <name>wings</name>
+        <renderer>Ribbon</renderer>
+        <texture>Common/WorldArcaneStrike/neiyu_halo_vfx/SoftGlow</texture>
+        <shaderDef>MoteGlow</shaderDef>
+        <particleGroup>0</particleGroup>
+        <ribbon>
+          <normalizeU>true</normalizeU>
+          <ribbonIdChannel>strip</ribbonIdChannel>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteOverhead</altitude>
+        </ribbon>
+      </li>
+      <li>
+        <name>feathers</name>
+        <renderer>Sprite</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_NeiyuBarrageLight</shaderDef>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup>
+        <bloomIntensity>0.7</bloomIntensity>
+        <instanceMesh>quad</instanceMesh>
+        <instanceVectors>3</instanceVectors>
+        <particleGroup>1</particleGroup>
+        <sprite>
+          <frameChannel>shape</frameChannel>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteOverhead</altitude>
+        </sprite>
+      </li>
+    </passes>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_NY_BarrageCast">
+    <defName>MX_NY_BarrageCharge</defName>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_NY_BarrageCast">
+    <defName>MX_NY_BarrageRelease</defName>
+    <requireMaintain>false</requireMaintain>
+    <lifetimeSeconds>0.58</lifetimeSeconds>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+    <defName>MX_NY_BarrageFlight</defName>
+    <emitterClass>MiliraXian.Characters.Neiyu.NeiyuBarrageArrowEmitter</emitterClass>
+    <fadeOutSeconds>0</fadeOutSeconds>
+    <capacity>1</capacity>
+    <passes>
+      <li>
+        <name>trail</name>
+        <renderer>Sprite</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_NeiyuBarrageLight</shaderDef>
+        <instanceMesh>quad</instanceMesh>
+        <instanceVectors>3</instanceVectors>
+        <particleGroup>1</particleGroup>
+        <sprite>
+          <quadSize>(1, 3.2)</quadSize>
+          <frameChannel>shape</frameChannel>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteOverheadLow</altitude>
+        </sprite>
+      </li>
+    </passes>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+    <defName>MX_NY_BarrageImpact</defName>
+    <emitterClass>MiliraXian.Characters.Neiyu.NeiyuBarrageArrowEmitter</emitterClass>
+    <requireMaintain>false</requireMaintain>
+    <lifetimeSeconds>0.55</lifetimeSeconds>
+    <fadeOutSeconds>0</fadeOutSeconds>
+    <capacity>8</capacity>
+    <passes>
+      <li>
+        <name>fragments</name>
+        <renderer>Sprite</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_NeiyuBarrageLight</shaderDef>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup>
+        <bloomIntensity>0.44</bloomIntensity>
+        <instanceMesh>quad</instanceMesh>
+        <instanceVectors>3</instanceVectors>
+        <particleGroup>1</particleGroup>
+        <sprite>
+          <frameChannel>shape</frameChannel>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteOverhead</altitude>
+        </sprite>
+      </li>
+    </passes>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+</Defs>
