@@ -25,6 +25,9 @@ public static class NeiyuVisualDefOf
     public static VfxDef MX_NY_FlowerArrayRecipient;
     public static VfxDef MX_NY_PrayerBloom;
     public static VfxDef MX_NY_ToxinBloom;
+    public static VfxDef MX_NY_SkyfallGround;
+    public static VfxDef MX_NY_SkyfallFlight;
+    public static VfxDef MX_NY_SkyfallImpact;
     public static VfxDef MX_NY_BarrageCharge;
     public static VfxDef MX_NY_BarrageRelease;
     public static VfxDef MX_NY_BarrageFlight;

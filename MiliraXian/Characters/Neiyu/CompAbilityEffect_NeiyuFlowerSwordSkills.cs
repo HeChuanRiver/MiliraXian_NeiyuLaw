@@ -10,6 +10,7 @@ using Verse;
 using Verse.AI;
 using Verse.Sound;
 using MiliraXian.Characters.Common;
+using MiliraXian.Characters.Common.Vfx;
 using MiliraXian.Characters.Common.Vfx.Emitter;
 
 namespace MiliraXian.Characters.Neiyu
@@ -319,7 +320,7 @@ namespace MiliraXian.Characters.Neiyu
             float t = 1f;
             if (state.stageEndTick > state.stageStartTick)
             {
-                t = Mathf.Clamp01((now - state.stageStartTick) / (float)(state.stageEndTick - state.stageStartTick));
+                t = Mathf.Clamp01(VisualClock.TicksSince(state.stageStartTick) / (state.stageEndTick - state.stageStartTick));
             }
 
             var h = state.stage switch
@@ -648,25 +649,12 @@ namespace MiliraXian.Characters.Neiyu
         public int ascendVisualTicks = 8;
         public int descendVisualTicks = 16;
         public int ascentPulseIntervalTicks = 2;
-        public int warningPulseIntervalTicks = 3;
         public int descendPulseIntervalTicks = 2;
         public bool lockCasterDuringSkyfall = true;
-        public string warningEffectDefName = "Skip_EntryNoDelay";
-        public string warningFleckDefName = "PsycastAreaEffect";
-        public float warningFleckScale = 1.1f;
-        public string effectBDefName = "ImpactSmallDustCloud";
-        public string effectCDefName = "Skip_ExitNoDelay";
-        public string launchFleckDefName = "PsycastSkipFlashEntry";
-        public string landFleckDefName = "ExplosionFlash";
         public float launchWeaponScale = 2f;
         public float landWeaponScale = 2.6f;
         public float launchWeaponAngle = 90f;
         public float landWeaponAngle = -90f;
-        public string takeoffGroundEffectDefName = "MXNL_Effecter_Skyfall_FlyBeginGround";
-        public string ascentTrailFleckDefName = "MXNL_Skyfall_FlyBegin_F";
-        public float ascentTrailFleckScale = 3.2f;
-        public float ascentTrailOffsetX = 0f;
-        public float ascentTrailOffsetZ = 8f;
         public string impactSoundDefName = "Thunder_OnMap";
         public float landingScreenShake = 0.16f;
         public int landingScreenShakeTicks = 20;
@@ -708,6 +696,10 @@ namespace MiliraXian.Characters.Neiyu
         private int stageStartTick = -1;
         private int stageEndTick = -1;
         private int lastPulseTick = -99999;
+        private Stance_Warmup visualStance;
+        private Map visualMap;
+        private VfxEmitterHandle groundVisual;
+        private VfxEmitterHandle flightVisual;
 
         public override bool ShouldHideGizmo
         {
@@ -791,6 +783,8 @@ namespace MiliraXian.Characters.Neiyu
             Scribe_Values.Look(ref stageEndTick, "mxnl_skyfall_stageEndTick", -1);
             Scribe_Values.Look(ref lastPulseTick, "mxnl_skyfall_lastPulseTick", -99999);
             stage = (SkyfallStage)stageInt;
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+                LongEventHandler.ExecuteWhenFinished(RestoreVisuals);
         }
 
         public override void Apply(LocalTargetInfo target, LocalTargetInfo dest)
@@ -821,7 +815,7 @@ namespace MiliraXian.Characters.Neiyu
 
             landingCell = FindLandingCell(map, targetCell, caster);
             BeginStage(SkyfallStage.Ascending, Props.ascendVisualTicks);
-            NeiyuSkyfallVisualTracker.BeginAscent(caster, stageStartTick, stageEndTick);
+            ShowStageVisuals(caster, map);
 
             if (Props.lockCasterDuringSkyfall && caster.stances != null && caster.stances.stunner != null)
             {
@@ -829,22 +823,6 @@ namespace MiliraXian.Characters.Neiyu
                 caster.stances.stunner.StunFor(lockTicks, caster, addBattleLog: false, showMote: false);
             }
 
-            bool usingUnityTakeoff = MiliraXian.Characters.Common.CharacterUnityVfxRuntime.TryPlayWorld(
-                MiliraXian.Characters.Common.CharacterUnityVfxKind.NeiyuSkyfallTakeoff,
-                map,
-                originCell,
-                1f,
-                Mathf.Max(16, Props.ascendVisualTicks + 12));
-            if (!usingUnityTakeoff)
-            {
-                NeiyuFlowerSwordSkillUtility.PlayEffecterAt(map, originCell, Props.takeoffGroundEffectDefName, 1f);
-                if (!Props.ascentTrailFleckDefName.NullOrEmpty())
-                {
-                    Vector3 originPos = originCell.ToVector3Shifted();
-                    Vector3 trailPos = originPos + new Vector3(Props.ascentTrailOffsetX, 0f, Props.ascentTrailOffsetZ);
-                    NeiyuFlowerSwordSkillUtility.PlayFleckAt(map, trailPos, Props.ascentTrailFleckDefName, Props.ascentTrailFleckScale);
-                }
-            }
             NeiyuWeaponVisualHooks.Notify(caster, "SwordSkyfall_TakeoffTipUp", originCell, Props.launchWeaponScale, Props.launchWeaponAngle);
         }
 
@@ -854,7 +832,7 @@ namespace MiliraXian.Characters.Neiyu
 
             if (NeiyuPowerBalance.AbilitiesDisabled)
             {
-                if (stage != SkyfallStage.None)
+                if (stage != SkyfallStage.None || visualStance != null)
                 {
                     ClearStage();
                 }
@@ -863,6 +841,7 @@ namespace MiliraXian.Characters.Neiyu
 
             if (stage == SkyfallStage.None)
             {
+                UpdateWarmupVisual();
                 return;
             }
 
@@ -875,6 +854,17 @@ namespace MiliraXian.Characters.Neiyu
             }
 
             int now = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            if (caster.Spawned)
+            {
+                if (visualMap != map)
+                    ShowStageVisuals(caster, map);
+                groundVisual.Host?.Maintain(groundVisual);
+                flightVisual.Host?.Maintain(flightVisual);
+            }
+            else if (visualMap != null)
+            {
+                ClearVisuals();
+            }
 
             switch (stage)
             {
@@ -900,6 +890,88 @@ namespace MiliraXian.Characters.Neiyu
             GenDraw.DrawRadiusRing(target.Cell, CurrentRadius, Color.red);
         }
 
+        private void RestoreVisuals()
+        {
+            Pawn caster = parent.pawn;
+            if (!caster.Spawned || NeiyuPowerBalance.AbilitiesDisabled)
+                return;
+
+            if (stage == SkyfallStage.None)
+                UpdateWarmupVisual();
+            else if (originCell.IsValid && landingCell.IsValid && Find.TickManager.TicksGame < stageEndTick)
+                ShowStageVisuals(caster, caster.Map);
+        }
+
+        private void UpdateWarmupVisual()
+        {
+            Pawn caster = parent.pawn;
+            if (!caster.Spawned || parent.verb.WarmupStance is not { } stance)
+            {
+                if (visualStance != null) ClearVisuals();
+                return;
+            }
+
+            if (visualStance != stance || visualMap != caster.Map)
+            {
+                ClearVisuals();
+                visualStance = stance;
+                visualMap = caster.Map;
+                groundVisual = NeiyuSkyfallEmitter.Play(visualMap, VfxAnchor.Follow(caster), NeiyuSkyfallEffect.Warmup, 1.25f,
+                    caster.thingIDNumber ^ stance.startedTick, stance.startedTick, Find.TickManager.TicksGame + stance.ticksLeft + 1);
+                if (caster.CurJob?.ability == parent)
+                    caster.jobs.curDriver?.AddFinishAction(_ =>
+                    {
+                        if (visualStance == stance) ClearVisuals();
+                    });
+            }
+            groundVisual.Host?.Maintain(groundVisual);
+        }
+
+        private void ShowStageVisuals(Pawn caster, Map map)
+        {
+            ClearVisuals();
+            if (!caster.Spawned)
+                return;
+
+            visualMap = map;
+            int seed = unchecked(caster.thingIDNumber * 397) ^ stageStartTick;
+            if (stage == SkyfallStage.Ascending)
+            {
+                NeiyuSkyfallVisualTracker.BeginAscent(caster, stageStartTick, stageEndTick);
+                groundVisual = NeiyuSkyfallEmitter.Play(map, VfxAnchor.At(originCell), NeiyuSkyfallEffect.Takeoff, 1.65f,
+                    seed, stageStartTick, stageEndTick);
+                flightVisual = NeiyuSkyfallEmitter.Play(map, VfxAnchor.Follow(caster), NeiyuSkyfallEffect.Ascent, 0f,
+                    seed, stageStartTick, stageEndTick);
+                return;
+            }
+
+            bool descending = stage == SkyfallStage.Descending;
+            int warningStart = descending ? stageStartTick - Mathf.Max(1, Props.warningDelayTicks) : stageStartTick;
+            int warningEnd = descending ? stageEndTick : stageEndTick + Mathf.Max(1, Props.descendVisualTicks);
+            groundVisual = NeiyuSkyfallEmitter.Play(map, VfxAnchor.At(landingCell), NeiyuSkyfallEffect.Warning, ImpactRadius,
+                unchecked(caster.thingIDNumber * 397) ^ warningStart, warningStart, warningEnd);
+            if (descending)
+            {
+                NeiyuSkyfallVisualTracker.BeginDescending(caster, stageStartTick, stageEndTick);
+                flightVisual = NeiyuSkyfallEmitter.Play(map, VfxAnchor.Follow(caster), NeiyuSkyfallEffect.Dive, 0f,
+                    seed, stageStartTick, stageEndTick);
+            }
+            else
+            {
+                NeiyuSkyfallVisualTracker.BeginWarning(caster, stageStartTick, stageEndTick);
+            }
+        }
+
+        private void ClearVisuals()
+        {
+            groundVisual.Host?.Destroy(groundVisual);
+            flightVisual.Host?.Destroy(flightVisual);
+            groundVisual = default;
+            flightVisual = default;
+            visualStance = null;
+            visualMap = null;
+        }
+
         private void TickAscending(Pawn caster, Map map, int now)
         {
             int interval = Mathf.Max(1, Props.ascentPulseIntervalTicks);
@@ -913,51 +985,16 @@ namespace MiliraXian.Characters.Neiyu
             if (now >= stageEndTick)
             {
                 BeginStage(SkyfallStage.Warning, Props.warningDelayTicks);
-                NeiyuSkyfallVisualTracker.BeginWarning(caster, stageStartTick, stageEndTick);
-                bool usingUnityWarning = MiliraXian.Characters.Common.CharacterUnityVfxRuntime.TryPlayWorld(
-                    MiliraXian.Characters.Common.CharacterUnityVfxKind.NeiyuSkyfallWarning,
-                    map,
-                    landingCell,
-                    Mathf.Max(0.1f, ImpactRadius / 3f),
-                    Mathf.Max(1, Props.warningDelayTicks));
-                if (!usingUnityWarning)
-                {
-                    NeiyuFlowerSwordSkillUtility.PlayEffecterAt(map, landingCell, Props.warningEffectDefName, 1f);
-                    NeiyuFlowerSwordSkillUtility.PlayFleckAt(map, landingCell, Props.warningFleckDefName, Props.warningFleckScale);
-                }
+                ShowStageVisuals(caster, map);
                 NeiyuWeaponVisualHooks.Notify(caster, "SwordSkyfall_TargetWarning", landingCell, Props.landWeaponScale, Props.landWeaponAngle);
             }
         }
 
         private void TickWarning(Pawn caster, Map map, int now)
         {
-            int interval = Mathf.Max(1, Props.warningPulseIntervalTicks);
-            if (now - lastPulseTick >= interval)
-            {
-                if (!MiliraXian.Characters.Common.CharacterUnityVfxRuntime.IsAvailable(
-                        MiliraXian.Characters.Common.CharacterUnityVfxKind.NeiyuSkyfallWarning))
-                {
-                    float pulse = 0.95f + 0.55f * Mathf.Abs(Mathf.Sin((now - stageStartTick) * 0.35f));
-                    NeiyuFlowerSwordSkillUtility.PlayFleckAt(map, landingCell, Props.warningFleckDefName, Props.warningFleckScale * pulse);
-                    if ((now - stageStartTick) % (interval * 2) == 0)
-                    {
-                        NeiyuFlowerSwordSkillUtility.PlayEffecterAt(map, landingCell, Props.warningEffectDefName, 1f);
-                    }
-                }
-                lastPulseTick = now;
-            }
-
             if (now >= stageEndTick)
             {
                 BeginStage(SkyfallStage.Descending, Props.descendVisualTicks);
-                NeiyuSkyfallVisualTracker.BeginDescending(caster, stageStartTick, stageEndTick);
-                MiliraXian.Characters.Common.CharacterUnityVfxRuntime.TryPlayWorld(
-                    MiliraXian.Characters.Common.CharacterUnityVfxKind.NeiyuSkyfallImpact,
-                    map,
-                    landingCell,
-                    Mathf.Max(0.1f, ImpactRadius / 3f),
-                    Mathf.Max(1, Props.descendVisualTicks + 30));
-
                 IntVec3 dropCell = FindLandingCell(map, landingCell, caster);
                 if (caster.Spawned && caster.MapHeld == map && dropCell.IsValid && dropCell.InBounds(map) && dropCell != caster.Position)
                 {
@@ -965,6 +1002,7 @@ namespace MiliraXian.Characters.Neiyu
                     caster.Notify_Teleported();
                 }
                 landingCell = dropCell;
+                ShowStageVisuals(caster, map);
             }
         }
 
@@ -974,12 +1012,6 @@ namespace MiliraXian.Characters.Neiyu
             if (now - lastPulseTick >= interval)
             {
                 float progress = StageProgress(now);
-                if (!MiliraXian.Characters.Common.CharacterUnityVfxRuntime.IsAvailable(
-                        MiliraXian.Characters.Common.CharacterUnityVfxKind.NeiyuSkyfallImpact))
-                {
-                    float scale = Mathf.Lerp(1.6f, 0.95f, progress);
-                    NeiyuFlowerSwordSkillUtility.PlayFleckAt(map, landingCell, Props.landFleckDefName, scale);
-                }
                 NeiyuWeaponVisualHooks.Notify(caster, "SwordSkyfall_DescendLoop", landingCell, Mathf.Lerp(Props.landWeaponScale + 0.5f, Props.landWeaponScale, progress), Props.landWeaponAngle);
                 lastPulseTick = now;
             }
@@ -1013,6 +1045,7 @@ namespace MiliraXian.Characters.Neiyu
 
         private void ClearStage()
         {
+            ClearVisuals();
             Pawn caster = parent != null ? parent.pawn : null;
             if (caster != null)
             {
@@ -1058,9 +1091,9 @@ namespace MiliraXian.Characters.Neiyu
 
         private void DoImpact(Pawn caster, Map map, IntVec3 center)
         {
-            NeiyuFlowerSwordSkillUtility.PlayEffecterAt(map, center, Props.effectBDefName, 1f);
-            NeiyuFlowerSwordSkillUtility.PlayFleckAt(map, center, Props.landFleckDefName, 1.4f);
-            NeiyuFlowerSwordSkillUtility.PlayEffecterAt(map, center, Props.effectCDefName, 1f);
+            int now = Find.TickManager.TicksGame;
+            NeiyuSkyfallEmitter.Play(map, VfxAnchor.At(center), NeiyuSkyfallEffect.Impact, ImpactRadius,
+                unchecked(caster.thingIDNumber * 397) ^ now, now, now + 46);
             NeiyuWeaponVisualHooks.Notify(caster, "SwordSkyfall_LandTipDown", center, Props.landWeaponScale, Props.landWeaponAngle);
 
             if (!Props.impactSoundDefName.NullOrEmpty())

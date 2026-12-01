@@ -272,30 +272,16 @@
                 <ascendVisualTicks>8</ascendVisualTicks>
                 <warningDelayTicks>36</warningDelayTicks>
                 <descendVisualTicks>16</descendVisualTicks>
-                <warningPulseIntervalTicks>2</warningPulseIntervalTicks>
-                <warningEffectDefName>Skip_EntryNoDelay</warningEffectDefName>
-                <warningFleckDefName>PsycastAreaEffect</warningFleckDefName>
-                <warningFleckScale>1.45</warningFleckScale>
-                <effectBDefName>ImpactSmallDustCloud</effectBDefName>
-                <effectCDefName>Skip_ExitNoDelay</effectCDefName>
-                <launchFleckDefName>PsycastSkipFlashEntry</launchFleckDefName>
-                <landFleckDefName>ExplosionFlash</landFleckDefName>
-                <!-- TODO: weapon draw interface tuning -->
                 <launchWeaponScale>2.0</launchWeaponScale>
                 <landWeaponScale>2.6</landWeaponScale>
                 <launchWeaponAngle>90</launchWeaponAngle>
                 <landWeaponAngle>-90</landWeaponAngle>
-                <takeoffGroundEffectDefName>MXNL_Effecter_Skyfall_FlyBeginGround</takeoffGroundEffectDefName>
-                <ascentTrailFleckDefName>MXNL_Skyfall_FlyBegin_F</ascentTrailFleckDefName>
-                <ascentTrailFleckScale>1.15</ascentTrailFleckScale>
-                <ascentTrailOffsetX>0</ascentTrailOffsetX>
-                <ascentTrailOffsetZ>8</ascentTrailOffsetZ>
                 <impactSoundDefName>Thunder_OnMap</impactSoundDefName>
                 <landingScreenShake>0.16</landingScreenShake>
                 <landingScreenShakeTicks>20</landingScreenShakeTicks>
                 <landingDustBurstCount>16</landingDustBurstCount>
                 <landingDustRadius>2.8</landingDustRadius>
-                <landingDustScale>2.2</landingDustScale>
+                <landingDustScale>1.35</landingDustScale>
             </li>
             <li Class="MiliraXian.Characters.Neiyu.Cultivation.CompProperties_AbilityNeiyuCultivationInfo" />
         </comps>

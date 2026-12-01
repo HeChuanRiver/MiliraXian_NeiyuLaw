@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ShaderDef>
+    <defName>MX_NeiyuSkyfall</defName>
+    <shaderProgram>
+      <vertexShaderFileName>Transparent.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>MX_NeiyuSkyfall.frag.glsl</fragmentShaderFileName>
+      <transparent>true</transparent>
+      <depthWrite>false</depthWrite>
+      <cullMode>None</cullMode>
+      <renderQueue>2900</renderQueue>
+    </shaderProgram>
+  </ShaderDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef Name="MX_NY_SkyfallField" Abstract="True">
+    <emitterClass>MiliraXian.Characters.Neiyu.NeiyuSkyfallEmitter</emitterClass>
+    <fadeOutSeconds>0</fadeOutSeconds>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef Name="MX_NY_SkyfallGroundField" ParentName="MX_NY_SkyfallField" Abstract="True">
+    <passes>
+      <li>
+        <name>ground</name>
+        <renderer>Field</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_NeiyuSkyfall</shaderDef>
+        <field>
+          <sizeFromRadius>true</sizeFromRadius>
+          <radiusPadding>2.4</radiusPadding>
+          <radiusChannel>radius</radiusChannel>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteLow</altitude>
+          <sizeUniform>_FieldSize</sizeUniform>
+          <bindings>
+            <li><uniform>_Timing</uniform><vecChannel>skyfallTiming</vecChannel></li>
+            <li><uniform>_Phase</uniform><channel>skyfallPhase</channel></li>
+            <li><uniform>_Radius</uniform><channel>radius</channel></li>
+          </bindings>
+        </field>
+      </li>
+    </passes>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_NY_SkyfallGroundField">
+    <defName>MX_NY_SkyfallGround</defName>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_NY_SkyfallField">
+    <defName>MX_NY_SkyfallFlight</defName>
+    <passes>
+      <li>
+        <name>blade</name>
+        <renderer>Field</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_NeiyuSkyfall</shaderDef>
+        <field>
+          <quadSize>(4.6, 6)</quadSize>
+          <extraHeight>4</extraHeight>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteOverhead</altitude>
+          <sizeUniform>_FieldSize</sizeUniform>
+          <bindings>
+            <li><uniform>_Timing</uniform><vecChannel>skyfallTiming</vecChannel></li>
+            <li><uniform>_Phase</uniform><channel>skyfallPhase</channel></li>
+            <li><uniform>_Radius</uniform><channel>radius</channel></li>
+          </bindings>
+        </field>
+      </li>
+    </passes>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_NY_SkyfallGroundField">
+    <defName>MX_NY_SkyfallImpact</defName>
+    <requireMaintain>false</requireMaintain>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+</Defs>
