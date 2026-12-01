@@ -186,8 +186,9 @@ internal sealed class NeiyuBarrageCastEmitter : NeiyuBarrageEmitter
 
 internal sealed class NeiyuBarrageArrowEmitter : NeiyuBarrageEmitter
 {
+    private const int MinImpactRingTicks = 24;
     private int flightFrame;
-    private int impactTick, impactTicks;
+    private int impactTick, burstTicks;
     private float angle, phase;
     private bool accented, hit, shield;
 
@@ -195,7 +196,7 @@ internal sealed class NeiyuBarrageArrowEmitter : NeiyuBarrageEmitter
     {
         base.Reset(effect, anchor, version, nowTick, position);
         flightFrame = -1;
-        impactTicks = 0;
+        burstTicks = 0;
     }
 
     internal void PushFlight(Vector3 head, Quaternion rotation, float distance, bool accent, int seed)
@@ -214,7 +215,7 @@ internal sealed class NeiyuBarrageArrowEmitter : NeiyuBarrageEmitter
         VfxEmitterHandle handle = Spawn(map, NeiyuVisualDefOf.MX_NY_BarrageImpact, VfxAnchor.At(position));
         if (handle.Host == null || !handle.Host.TryGetEmitter(handle, out NeiyuBarrageArrowEmitter emitter)) return;
         emitter.impactTick = Find.TickManager.TicksGame;
-        emitter.impactTicks = accent ? 32 : shield || hit ? 23 : 11;
+        emitter.burstTicks = accent ? 32 : shield || hit ? 23 : 11;
         emitter.angle = rotation;
         emitter.phase = (seed & 255) * (Mathf.PI / 128f);
         emitter.accented = accent;
@@ -224,24 +225,32 @@ internal sealed class NeiyuBarrageArrowEmitter : NeiyuBarrageEmitter
 
     internal override bool Advance(float deltaSeconds, int nowTick, Map map)
     {
-        if (impactTicks == 0)
+        if (burstTicks == 0)
         {
             if (flightFrame != Time.frameCount) Count = 0;
             return base.Advance(deltaSeconds, nowTick, map);
         }
 
         Count = 0;
-        if (!base.Advance(deltaSeconds, nowTick, map) || nowTick >= impactTick + impactTicks) return false;
+        int ringTicks = Mathf.Max(MinImpactRingTicks, burstTicks);
+        if (!base.Advance(deltaSeconds, nowTick, map) || nowTick >= impactTick + ringTicks) return false;
         if (!Visible(map, Position, 4)) return true;
 
-        float age = Mathf.Clamp01(VisualClock.TicksSince(impactTick) / impactTicks);
+        float ticks = VisualClock.TicksSince(impactTick);
+        float ringAge = Mathf.Clamp01(ticks / ringTicks);
+        float ringSpread = ringAge * (2f - ringAge);
+        float ringFade = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.16f, 1f, ringAge));
+        float ringSize = Mathf.Lerp(0.72f, accented ? 3.5f : 3.1f, ringSpread);
+        float ringLight = accented ? 0.92f : shield ? 0.82f : 0.57f;
+        Sprite(Shape.Ring, Position, ringSize, angle, Color.Lerp(Ice, White, 0.32f), ringFade * ringLight);
+
+        if (ticks >= burstTicks) return true;
+        float age = Mathf.Clamp01(ticks / burstTicks);
         float strength = accented ? 1f : shield ? 0.82f : hit ? 0.70f : 0.38f;
         float fade = (1f - age) * (1f - age);
         float spread = age * (2f - age);
         Color tint = shield ? Ice : Color.Lerp(Ice, Pink, phase / (2f * Mathf.PI));
         Sprite(Shape.Flash, Position, (1.5f + age * 0.75f) * strength, angle, tint, fade * strength);
-        if (accented || shield)
-            Sprite(Shape.Ring, Position, (0.70f + 2.8f * spread) * strength, angle, tint, (1f - age) * strength);
 
         int count = accented ? 6 : hit || shield ? 3 : 1;
         for (int i = 0; i < count; i++)
