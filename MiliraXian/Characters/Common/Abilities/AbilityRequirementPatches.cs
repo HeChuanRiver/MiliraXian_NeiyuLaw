@@ -52,8 +52,6 @@ namespace MiliraXian.Characters.Common.Abilities
                 return;
             }
 
-            // The only checkpoint the AI and script paths cross; the gizmo filter below covers
-            // the player's path.
             AbilityRequirement unmet = AbilityRequirementUtility.FirstUnmet(__instance);
             if (unmet != null)
             {

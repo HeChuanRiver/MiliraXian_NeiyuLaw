@@ -204,7 +204,7 @@ public class Projectile_MingyuanTimeBurnWave : Projectile
                 DamageInfo hit = new(DamageDef, DamageAmount * MingyuanUtility.GetEmberSkillDamageFactor(caster), ArmorPenetration, direction.AngleFlat(),
                     caster, intendedTarget: intendedTarget.Thing);
                 DamageWorker.DamageResult result = MingyuanUtility.ApplyDamageWithoutLifeBurn(pawn, hit);
-                if (result != null && !result.deflected)
+                if (result is { deflected: false, totalDamageDealt: > 0f })
                 {
                     hits++;
                     if (MingyuanTimeBurnUtility.CanAge(pawn))

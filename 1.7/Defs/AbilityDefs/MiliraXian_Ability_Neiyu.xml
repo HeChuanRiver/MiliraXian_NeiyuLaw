@@ -53,7 +53,7 @@
     <AbilityDef>
         <defName>MX_Neiyu_ThunderMarkedStorm</defName>
         <label>雷锁印域</label>
-        <description>使用【灵能法则】的能力，经过一段时间的吟唱后，无视视野可在30格半径内选定一定范围的非同派系单位。对其增加标记。&#10;对于拥有标记的目标，将会受到雷击。雷击总量固定，标记越多则对单个目标的雷击次数越少。&#10;每击造成无视护甲伤害和 EMP 伤害。二级起可点燃目标。&#10;&#10;雷霆是大自然的伟力，也可净化邪祟。霓羽小时候最畏惧打雷，现在则对于此招格外钟爱。</description>
+        <description>使用【灵能法则】的能力，经过一段时间的吟唱后，无视视野可在30格半径内选定一定范围的非同派系单位。对其增加标记。&#10;每个被标记的目标受到的雷击次数等于雷击预算除以目标数，向上取整。&#10;每击造成无视护甲伤害和 EMP 伤害。二级起可点燃目标。&#10;&#10;雷霆是大自然的伟力，也可净化邪祟。霓羽小时候最畏惧打雷，现在则对于此招格外钟爱。</description>
         <iconPath>MiliraXianNeiyu/UI/MX_Neiyu_ThunderMarkedStorm</iconPath>
 
         <category>MX_NeiyuSkill</category>
@@ -94,7 +94,7 @@
             </li>
             <li Class="MiliraXian.Characters.Neiyu.Cultivation.CompProperties_AbilityNeiyuCultivationInfo" />
         </comps>
-        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Thunder1</perk></li></requirements></li></modExtensions>
+        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><checkAtActivation>true</checkAtActivation><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Thunder1</perk></li></requirements></li></modExtensions>
     </AbilityDef>
 
     <AbilityDef>
@@ -139,7 +139,7 @@
             </li>
             <li Class="MiliraXian.Characters.Neiyu.Cultivation.CompProperties_AbilityNeiyuCultivationInfo" />
         </comps>
-        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Barrage1</perk></li></requirements></li></modExtensions>
+        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><checkAtActivation>true</checkAtActivation><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Barrage1</perk></li></requirements></li></modExtensions>
     </AbilityDef>
 
     <AbilityDef>
@@ -183,7 +183,7 @@
             </li>
             <li Class="MiliraXian.Characters.Neiyu.Cultivation.CompProperties_AbilityNeiyuCultivationInfo" />
         </comps>
-        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Blessing1</perk></li></requirements></li></modExtensions>
+        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><checkAtActivation>true</checkAtActivation><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Blessing1</perk></li></requirements></li></modExtensions>
     </AbilityDef>
 
     <AbilityDef>
@@ -225,7 +225,7 @@
             </li>
             <li Class="MiliraXian.Characters.Neiyu.Cultivation.CompProperties_AbilityNeiyuCultivationInfo" />
         </comps>
-        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Toxin1</perk></li></requirements></li></modExtensions>
+        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><checkAtActivation>true</checkAtActivation><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Toxin1</perk></li></requirements></li></modExtensions>
     </AbilityDef>
 
     <AbilityDef>
@@ -285,7 +285,7 @@
             </li>
             <li Class="MiliraXian.Characters.Neiyu.Cultivation.CompProperties_AbilityNeiyuCultivationInfo" />
         </comps>
-        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Skyfall1</perk></li></requirements></li></modExtensions>
+        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><checkAtActivation>true</checkAtActivation><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Skyfall1</perk></li></requirements></li></modExtensions>
     </AbilityDef>
 
     <AbilityDef>
@@ -334,7 +334,7 @@
             </li>
             <li Class="MiliraXian.Characters.Neiyu.Cultivation.CompProperties_AbilityNeiyuCultivationInfo" />
         </comps>
-        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Execution1</perk></li></requirements></li></modExtensions>
+        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><checkAtActivation>true</checkAtActivation><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Execution1</perk></li></requirements></li></modExtensions>
     </AbilityDef>
 
 </Defs>

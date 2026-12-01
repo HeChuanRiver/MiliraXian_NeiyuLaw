@@ -1,4 +1,5 @@
 using MiliraXian.CharacterLib;
+using MiliraXian.Characters.Common;
 using MiliraXian.Characters.Neiyu;
 using Verse;
 
@@ -23,8 +24,8 @@ namespace MiliraXian.Characters.Zhaoli
         public override void CompPostPostAdd(DamageInfo? dinfo) => ZhaoliSCMActivity.Sync(Pawn);
         public override void CompPostPostRemoved()
         {
-            ZhaoliSCMActivity.Sync(Pawn);
             NeiyuSpecialPawnIntegration.TryRegister(Pawn);
+            GameComponent_SpecialPawnPrimaryCultureConversion.NotifyPawnAvailable(Pawn);
         }
         public override void CompExposeData()
         {

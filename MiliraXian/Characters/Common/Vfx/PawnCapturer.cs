@@ -269,5 +269,14 @@ namespace MiliraXian.Characters.Common.Vfx
             }
             expired.Clear();
         }
+
+        internal void ReleaseAll()
+        {
+            foreach (Entry entry in entries.Values)
+                if (entry.texture != null) RenderTexture.ReleaseTemporary(entry.texture);
+            entries.Clear();
+            byPose.Clear();
+            expired.Clear();
+        }
     }
 }

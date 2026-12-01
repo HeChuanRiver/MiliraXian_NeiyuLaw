@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using MiliraXian.CharacterLib;
 using HarmonyLib;
 using MiliraXian.Characters.Mingyuan;
@@ -12,23 +11,14 @@ namespace MiliraXian.Characters.Neiyu
 {
     internal static class NeiyuSpecialPawnIntegration
     {
-        public const int ValidationIntervalTicks = 600;
-
         public static void TryRegister(Pawn pawn)
         {
-            if (pawn == null || pawn.DestroyedOrNull())
-            {
-                return;
-            }
-
-            if (!IsSupportedSpecialPawn(pawn))
-            {
-                return;
-            }
+            if (CharacterSCM.Registry == null || pawn == null || pawn.DestroyedOrNull()
+                || !IsSupportedSpecialPawn(pawn)) return;
 
             ZhaoliSCMActivity.Sync(pawn);
 
-            if (!SpecialPawnCoreStateRepair.EnsureValidState(pawn, pawn.Spawned, logRepair: true) || pawn.Dead)
+            if (pawn.Dead)
             {
                 return;
             }
@@ -49,37 +39,11 @@ namespace MiliraXian.Characters.Neiyu
             }
         }
 
-        public static void AuditAllPlayerSpecialPawns(System.Action<Pawn> observer = null)
+        internal static void RegisterExistingPlayerPawns()
         {
-            List<Pawn> pawns = PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_OfPlayerFaction;
-            for (int index = 0; index < pawns.Count; index++)
-            {
-                AuditPawn(pawns[index], observer);
-            }
-
-            if (Find.WorldPawns == null)
-            {
-                return;
-            }
-
-            foreach (Pawn pawn in Find.WorldPawns.AllPawnsAlive)
-            {
-                if (pawn?.Faction == Faction.OfPlayer)
-                {
-                    AuditPawn(pawn, observer);
-                }
-            }
-        }
-
-        private static void AuditPawn(Pawn pawn, System.Action<Pawn> observer)
-        {
-            if (pawn == null || pawn.Faction != Faction.OfPlayer || !IsSupportedSpecialPawn(pawn))
-            {
-                return;
-            }
-
-            TryRegister(pawn);
-            observer?.Invoke(pawn);
+            if (Current.ProgramState != ProgramState.Playing || CharacterSCM.Registry == null) return;
+            foreach (Pawn pawn in PawnsFinder.AllMapsWorldAndTemporary_Alive.ToArray())
+                if (pawn.Faction == Faction.OfPlayer) TryRegister(pawn);
         }
 
         private static bool IsSupportedSpecialPawn(Pawn pawn)
@@ -98,10 +62,6 @@ namespace MiliraXian.Characters.Neiyu
             }
 
             SpecialPawnCoreStateRepair.EnsureValidState(pawn, includeSpawnComponents: false, logRepair: true);
-        }
-
-        internal static void ClearRuntimeState()
-        {
         }
     }
 
@@ -146,6 +106,12 @@ namespace MiliraXian.Characters.Neiyu
 
         public override void LoadedGame()
         {
+            foreach (Pawn pawn in PawnsFinder.AllMapsWorldAndTemporary_Alive.ToArray())
+            {
+                if (pawn.Faction != Faction.OfPlayer) continue;
+                NeiyuSpecialPawnIntegration.TryRegister(pawn);
+                GameComponent_SpecialPawnPrimaryCultureConversion.NotifyPawnAvailable(pawn);
+            }
             if (neiyuTraitsMigrated && neiyuCultivationMigrated) return;
             // A one-time upgrade for pre-trait saves, including caravans/world pawns.
             // Generation uses CharacterIdentityExtension; this is not another ongoing repair loop.

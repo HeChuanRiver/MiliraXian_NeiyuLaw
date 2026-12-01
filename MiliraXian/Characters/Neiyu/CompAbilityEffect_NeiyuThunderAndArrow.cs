@@ -29,6 +29,8 @@ namespace MiliraXian.Characters.Neiyu
         private Stance_Warmup visualStance;
         private VfxEmitterHandle warmupVisual;
 
+        public override bool CanCast => !NeiyuPowerBalance.AbilitiesDisabled && !ShouldHideGizmo;
+
         private new CompProperties_AbilityNeiyuArrowBarrage Props
         {
             get { return (CompProperties_AbilityNeiyuArrowBarrage)props; }

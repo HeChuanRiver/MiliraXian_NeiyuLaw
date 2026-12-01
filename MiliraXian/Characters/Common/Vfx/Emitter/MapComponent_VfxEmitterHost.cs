@@ -167,6 +167,7 @@ namespace MiliraXian.Characters.Common.Vfx.Emitter
                 slot = freeSlots[freeSlots.Count - 1];
                 freeSlots.RemoveAt(freeSlots.Count - 1);
                 VfxEmitter reused = slots[slot];
+                int version = reused.Version + 1;
                 // A slot may have served a different def whose emitter class differs; in that case
                 // the pooled object is useless and a fresh one takes its place.
                 if (reused.GetType() != effect.EmitterType)
@@ -174,7 +175,7 @@ namespace MiliraXian.Characters.Common.Vfx.Emitter
                     reused = CreateEmitter(effect);
                     slots[slot] = reused;
                 }
-                reused.Reset(effect, anchor, reused.Version + 1, nowTick, position);
+                reused.Reset(effect, anchor, version, nowTick, position);
                 return new VfxEmitterHandle(this, slot, reused.Version);
             }
 

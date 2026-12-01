@@ -179,13 +179,24 @@ namespace MiliraXian.Characters.Common
     [HarmonyPatch(typeof(Verse.Profile.MemoryUtility), nameof(Verse.Profile.MemoryUtility.ClearAllMapsAndWorld))]
     internal static class Patch_MXShieldCache_ClearAllMapsAndWorld
     {
+        private static void Prefix()
+        {
+            Game game = Current.Game;
+            if (game == null) return;
+            foreach (Map map in game.Maps)
+            {
+                map.GetComponent<Vfx.MapComponent_PawnAfterimages>()?.Dispose();
+                map.GetComponent<Vfx.Emitter.MapComponent_VfxEmitterHost>()?.Dispose();
+            }
+            game.GetComponent<Vfx.GameComponent_MxVfxCaptures>()?.ReleaseAll();
+        }
+
         [HarmonyPostfix]
         private static void Postfix()
         {
             MXNeiyuShieldUtility.ClearCache();
             Biography.BiographyFrameworkUtility.ClearCache();
             ZhaoliShieldLayerUtility.ClearCache();
-            NeiyuSpecialPawnIntegration.ClearRuntimeState();
             NeiyuEarAnimationRuntime.Reset();
             SpecialHaloAnimationRuntime.Reset();
             CharacterUnityVfxRuntime.Reset();

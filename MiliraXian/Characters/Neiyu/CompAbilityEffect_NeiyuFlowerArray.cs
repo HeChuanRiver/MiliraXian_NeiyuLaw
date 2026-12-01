@@ -17,6 +17,7 @@ public abstract class CompAbilityEffect_NeiyuFlowerArray : CompAbilityEffect
     private protected float Radius =>
         CultivationService.AbilityValues(parent.pawn, parent.def)?.radius is >= 0f and var value ? value : BaseRadius;
     private protected int? WarmupStartTick => visualStance?.startedTick;
+    public override bool CanCast => !NeiyuPowerBalance.AbilitiesDisabled && !ShouldHideGizmo;
 
     public override void CompTick()
     {
@@ -41,7 +42,7 @@ public abstract class CompAbilityEffect_NeiyuFlowerArray : CompAbilityEffect
     {
         Pawn caster = parent.pawn;
         if (!caster.Spawned || parent.verb.WarmupStance is not { } stance ||
-            NeiyuPowerBalance.AbilitiesDisabled || !stance.focusTarg.Cell.InBounds(caster.Map))
+            !CanCast || !stance.focusTarg.Cell.InBounds(caster.Map))
         {
             if (visualStance != null) EndWarmupVisual();
             return;

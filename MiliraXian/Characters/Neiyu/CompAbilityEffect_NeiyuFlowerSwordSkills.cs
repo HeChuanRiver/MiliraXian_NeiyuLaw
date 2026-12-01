@@ -670,6 +670,8 @@ namespace MiliraXian.Characters.Neiyu
 
     public class CompAbilityEffect_NeiyuSwordSkyfall : CompAbilityEffect
     {
+        public override bool CanCast => !NeiyuPowerBalance.AbilitiesDisabled && !ShouldHideGizmo;
+
         private enum SkyfallStage
         {
             None,
@@ -1178,6 +1180,8 @@ namespace MiliraXian.Characters.Neiyu
 
     public class CompAbilityEffect_NeiyuSwordExecution : CompAbilityEffect
     {
+        public override bool CanCast => !NeiyuPowerBalance.AbilitiesDisabled && !ShouldHideGizmo;
+
         private Stance_Warmup visualStance;
         private VfxEmitterHandle warmupVisual;
         private int warmupDurationTicks;

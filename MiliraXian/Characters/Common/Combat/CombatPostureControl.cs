@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
+using MiliraXian.Characters.Common.Abilities;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
@@ -123,5 +124,7 @@ internal static class Patch_PostureActivateAbility
     }
 
     [HarmonyPriority(Priority.First)]
-    private static bool Prefix(Ability __instance) => !CombatPosture.ControlsActions(__instance.pawn);
+    private static bool Prefix(Ability __instance) => !CombatPosture.ControlsActions(__instance.pawn)
+        && (__instance.def.GetModExtension<AbilityRequirementExtension>()?.checkAtActivation != true
+            || __instance.CanCast.Accepted);
 }

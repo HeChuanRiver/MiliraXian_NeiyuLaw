@@ -84,18 +84,10 @@
 
         <comps>
             <li Class="MiliraXian.Characters.Common.CompProperties_CastResource">
-                <requirements>
-                    <li>
-                        <resourceDef>MXZL_ZhaoliKarma</resourceDef>
-                        <minAmount>3</minAmount>
-                    </li>
-                </requirements>
-                <onCast>
-                    <li>
-                        <resourceDef>MXZL_ZhaoliKarma</resourceDef>
-                        <amount>-3</amount>
-                    </li>
-                </onCast>
+                <activationCost>
+                    <resourceDef>MXZL_ZhaoliKarma</resourceDef>
+                    <minAmount>3</minAmount>
+                </activationCost>
             </li>
             <li Class="MiliraXian.Characters.Zhaoli.CompProperties_AbilityZhaoliGuiyi">
                 <overlayScale>1.5</overlayScale>
@@ -106,7 +98,7 @@
     <AbilityDef>
         <defName>MX_Zhaoli_Dingshu</defName>
         <label>&lt;color=#C9A2FF&gt;定数&lt;/color&gt;</label>
-        <description>消耗8点因果，引导约34.7秒复活并修复尸体，建立因果链接及3天的定数标记。标记期间再次死亡不能再次复活。袭击状态不可使用。</description>
+        <description>消耗8点因果，引导约34.7秒复活并修复尸体，施加持续3天的定数标记。复活的非动物目标会建立因果链接。标记期间再次死亡无法复活。袭击状态下不可使用。</description>
         <iconPath>MiliraXianZhaoli/UI/Zhaoli_Dingshu</iconPath>
 
         <category>MX_ZhaoliSkill</category>
@@ -142,18 +134,10 @@
 
         <comps>
             <li Class="MiliraXian.Characters.Common.CompProperties_CastResource">
-                <requirements>
-                    <li>
-                        <resourceDef>MXZL_ZhaoliKarma</resourceDef>
-                        <minAmount>8</minAmount>
-                    </li>
-                </requirements>
-                <onCast>
-                    <li>
-                        <resourceDef>MXZL_ZhaoliKarma</resourceDef>
-                        <amount>-8</amount>
-                    </li>
-                </onCast>
+                <activationCost>
+                    <resourceDef>MXZL_ZhaoliKarma</resourceDef>
+                    <minAmount>8</minAmount>
+                </activationCost>
             </li>
             <li Class="MiliraXian.Characters.Zhaoli.CompProperties_AbilityZhaoliDingshu">
                 <markDurationTicks>180000</markDurationTicks>
@@ -198,18 +182,10 @@
 
         <comps>
             <li Class="MiliraXian.Characters.Common.CompProperties_CastResource">
-                <requirements>
-                    <li>
-                        <resourceDef>MXZL_ZhaoliKarma</resourceDef>
-                        <minAmount>3</minAmount>
-                    </li>
-                </requirements>
-                <onCast>
-                    <li>
-                        <resourceDef>MXZL_ZhaoliKarma</resourceDef>
-                        <amount>-3</amount>
-                    </li>
-                </onCast>
+                <activationCost>
+                    <resourceDef>MXZL_ZhaoliKarma</resourceDef>
+                    <minAmount>3</minAmount>
+                </activationCost>
             </li>
             <li Class="MiliraXian.Characters.Zhaoli.CompProperties_AbilityZhaoliMinghuo">
                 <durationTicks>3600</durationTicks>
@@ -253,18 +229,10 @@
 
         <comps>
             <li Class="MiliraXian.Characters.Common.CompProperties_CastResource">
-                <requirements>
-                    <li>
-                        <resourceDef>MXZL_ZhaoliKarma</resourceDef>
-                        <minAmount>3</minAmount>
-                    </li>
-                </requirements>
-                <onCast>
-                    <li>
-                        <resourceDef>MXZL_ZhaoliKarma</resourceDef>
-                        <amount>-3</amount>
-                    </li>
-                </onCast>
+                <activationCost>
+                    <resourceDef>MXZL_ZhaoliKarma</resourceDef>
+                    <minAmount>3</minAmount>
+                </activationCost>
             </li>
             <li Class="MiliraXian.Characters.Zhaoli.CompProperties_AbilityZhaoliMinshen">
                 <areaWidth>13</areaWidth>

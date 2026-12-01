@@ -33,10 +33,6 @@ namespace MiliraXian.Characters.Common
                 ProcessPendingConversions(currentTick);
             }
 
-            if (currentTick % CheckIntervalTicks == 0)
-            {
-                NeiyuSpecialPawnIntegration.AuditAllPlayerSpecialPawns(pawn => RegisterIfNeeded(pawn, currentTick));
-            }
         }
 
         public override void ExposeData()
