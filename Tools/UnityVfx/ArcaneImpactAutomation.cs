@@ -8,16 +8,17 @@ using UnityEngine;
 // are rebuilt here; the stable chant and launch resources are independent.
 public static class ArcaneImpactAutomation
 {
-    private const string ModRoot = @"E:\SteamLibrary\steamapps\common\RimWorld\Mods\MiliraXian_NeiyuLaw";
+    private static string ModRoot => MiliraXianExportPaths.ModRoot;
     private const string Root = "Assets/ArcaneImpact";
     private const string BundleName = "miliraxian_arcane_impact";
 
     [MenuItem("Tools/MiliraXian/Build ArcaneImpact Bundle")]
     public static void BuildFromCommandLine()
     {
+        string modRoot = ModRoot;
         Directory.CreateDirectory(Root + "/Art");
         Directory.CreateDirectory(Root + "/Prefabs");
-        File.Copy(Path.Combine(ModRoot, @"Content\ShaderSources\WorldArcaneStrike\ArcaneCloud.shader"), Root + "/ArcaneCloud.shader", true);
+        File.Copy(Path.Combine(modRoot, "Content/ShaderSources/WorldArcaneStrike/ArcaneCloud.shader"), Root + "/ArcaneCloud.shader", true);
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(Root + "/ArcaneCloud.shader");
         if (shader == null) throw new InvalidOperationException("ArcaneCloud shader was not imported.");

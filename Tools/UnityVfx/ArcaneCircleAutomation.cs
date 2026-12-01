@@ -9,7 +9,7 @@ using UnityEngine;
 // Reproducible authoring source; builds only the ArcaneCircle bundle.
 public static class ArcaneCircleAutomation
 {
-    private const string ModRoot = @"E:\SteamLibrary\steamapps\common\RimWorld\Mods\MiliraXian_NeiyuLaw";
+    private static string ModRoot => MiliraXianExportPaths.ModRoot;
     private const string Root = "Assets/ArcaneCircle";
     private const float Length = 60f;
     private const string BundleName = "miliraxian_arcane_circle";
@@ -22,10 +22,11 @@ public static class ArcaneCircleAutomation
     [MenuItem("Tools/MiliraXian/Build ArcaneCircle Bundle")]
     public static void BuildFromCommandLine()
     {
+        string modRoot = ModRoot;
         Directory.CreateDirectory(Root + "/Art");
         Directory.CreateDirectory(Root + "/Animations");
         Directory.CreateDirectory(Root + "/Prefabs");
-        File.Copy(Path.Combine(ModRoot, @"Content\ShaderSources\WorldArcaneStrike\ArcaneCircle.shader"), Root + "/ArcaneCircle.shader", true);
+        File.Copy(Path.Combine(modRoot, "Content/ShaderSources/WorldArcaneStrike/ArcaneCircle.shader"), Root + "/ArcaneCircle.shader", true);
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(Root + "/ArcaneCircle.shader");
         if (shader == null)
