@@ -82,13 +82,12 @@ internal sealed class CharacterPerkCanvas<T>(IReadOnlyList<T> nodes, Func<T, Vec
         Rect viewport = new(0, 0, Size.x, Size.y);
         bool showDev = Prefs.DevMode;
         bool captions = Zoom >= .29f;
-        bool ranks = captions && (!horizontal || Zoom >= .40f);
-        // 双行分支的行距为 150，给名称、等级点和选中环留出底部空间。
+        bool ranks = Zoom >= .40f;
+        // 横向分支两行相隔 150，纵向树每层相隔 200。缩小时仍给文字和折线留出空间。
         float diameter = horizontal
             ? Mathf.Clamp(Zoom * 150 - 33, 20, 62)
-            : Mathf.Clamp(Zoom * 92, 26, 62);
-        float labelWidth = Mathf.Min(116, Mathf.Max(70, Zoom * 220));
-        if (horizontal) labelWidth = Mathf.Min(labelWidth, Zoom * 230 - 4);
+            : Mathf.Clamp(Mathf.Min(Zoom * 92, Zoom * 200 - (showDev ? 48 : 38)), 20, 62);
+        float labelWidth = Mathf.Min(Mathf.Clamp(Zoom * 220, 70, 116), Zoom * 230 - 4);
         if (cachedCaptionWidth != labelWidth)
         {
             captionsAtWidth.Clear();
@@ -101,7 +100,7 @@ internal sealed class CharacterPerkCanvas<T>(IReadOnlyList<T> nodes, Func<T, Vec
             if (shown != null && !shown(node)) continue;
             Vector2 c = pan + position(node) * Zoom;
             float width = captions ? labelWidth : Mathf.Max(32, diameter);
-            float footer = !captions ? 5 : horizontal ? (ranks && node.maxLevel > 1 ? 25 : 20) : 32;
+            float footer = !captions ? 5 : ranks && node.maxLevel > 1 ? 25 : 20;
             hits[node] = new Rect(c.x - width * .5f, c.y - diameter * .5f, width, diameter + footer);
             nodeStates[node] = state(node);
         }
@@ -119,7 +118,7 @@ internal sealed class CharacterPerkCanvas<T>(IReadOnlyList<T> nodes, Func<T, Vec
         if (dragging && e.rawType == EventType.MouseUp) { dragging = false; e.Use(); }
         if (e.type == EventType.Ignore) dragging = false;
         if (dragging || overDevButton) hovered = null;
-        if (e.type == EventType.Repaint) DrawConnections(diameter, captions, dim, hovered);
+        if (e.type == EventType.Repaint) DrawConnections(diameter, captions, ranks, dim, hovered);
         T clicked = null;
         foreach (T node in nodes)
         {
@@ -134,15 +133,15 @@ internal sealed class CharacterPerkCanvas<T>(IReadOnlyList<T> nodes, Func<T, Vec
             if (captions)
             {
                 Color old = GUI.color; GameFont font = Text.Font; TextAnchor anchor = Text.Anchor;
-                GUI.color = faded ? rule : view.Lit || horizontal && (node == hovered || node == selected) ? ink : muted;
+                GUI.color = faded ? rule : view.Lit || node == hovered || node == selected ? ink : muted;
                 Text.Font = GameFont.Tiny; Text.Anchor = TextAnchor.MiddleCenter;
-                Rect caption = new(hit.x, icon.yMax + (horizontal ? 1 : 6), hit.width, horizontal ? 18 : 20);
-                Widgets.Label(caption, horizontal ? node.LabelCap.Truncate(caption.width, captionsAtWidth) : node.LabelCap);
+                Rect caption = new(hit.x, icon.yMax + 1, hit.width, 18);
+                Widgets.Label(caption, node.LabelCap.Truncate(caption.width, captionsAtWidth));
                 Text.Anchor = anchor; Text.Font = font; GUI.color = old;
                 if (ranks && node.maxLevel > 1)
                     for (int i = 0; i < node.maxLevel; i++)
                     {
-                        Rect pip = new(hit.center.x - (node.maxLevel - 1) * 5 + i * 10 - 2, caption.yMax + (horizontal ? 1 : 3), 4, 4);
+                        Rect pip = new(hit.center.x - (node.maxLevel - 1) * 5 + i * 10 - 2, caption.yMax + 1, 4, 4);
                         Widgets.DrawBoxSolid(pip, i < view.Rank && !faded ? accent : rule);
                     }
             }
@@ -170,7 +169,7 @@ internal sealed class CharacterPerkCanvas<T>(IReadOnlyList<T> nodes, Func<T, Vec
         Rect DevButton(Rect hit) => new(hit.center.x + diameter * .5f - 17, hit.y - 10, 32, 18);
     }
 
-    private void DrawConnections(float diameter, bool captions, Predicate<T> dim, T hovered)
+    private void DrawConnections(float diameter, bool captions, bool ranks, Predicate<T> dim, T hovered)
     {
         segments.Clear();
         foreach (var (node, hit) in hits)
@@ -183,23 +182,30 @@ internal sealed class CharacterPerkCanvas<T>(IReadOnlyList<T> nodes, Func<T, Vec
                 Vector2 b = new(hit.center.x, hit.y + diameter * .5f);
                 bool learned = nodeStates[node].Lit && nodeStates[parent].Lit;
                 bool path = SelectedPath.Contains(node) && SelectedPath.Contains(parent);
-                if (!horizontal)
-                {
-                    a.y += diameter * .5f + (captions ? 31 : 4);
-                    b.y -= diameter * .5f + 5;
-                    float mid = Mathf.Lerp(a.y, b.y, .45f);
-                    Color color = path ? accent : learned ? Color.Lerp(rule, accent, .65f) : rule;
-                    if (dim(node)) color.a = .18f;
-                    Connection(a, new Vector2(a.x, mid), new Vector2(b.x, mid), b, color, path || learned);
-                    continue;
-                }
-
                 var layer = dim(parent) || dim(node) ? EdgeLayer.Faded
                     : node == hovered || parent == hovered ? EdgeLayer.Hover
                     : path ? EdgeLayer.Selected : learned ? EdgeLayer.Learned : EdgeLayer.Locked;
                 float radius = diameter * .5f;
                 Vector2 from = position(parent), to = position(node);
-                if (requirement.rowPassage is Vector2 passage)
+                if (!horizontal)
+                {
+                    Vector2 start = new(a.x, captions ? source.yMax + 2 : a.y + radius);
+                    Vector2 end = new(b.x, hit.y);
+                    if (from.x == to.x)
+                    {
+                        AddSegment(start, end, layer);
+                        continue;
+                    }
+                    // 同一对行共用一条折线高度。父节点的等级点不同，也能在同一横线上汇合。
+                    float rowFooter = captions ? (ranks ? 25 : 20) + 2 : 0;
+                    float railY = pan.y + (from.y + to.y) * .5f * Zoom
+                        + (rowFooter - (Prefs.DevMode ? 10 : 0)) * .5f;
+                    Vector2 first = new(start.x, railY), second = new(end.x, railY);
+                    AddSegment(start, first, layer);
+                    AddSegment(first, second, layer);
+                    AddSegment(second, end, layer);
+                }
+                else if (requirement.rowPassage is Vector2 passage)
                 {
                     // 名称在圆环下、DEV 按钮在圆环上，横线取两排可用空隙的中点。
                     Vector2 joint = pan + passage * Zoom;
@@ -227,7 +233,6 @@ internal sealed class CharacterPerkCanvas<T>(IReadOnlyList<T> nodes, Func<T, Vec
                 }
             }
         }
-        if (!horizontal) return;
         // 先画所有底边，再让当前路径和鼠标指向的共用线段覆盖普通分支。
         foreach (var segment in segments)
             if (segment.Layer != EdgeLayer.Faded) Stroke(segment, new Color(.07f, .11f, .16f), 4.5f);
@@ -272,16 +277,4 @@ internal sealed class CharacterPerkCanvas<T>(IReadOnlyList<T> nodes, Func<T, Vec
             Mathf.Abs(x2 - x1) + w, Mathf.Abs(y2 - y1) + w), color);
     }
 
-    private static void Connection(Vector2 a, Vector2 bendA, Vector2 bendB, Vector2 b, Color color, bool lit)
-    {
-        if (Event.current.type != EventType.Repaint) return;
-        if (lit)
-        {
-            Color glow = new(color.r, color.g, color.b, color.a * .12f);
-            Widgets.DrawLine(a, bendA, glow, 3); Widgets.DrawLine(bendA, bendB, glow, 3); Widgets.DrawLine(bendB, b, glow, 3);
-        }
-        Widgets.DrawLine(a, bendA, color, lit ? 1.2f : .65f);
-        Widgets.DrawLine(bendA, bendB, color, lit ? 1.2f : .65f);
-        Widgets.DrawLine(bendB, b, color, lit ? 1.2f : .65f);
-    }
 }

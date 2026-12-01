@@ -67,7 +67,7 @@
     <nodeId>core</nodeId>
     <effect>Origin</effect>
     <displayOrder>0</displayOrder>
-    <position>(950,142)</position>
+    <position>(950,150)</position>
     <shape>Origin</shape>
     <maxLevel>1</maxLevel>
     <insightCost>0</insightCost>
@@ -111,7 +111,7 @@
     <nodeId>s2</nodeId>
     <effect>MeleeDamage</effect>
     <displayOrder>2</displayOrder>
-    <position>(245,520)</position>
+    <position>(245,550)</position>
     <shape>Minor</shape>
     <maxLevel>2</maxLevel>
     <insightCost>1</insightCost>
@@ -139,7 +139,7 @@
     <nodeId>s3</nodeId>
     <effect>CastGuard</effect>
     <displayOrder>3</displayOrder>
-    <position>(475,520)</position>
+    <position>(475,550)</position>
     <shape>Notable</shape>
     <maxLevel>2</maxLevel>
     <insightCost>2</insightCost>
@@ -165,7 +165,7 @@
     <nodeId>s4</nodeId>
     <effect>ShieldRecovery</effect>
     <displayOrder>4</displayOrder>
-    <position>(245,720)</position>
+    <position>(245,750)</position>
     <shape>Minor</shape>
     <maxLevel>2</maxLevel>
     <insightCost>2</insightCost>
@@ -190,7 +190,7 @@
     <nodeId>s5</nodeId>
     <effect>MeleeSpeed</effect>
     <displayOrder>5</displayOrder>
-    <position>(475,720)</position>
+    <position>(475,750)</position>
     <shape>Minor</shape>
     <maxLevel>2</maxLevel>
     <insightCost>2</insightCost>
@@ -218,7 +218,7 @@
     <nodeId>s6</nodeId>
     <effect>CastMove</effect>
     <displayOrder>6</displayOrder>
-    <position>(245,925)</position>
+    <position>(245,950)</position>
     <shape>Notable</shape>
     <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
@@ -244,7 +244,7 @@
     <nodeId>s7</nodeId>
     <effect>BowAccuracy</effect>
     <displayOrder>7</displayOrder>
-    <position>(475,925)</position>
+    <position>(475,950)</position>
     <shape>Notable</shape>
     <maxLevel>2</maxLevel>
     <insightCost>2</insightCost>
@@ -272,7 +272,7 @@
     <nodeId>s8</nodeId>
     <effect>LowBurnDefense</effect>
     <displayOrder>8</displayOrder>
-    <position>(360,1130)</position>
+    <position>(360,1150)</position>
     <shape>Keystone</shape>
     <maxLevel>1</maxLevel>
     <insightCost>3</insightCost>
@@ -301,7 +301,7 @@
     <nodeId>s9</nodeId>
     <effect>ShieldCapacity</effect>
     <displayOrder>9</displayOrder>
-    <position>(360,1360)</position>
+    <position>(360,1350)</position>
     <shape>Capstone</shape>
     <maxLevel>1</maxLevel>
     <insightCost>3</insightCost>
@@ -352,7 +352,7 @@
     <nodeId>m2</nodeId>
     <effect>DecayDelay</effect>
     <displayOrder>11</displayOrder>
-    <position>(835,520)</position>
+    <position>(835,550)</position>
     <shape>Minor</shape>
     <maxLevel>2</maxLevel>
     <insightCost>1</insightCost>
@@ -377,7 +377,7 @@
     <nodeId>m3</nodeId>
     <effect>SpreadRadius</effect>
     <displayOrder>12</displayOrder>
-    <position>(1065,520)</position>
+    <position>(1065,550)</position>
     <shape>Notable</shape>
     <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
@@ -403,7 +403,7 @@
     <nodeId>m4</nodeId>
     <effect>KillRecovery</effect>
     <displayOrder>13</displayOrder>
-    <position>(835,720)</position>
+    <position>(835,750)</position>
     <shape>Notable</shape>
     <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
@@ -429,7 +429,7 @@
     <nodeId>m5</nodeId>
     <effect>EmberGround</effect>
     <displayOrder>14</displayOrder>
-    <position>(1065,720)</position>
+    <position>(1065,750)</position>
     <shape>Notable</shape>
     <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
@@ -457,7 +457,7 @@
     <nodeId>m6</nodeId>
     <effect>ShieldFeedback</effect>
     <displayOrder>15</displayOrder>
-    <position>(835,925)</position>
+    <position>(835,950)</position>
     <shape>Keystone</shape>
     <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
@@ -485,7 +485,7 @@
     <nodeId>m7</nodeId>
     <effect>SafeOverburn</effect>
     <displayOrder>16</displayOrder>
-    <position>(1065,925)</position>
+    <position>(1065,950)</position>
     <shape>Keystone</shape>
     <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
@@ -510,7 +510,7 @@
     <nodeId>m8</nodeId>
     <effect>ExtraStack</effect>
     <displayOrder>17</displayOrder>
-    <position>(950,1130)</position>
+    <position>(950,1150)</position>
     <shape>Notable</shape>
     <maxLevel>1</maxLevel>
     <insightCost>3</insightCost>
@@ -539,7 +539,7 @@
     <nodeId>m9</nodeId>
     <effect>OverburnDamage</effect>
     <displayOrder>18</displayOrder>
-    <position>(950,1360)</position>
+    <position>(950,1350)</position>
     <shape>Capstone</shape>
     <maxLevel>1</maxLevel>
     <insightCost>3</insightCost>
@@ -590,7 +590,7 @@
     <nodeId>k2</nodeId>
     <effect>DashGuard</effect>
     <displayOrder>20</displayOrder>
-    <position>(1425,520)</position>
+    <position>(1425,550)</position>
     <shape>Notable</shape>
     <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
@@ -616,7 +616,7 @@
     <nodeId>k3</nodeId>
     <effect>CombustionKindling</effect>
     <displayOrder>21</displayOrder>
-    <position>(1655,520)</position>
+    <position>(1655,550)</position>
     <shape>Notable</shape>
     <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
@@ -641,7 +641,7 @@
     <nodeId>k4</nodeId>
     <effect>ScorchDuration</effect>
     <displayOrder>22</displayOrder>
-    <position>(1425,720)</position>
+    <position>(1425,750)</position>
     <shape>Minor</shape>
     <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
@@ -666,7 +666,7 @@
     <nodeId>k5</nodeId>
     <effect>CombustionFocus</effect>
     <displayOrder>23</displayOrder>
-    <position>(1655,720)</position>
+    <position>(1655,750)</position>
     <shape>Keystone</shape>
     <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
@@ -691,7 +691,7 @@
     <nodeId>k6</nodeId>
     <effect>AshesRadius</effect>
     <displayOrder>24</displayOrder>
-    <position>(1425,925)</position>
+    <position>(1425,950)</position>
     <shape>Notable</shape>
     <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
@@ -716,7 +716,7 @@
     <nodeId>k7</nodeId>
     <effect>PillarCapture</effect>
     <displayOrder>25</displayOrder>
-    <position>(1655,925)</position>
+    <position>(1655,950)</position>
     <shape>Notable</shape>
     <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
@@ -741,7 +741,7 @@
     <nodeId>k8</nodeId>
     <effect>TimeEmberHold</effect>
     <displayOrder>26</displayOrder>
-    <position>(1425,1130)</position>
+    <position>(1425,1150)</position>
     <shape>Keystone</shape>
     <maxLevel>1</maxLevel>
     <insightCost>3</insightCost>
@@ -765,7 +765,7 @@
     <nodeId>k9</nodeId>
     <effect>PillarCore</effect>
     <displayOrder>27</displayOrder>
-    <position>(1655,1130)</position>
+    <position>(1655,1150)</position>
     <shape>Keystone</shape>
     <maxLevel>1</maxLevel>
     <insightCost>3</insightCost>
@@ -791,7 +791,7 @@
     <nodeId>k10</nodeId>
     <effect>ComboShield</effect>
     <displayOrder>28</displayOrder>
-    <position>(1540,1360)</position>
+    <position>(1540,1350)</position>
     <shape>Capstone</shape>
     <maxLevel>1</maxLevel>
     <insightCost>3</insightCost>

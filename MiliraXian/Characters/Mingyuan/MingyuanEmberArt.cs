@@ -16,10 +16,11 @@ internal static class MingyuanEmberArt
     internal static readonly Color Ink = new(.94f, .87f, .74f);
     internal static readonly Color Muted = new(.67f, .61f, .53f);
     internal static readonly Color Gold = new(.91f, .64f, .32f);
+    internal static readonly Color Highlight = new(1f, .84f, .55f);
     internal static readonly Color Rule = new(.34f, .26f, .18f);
     internal static readonly Color Dark = new(.09f, .075f, .065f);
     internal static readonly CharacterPerkArt Theme = new(Panel, Ink, Muted, Gold, Rule, Dark,
-        new Color(1, .91f, .78f), new Color(.52f, .19f, .045f, .19f));
+        new Color(1, .91f, .78f), Highlight);
     private static Dictionary<MingyuanEmberNodeDef, Texture2D> LoadIcons()
     {
         Dictionary<MingyuanEmberNodeDef, Texture2D> result = new();
@@ -37,7 +38,5 @@ internal static class MingyuanEmberArt
     internal static void TextBlock(float width, ref float y, string text, Color color, GameFont font = GameFont.Small) => Theme.TextBlock(width, ref y, text, color, font);
     internal static bool Button(Rect r, string text, bool active = false, bool enabled = true, bool quiet = false) => Theme.Button(r, text, active, enabled, quiet);
     internal static void Texture(Rect r, Texture2D texture, Color tint) => Theme.Texture(r, texture, tint);
-    internal static void Ring(Vector2 center, float radius, Color color, float width = 1) => Theme.Ring(center, radius, color, width);
-    internal static void Node(Rect r, Texture2D icon, PerkNodeVisual state, bool selected, bool dim) => Theme.Node(r, icon, state, selected, dim);
     internal static void Symbol(Rect r, PerkNodeVisual state, Color color) => CharacterUiSymbols.Draw(r, state, color);
 }

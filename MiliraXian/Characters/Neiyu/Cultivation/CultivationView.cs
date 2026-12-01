@@ -28,7 +28,7 @@ internal sealed class CultivationView
             canvas ??= new(model.Nodes, n => model.Positions[n],
                 n => new PerkCanvasState(model.States[n].Rank, model.State.Tree.EffectiveNodeLevel(n) > 0),
                 n => n.LabelCap + "  " + model.States[n].Rank + "/" + n.maxLevel + " · " + model.States[n].Status + "\n" + n.EffectText(Math.Max(1, model.States[n].Rank)),
-                (r, n, chosen, dim, pointer) => DrawNode(r, n, model.States[n].Visual, chosen, dim, pointer),
+                (r, n, chosen, dim, pointer) => Theme.Node(r, Icon(n), model.States[n].Visual, chosen, dim, pointer),
                 Ink, Muted, Rule, Accent, horizontal: true, focusColor: Pink);
             if (lastSelected != model.Selected?.defName)
             { lastSelected = model.Selected?.defName; detailsScroll = Vector2.zero; canvas.Select(model.Selected); }

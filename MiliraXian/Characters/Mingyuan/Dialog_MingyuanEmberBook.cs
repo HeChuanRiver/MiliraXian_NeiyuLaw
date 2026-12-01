@@ -39,7 +39,8 @@ public sealed class Dialog_MingyuanEmberBook : Window
             n => new PerkCanvasState(views[n].Rank, views[n].Rank > 0 && !MingyuanPowerBalance.Sealed),
             n => n.LabelCap + "  " + views[n].Rank + "/" + n.maxLevel + " · " + views[n].State + "\n" + n.description
                 + (n.tradeoff.NullOrEmpty() ? "" : "\n" + n.tradeoff),
-            (r, n, chosen, dim, _) => Node(r, Icon(n), views[n].Visual, chosen, dim), Ink, Muted, Rule, Gold);
+            (r, n, chosen, dim, pointer) => Theme.Node(r, Icon(n), views[n].Visual, chosen, dim, pointer),
+            Ink, Muted, Rule, Gold, focusColor: Highlight);
         Select(nodes.FirstOrDefault(n => n.effect == EmberEffect.CombatMove) ?? nodes.FirstOrDefault());
         forcePause = true;
         absorbInputAroundWindow = true;
@@ -230,7 +231,7 @@ public sealed class Dialog_MingyuanEmberBook : Window
         finally { GUI.EndGroup(); }
     }
 
-    private void Fit() => canvas.Fit(branch == null ? nodes : nodes.Where(n => n.category == branch));
+    private void Fit() => canvas.Fit(branch == null ? nodes : nodes.Where(n => n.category == branch || n.effect == EmberEffect.Origin));
     private void ZoomAt(float factor, Vector2 point) => canvas.ZoomAt(factor, point);
     private bool Matches(MingyuanEmberNodeDef node) => search.NullOrEmpty()
         || (node.label + " " + node.description).IndexOf(search.Trim(), StringComparison.OrdinalIgnoreCase) >= 0;
@@ -267,8 +268,9 @@ public sealed class Dialog_MingyuanEmberBook : Window
             TextBlock(content.width, ref y, selected.category.LabelCap, Muted, GameFont.Tiny);
             y += 10;
             float iconSize = content.width < 250 ? 48 : 58;
-            Texture(new Rect(0, y, iconSize, iconSize), Icon(selected), Color.white);
-            Ring(new(iconSize * .5f, y + iconSize * .5f), iconSize * .5f + 1, Rule);
+            Rect portrait = new(0, y, iconSize, iconSize);
+            Texture(portrait.ContractedBy(iconSize * .13f), Icon(selected), Color.white);
+            Theme.Ring(portrait, Rule);
             float titleWidth = content.width - iconSize - 14;
             float titleHeight = Height(selected.LabelCap, titleWidth, GameFont.Medium);
             Label(new Rect(iconSize + 14, y, titleWidth, titleHeight), selected.LabelCap, Ink, GameFont.Medium);
