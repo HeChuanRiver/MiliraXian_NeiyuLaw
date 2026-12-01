@@ -49,7 +49,7 @@ public sealed class MingyuanEmberNodeDef : CharacterPerkNodeDef
     {
         if (!MingyuanUtility.IsMingyuan(pawn) || pawn.Dead || !pawn.IsColonistPlayerControlled)
             return EmberText.Get("Unavailable", "当前无法学习。");
-        if (MingyuanPowerBalance.Sealed) return EmberText.Get("Sealed", "力量已封印，已学进度仍会保留。");
+        if (MingyuanPowerBalance.Sealed) return EmberText.Get("Sealed", "解开封印后可以继续学习。");
         var book = MingyuanEmberBook.For(pawn);
         if (book == null || effect == EmberEffect.Origin) return EmberText.Get("Origin", "起点已学会。");
         if (book.Spent(category) < branchInvestment)

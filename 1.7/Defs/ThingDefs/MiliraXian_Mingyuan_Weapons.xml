@@ -4,7 +4,7 @@
     <ThingDef ParentName="BaseMeleeWeapon">
         <defName>MX_Mingyuan_CinderSword</defName>
         <label>尘烬</label>
-        <description>明渊的余烬长剑，剑身流淌着灼热的赤焰。基础割伤44点，破甲150%，近战冷却系数0.5；明渊的火焰会在命中时施加生命燃烧。永不损坏。</description>
+        <description>基础割伤44点，破甲150%，近战冷却系数0.5。明渊用它击中敌人时，会附加生命燃烧。&#10;长剑永不损坏。</description>
         <recipeMaker Inherit="False" IsNull="True" />
 
         <graphicData>
@@ -86,7 +86,7 @@
     <ThingDef ParentName="BaseWeapon">
         <defName>MX_Mingyuan_RainbowBow</defName>
         <label>长虹</label>
-        <description>长虹聚焦蓄力 1 秒，射程 50 格，需要视线。目标生命燃烧达到阈值 60% 时直接引爆。否则造成 40 点无视护甲的基础伤害，每层再增加 0.6 点，基础伤害最多 220 点。随后消耗命中前的层数，附加相当于目标阈值 29% 的生命燃烧。</description>
+        <description>聚焦射击需要视线，蓄力1秒，射程50格。&#10;目标的生命燃烧达到引爆所需层数的60%时，命中后直接引爆。&#10;层数低于60%时，造成40点无视护甲的基础伤害，每层生命燃烧再加0.6点，基础伤害最高220点。目标存活时，消耗命中前的层数，再附加引爆所需层数29%的生命燃烧。</description>
         <recipeMaker Inherit="False" IsNull="True" />
 
         <techLevel>Archotech</techLevel>

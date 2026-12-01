@@ -52,10 +52,10 @@ internal sealed class Dialog_MingyuanEmberProgress : Window
                 y += 8;
             }
             y += 22;
-            TextBlock(view.width, ref y, T("ResourceRules", "实战施法每 {0} 次、生命燃烧实际伤害每 {1} 点、护焰战斗修复每 {2} 点，各获得 1 灰烬。\n每 {3} 点战斗经历获得 1 焰识。完成每项试炼额外获得 {4} 焰识、{5} 灰烬。")
+            TextBlock(view.width, ref y, T("ResourceRules", "每施法{0}次、用生命燃烧造成{1}点伤害，或在战斗中用护焰治好{2}点伤势，各得1灰烬。\n每积累{3}点战斗经历，获得1焰识。\n每项试炼奖励{4}焰识、{5}灰烬。")
                 .Formatted(c.castsPerAsh, c.burnDamagePerAsh, c.shieldRepairPerAsh, c.experiencePerInsight, c.trialInsightReward, c.trialAshReward), Muted, GameFont.Tiny);
-            TextBlock(view.width, ref y, T("ExperienceRules", "每次计入奖励的施法、每次由伤害或修复获得灰烬，以及每名带有生命燃烧的敌人死亡，均增加 1 点战斗经历。"), Muted, GameFont.Tiny);
-            TextBlock(view.width, ref y, T("CastRewardInterval", "施法奖励每 {0} 秒最多计入一次，试炼次数照常累计。")
+            TextBlock(view.width, ref y, T("ExperienceRules", "战斗中每次计入奖励的施法、靠伤害或治疗拿到的每点灰烬，以及每名带有生命燃烧的敌人死亡，各增加1点战斗经历。"), Muted, GameFont.Tiny);
+            TextBlock(view.width, ref y, T("CastRewardInterval", "战斗中施法每{0}秒最多计入一次资源奖励，试炼按实际施法次数计算。")
                 .Formatted((c.resourceEventCooldownTicks / 60f).ToString("0.#")), Muted, GameFont.Tiny);
             contentHeight = y + 8;
         }

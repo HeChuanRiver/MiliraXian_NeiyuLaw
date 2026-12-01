@@ -16,7 +16,7 @@
     </questNameRules>
     <questDescriptionRules>
       <rulesStrings>
-        <li>questDescription->白色灰烬、无源热浪与短暂的天光在殖民地反复出现。某个被淡色火焰包裹的重生标记正在靠近这个世界。若允许它坠落，你必须守卫拥有 2500 点生命值的重生之焰至少十二小时。机械体将发动三轮进攻，基础强度约为当前威胁点数的 2.0、2.5 与 5.0 倍，最后一轮还会有一台精英百足。</li>
+        <li>questDescription->接受任务后，重生之焰会落到殖民地。守住它至少12小时，并消灭三波来袭的机械体，之后可以邀请明渊加入。&#10;&#10;重生之焰有2500点生命值。三波袭击的基础强度约为当前威胁点数的2、2.5和5倍，最后一波有一台精英百足。&#10;任务可以随时接取。</li>
       </rulesStrings>
     </questDescriptionRules>
     <root Class="MiliraXian.Characters.Mingyuan.QuestNode_Root_MingyuanWhiteFlame" />

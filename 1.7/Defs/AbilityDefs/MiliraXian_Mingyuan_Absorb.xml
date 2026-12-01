@@ -3,7 +3,7 @@
   <AbilityDef>
     <defName>MX_Mingyuan_Absorb</defName>
     <label>吸收</label>
-    <description>朝选定方向吸取 10 格、108° 扇形内所有敌人的生命燃烧。清除全部生命燃烧层数，每层对原目标造成 0.3 点灼伤。&#10;同时取消时间燃烧、解除其冻结状态，并恢复施加时间燃烧前记录的年龄；时间燃烧不计入额外层数伤害。&#10;冷却 15 秒，无资源消耗。</description>
+    <description>吸收前方10格、108°扇形内敌人的全部生命燃烧。每吸收1层，对该敌人造成0.3点灼伤。&#10;同时解除范围内敌人的时间燃烧，退回因此增加的年龄。&#10;冷却15秒。</description>
     <iconPath>MiliraXianMingyuan/UI/Ability_AshesOfSelf</iconPath>
     <category>MX_MingyuanSkill</category>
     <displayOrder>150</displayOrder>

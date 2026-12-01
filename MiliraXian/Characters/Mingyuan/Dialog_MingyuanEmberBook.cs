@@ -92,7 +92,7 @@ public sealed class Dialog_MingyuanEmberBook : Window
             bool can = book.Handler.CanUnlock(node, out string reason);
             string state;
             if (MingyuanPowerBalance.Sealed)
-            { state = T("SealedState", "已封印"); reason = T("SealedCard", "节点效果暂停，已学等级保留。"); }
+            { state = T("SealedState", "已封印"); reason = T("SealedCard", "解开封印后，已学节点会重新生效。"); }
             else if (rank >= node.maxLevel) { state = T("Full", "已满级"); reason = null; }
             else if (can) state = rank > 0 ? T("Upgradeable", "可升级") : T("Learnable", "可学习");
             else if (book.Handler.CanUnlock(node, out _, checkCosts: false))
@@ -145,7 +145,7 @@ public sealed class Dialog_MingyuanEmberBook : Window
         int max = nodes.Where(n => n.AllowsReset).Sum(n => n.maxLevel);
         Widgets.DrawBoxSolid(new Rect(x + 9, y, width - 18, 3), Rule);
         Widgets.DrawBoxSolid(new Rect(x + 9, y, (width - 18) * ranks / Mathf.Max(1, max), 3), Gold);
-        if (Button(new Rect(x, rect.yMax - 61, width, 38), T("ResetAll", "重置构筑"), quiet: true)) ResetMenu();
+        if (Button(new Rect(x, rect.yMax - 61, width, 38), T("ResetAll", "重置技能树"), quiet: true)) ResetMenu();
     }
 
     private string Investment() => nodes.Where(n => n.AllowsReset).Sum(n => book.Tree.GetNodeLevel(n))
@@ -284,8 +284,11 @@ public sealed class Dialog_MingyuanEmberBook : Window
             // Detailed rule qualifiers remain available on demand without crowding the card.
             if (!selected.tradeoff.NullOrEmpty())
                 TooltipHandler.TipRegion(new Rect(0, y - 40, content.width, 40), selected.tradeoff);
-            Divider(content.width, ref y);
-            TextBlock(content.width, ref y, selected.flavorText ?? T("FlavorFallback", "灰烬之下，仍有余温。"), Muted, GameFont.Tiny);
+            if (!selected.flavorText.NullOrEmpty())
+            {
+                Divider(content.width, ref y);
+                TextBlock(content.width, ref y, selected.flavorText, Muted, GameFont.Tiny);
+            }
             detailHeight = y + 12;
             float blank = scroll.height - y;
             if (blank > 105)

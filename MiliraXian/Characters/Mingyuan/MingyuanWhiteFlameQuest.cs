@@ -32,9 +32,6 @@ namespace MiliraXian.Characters.Mingyuan
         public const string IncomingDefName = "MX_Mingyuan_QuestRebirthFlameIncoming";
         public const string ChoiceLetterDefName = "MX_Mingyuan_ArrivalChoice";
         public const string MingyuanPawnKindDefName = "MiliraXian_Mingyuan";
-        public const string NeiyuPawnKindDefName = "MiliraXian_Neiyu";
-        public const string QinghePawnKindDefName = "MiliraXian_Qinghe";
-        public const string ZhaoliPawnKindDefName = "MiliraXian_Zhaoli";
 
         private const string RainbowBowDefName = "MX_Mingyuan_RainbowBow";
 
@@ -43,21 +40,6 @@ namespace MiliraXian.Characters.Mingyuan
             foreach (Pawn pawn in PawnsFinder.AllMapsWorldAndTemporary_AliveOrDead)
             {
                 if (pawn != null && pawn != except && pawn.kindDef?.defName == MingyuanPawnKindDefName)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        public static bool HasPlayerPawn(string pawnKindDefName)
-        {
-            List<Pawn> pawns = PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_OfPlayerFaction;
-            for (int index = 0; index < pawns.Count; index++)
-            {
-                Pawn pawn = pawns[index];
-                if (pawn != null && !pawn.Dead && pawn.kindDef?.defName == pawnKindDefName)
                 {
                     return true;
                 }
@@ -91,47 +73,7 @@ namespace MiliraXian.Characters.Mingyuan
             return null;
         }
 
-        public static string BuildQuestDescription()
-        {
-            string description = "MX_Mingyuan_QuestDescription".Translate().ToString();
-            if (HasPlayerPawn(NeiyuPawnKindDefName))
-            {
-                description += "\n\n" + "MX_Mingyuan_QuestDialogue_Neiyu".Translate();
-            }
-
-            if (HasPlayerPawn(QinghePawnKindDefName))
-            {
-                description += "\n\n" + "MX_Mingyuan_QuestDialogue_Qinghe".Translate();
-            }
-
-            if (HasPlayerPawn(ZhaoliPawnKindDefName))
-            {
-                description += "\n\n" + "MX_Mingyuan_QuestDialogue_Zhaoli".Translate();
-            }
-
-            return description;
-        }
-
-        public static string BuildArrivalDialogue()
-        {
-            string text = "MX_Mingyuan_ArrivalText".Translate().ToString();
-            if (HasPlayerPawn(NeiyuPawnKindDefName))
-            {
-                text += "\n\n" + "MX_Mingyuan_ArrivalDialogue_Neiyu".Translate();
-            }
-
-            if (HasPlayerPawn(QinghePawnKindDefName))
-            {
-                text += "\n\n" + "MX_Mingyuan_ArrivalDialogue_Qinghe".Translate();
-            }
-
-            if (HasPlayerPawn(ZhaoliPawnKindDefName))
-            {
-                text += "\n\n" + "MX_Mingyuan_ArrivalDialogue_Zhaoli".Translate();
-            }
-
-            return text;
-        }
+        public static string BuildQuestDescription() => "MX_Mingyuan_QuestDescription".Translate().ToString();
 
         public static Pawn GenerateMingyuanPawn()
         {
@@ -1835,7 +1777,7 @@ namespace MiliraXian.Characters.Mingyuan
                     : MingyuanUtility.FindStandableCellNear(decisionMap.Center, decisionMap, 20);
             ChoiceLetter_MingyuanArrival letter = (ChoiceLetter_MingyuanArrival)LetterMaker.MakeLetter(
                 "MX_Mingyuan_ArrivalLabel".Translate(),
-                MingyuanWhiteFlameUtility.BuildArrivalDialogue(),
+                "MX_Mingyuan_ArrivalText".Translate(),
                 letterDef,
                 new TargetInfo(cell, decisionMap),
                 null,

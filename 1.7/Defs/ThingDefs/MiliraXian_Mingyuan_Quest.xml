@@ -3,7 +3,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>MX_Mingyuan_QuestRebirthFlame</defName>
     <label>重生之焰</label>
-    <description>一道将尚未重塑完成的生命封存在内的淡色火焰。未知机械智能正试图摧毁它。</description>
+    <description>守住重生之焰至少12小时，击退三波机械体后，明渊就会现身。</description>
     <thingClass>MiliraXian.Characters.Mingyuan.Thing_MingyuanQuestRebirthFlame</thingClass>
     <category>Building</category>
     <selectable>true</selectable>

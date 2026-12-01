@@ -293,12 +293,12 @@ public sealed class MingyuanEmberBook : HediffComp, IPerkEventListener
     public bool TrialComplete(EmberTrial trial) => TrialProgress(trial) >= TrialTarget(trial);
     public string TrialDescription(EmberTrial trial) => trial switch
     {
-        EmberTrial.Cast => EmberText.Get("TrialCast", "焰仪熟练：实战施放主动技能"),
-        EmberTrial.Burn => EmberText.Get("TrialBurn", "烬火回收：带有生命燃烧的敌人死亡"),
-        EmberTrial.Shield => EmberText.Get("TrialShield", "守焰试炼：护焰在战斗中修复伤势"),
-        EmberTrial.Spread => EmberText.Get("TrialSpread", "扩焰试炼：生命燃烧成功传播"),
-        EmberTrial.Overburn => EmberText.Get("TrialOverburn", "自限之战：连续过燃并存活（秒）"),
-        EmberTrial.Combo => EmberText.Get("TrialCombo", "连章演武：20 秒内施放三种主动技能"),
+        EmberTrial.Cast => EmberText.Get("TrialCast", "在战斗中施放主动技能"),
+        EmberTrial.Burn => EmberText.Get("TrialBurn", "带有生命燃烧的敌人死亡"),
+        EmberTrial.Shield => EmberText.Get("TrialShield", "战斗中用护焰治疗伤势（治疗量）"),
+        EmberTrial.Spread => EmberText.Get("TrialSpread", "将生命燃烧传给其他敌人"),
+        EmberTrial.Overburn => EmberText.Get("TrialOverburn", "在战斗中持续过燃并存活（秒）"),
+        EmberTrial.Combo => EmberText.Get("TrialCombo", "在战斗中20秒内施放三种不同的主动技能"),
         _ => EmberText.Get("NoTrial", "无需试炼")
     };
     private void ClaimTrials()

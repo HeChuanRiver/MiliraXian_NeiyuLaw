@@ -36,7 +36,7 @@ public class CompAbilityEffect_MingyuanTimeBurn : CompAbilityEffect_MingyuanPowe
         Pawn caster = parent.pawn;
         if (MingyuanTimeBurnUtility.IsTarget(target.Pawn, caster, caster.Map)) return true;
         if (throwMessages && target.HasThing)
-            Messages.Message("时间燃烧只能以可衰老的敌对生物为目标，机械体免疫。", target.Thing, MessageTypeDefOf.RejectInput, false);
+            Messages.Message("请选择一个会衰老的敌对生物。", target.Thing, MessageTypeDefOf.RejectInput, false);
         return false;
     }
 
