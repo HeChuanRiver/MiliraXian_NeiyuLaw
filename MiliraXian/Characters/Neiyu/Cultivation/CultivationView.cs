@@ -57,21 +57,25 @@ internal sealed class CultivationView
     }
     private bool Header(Rect rect, CultivationViewModel model)
     {
+        Rect closeButton = new(rect.xMax - 47, rect.y + 22, 28, 32);
+        float trialWidth = Mathf.Clamp(rect.width * .15f, 68, 104);
+        Rect trialButton = new(closeButton.x - trialWidth - 10, closeButton.y, trialWidth, closeButton.height);
         Theme.Texture(new Rect(rect.x + 22, rect.y + 15, 42, 42), Emblem, Color.white);
-        Theme.Label(new Rect(rect.x + 76, rect.y + 13, 220, 32), "MX_Cultivation_BookTitle".Translate().ToString(), Ink, GameFont.Medium);
-        Theme.Label(new Rect(rect.x + 78, rect.y + 46, 220, 22), model.Pawn.LabelShortCap, Muted, GameFont.Tiny);
+        float titleWidth = Mathf.Min(220, trialButton.x - rect.x - 88);
+        Theme.Label(new Rect(rect.x + 76, rect.y + 13, titleWidth, 32), "MX_Cultivation_BookTitle".Translate().ToString(), Ink, GameFont.Medium);
+        Theme.Label(new Rect(rect.x + 78, rect.y + 46, titleWidth, 22), model.Pawn.LabelShortCap, Muted, GameFont.Tiny);
         if (rect.width > 840)
         {
             string[] names = { "Milira_Feather", "Jade", "ComponentSpacer" };
             for (int i = 0; i < names.Length; i++)
             {
                 var def = DefDatabase<ThingDef>.GetNamed(names[i]);
-                Theme.Label(new Rect(rect.xMax - 500 + i * 118, rect.y + 25, 116, 25), def.LabelCap + "  " + model.InventoryText(model.Available(def)), i == 0 ? Accent : Muted, GameFont.Tiny);
+                Theme.Label(new Rect(trialButton.x - 366 + i * 118, rect.y + 25, 116, 25), def.LabelCap + "  " + model.InventoryText(model.Available(def)), i == 0 ? Accent : Muted, GameFont.Tiny);
             }
         }
-        if (Theme.Button(new Rect(rect.xMax - 127, rect.y + 22, 68, 32), "MX_Cultivation_Trials".Translate().ToString(), quiet: true))
-            Find.WindowStack.Add(new Dialog_NeiyuCultivationTrials(model.State));
-        bool close = Theme.Button(new Rect(rect.xMax - 47, rect.y + 22, 28, 32), "×", quiet: true);
+        if (Theme.Button(trialButton, "MX_Cultivation_Trials".Translate().ToString(), quiet: true))
+            Find.WindowStack.Add(new Dialog_NeiyuCultivationTrials(model));
+        bool close = Theme.Button(closeButton, "×", quiet: true);
         Widgets.DrawLine(new(rect.x + 20, rect.yMax), new(rect.xMax - 20, rect.yMax), Rule, .8f);
         return close;
     }
@@ -175,7 +179,12 @@ internal sealed class CultivationView
             Theme.Symbol(new Rect(0, y + 5, 14, 14), state.Visual, state.CanLearn ? Accent : Pink);
             Theme.Label(new Rect(23, y, width - 23, 26), state.Status, state.CanLearn ? Accent : Ink); y += 32;
             if (!string.IsNullOrEmpty(model.Result)) Theme.TextBlock(width, ref y, model.Result, Accent, GameFont.Tiny);
-            else if (!state.CanLearn && state.Rank < node.maxLevel && !string.IsNullOrEmpty(state.Reason)) Theme.TextBlock(width, ref y, state.Reason, Muted, GameFont.Tiny);
+            else if (!state.HasTrialReason && !state.CanLearn && state.Rank < node.maxLevel && !string.IsNullOrEmpty(state.Reason))
+                Theme.TextBlock(width, ref y, state.Reason, Muted, GameFont.Tiny);
+            if (node.trial != CultivationTrial.None)
+            {
+                y += Dialog_NeiyuCultivationTrials.Card(model.State, node).Draw(Theme, new Rect(0, y, width, 0), Pink);
+            }
             Divider(width, ref y);
             Theme.TextBlock(width, ref y, "MX_Cultivation_Effects".Translate().ToString(), Muted, GameFont.Tiny);
             if (node.IsExtension)
@@ -193,11 +202,6 @@ internal sealed class CultivationView
                 foreach (var effect in model.FoundationEffects)
                     Theme.TextBlock(width, ref y, effect.Heading || effect.Before == null ? effect.Label : effect.Label + "  " + effect.Before + " → " + effect.After,
                         effect.Heading ? Muted : Accent, GameFont.Tiny);
-            }
-            if (node.trial != CultivationTrial.None)
-            {
-                Divider(width, ref y);
-                Theme.TextBlock(width, ref y, model.State.TrialText(node), Muted, GameFont.Tiny);
             }
             if (state.Rank < node.maxLevel && node.CostsAt(state.Rank) is { Count: > 0 } costs)
             {

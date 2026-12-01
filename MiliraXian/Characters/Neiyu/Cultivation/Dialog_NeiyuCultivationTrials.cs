@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using MiliraXian.Characters.Common.PerkSystem;
 using MiliraXian.Characters.Common.UI;
 using UnityEngine;
 using Verse;
@@ -6,38 +8,81 @@ using static MiliraXian.Characters.Neiyu.Cultivation.CultivationArt;
 
 namespace MiliraXian.Characters.Neiyu.Cultivation;
 
-internal sealed class Dialog_NeiyuCultivationTrials : Window
+internal sealed class Dialog_NeiyuCultivationTrials : CharacterTrialWindow
 {
     private readonly Hediff_NeiyuCultivation state;
-    private Vector2 scroll;
-    private float height = 640;
-    public override Vector2 InitialSize => new(Mathf.Min(620, UI.screenWidth - 48), Mathf.Min(780, UI.screenHeight - 48));
-    protected override float Margin => 0;
-    internal Dialog_NeiyuCultivationTrials(Hediff_NeiyuCultivation state)
-    { this.state = state; forcePause = true; absorbInputAroundWindow = true; doWindowBackground = false; closeOnAccept = false; doCloseX = false; }
-    public override void DoWindowContents(Rect rect)
+    private readonly IGrouping<CharacterPerkCategoryDef, NeiyuCultivationNodeDef>[] routes;
+    private CharacterTrialCard[] cards;
+    private (int page, int tree, int progress, int power) cardRevision = (-1, -1, -1, -1);
+
+    internal Dialog_NeiyuCultivationTrials(CultivationViewModel model)
+        : this(model, model.Nodes.Where(n => n.trial != CultivationTrial.None)
+            .OrderBy(n => n.displayOrder).GroupBy(n => n.category).OrderBy(route => route.Key.displayOrder).ToArray()) { }
+
+    private Dialog_NeiyuCultivationTrials(CultivationViewModel model,
+        IGrouping<CharacterPerkCategoryDef, NeiyuCultivationNodeDef>[] routes)
+        : base(Theme, TreeBackdrop, Emblem, "MX_Cultivation_TrialLog".Translate(), model.Pawn,
+            Math.Max(0, Array.FindIndex(routes, route => route.Key == (model.Category ?? model.Selected?.category))))
     {
-        GUI.DrawTexture(rect, TreeBackdrop, ScaleMode.ScaleAndCrop);
-        Widgets.DrawBoxSolid(rect, new Color(.04f, .08f, .14f, .35f));
-        Theme.Frame(rect, Color.white, 28, drawCenter: false);
-        Theme.Label(new Rect(25, 22, rect.width - 80, 36), "MX_Cultivation_TrialLog".Translate().ToString(), Ink, GameFont.Medium);
-        if (Theme.Button(new Rect(rect.width - 49, 22, 25, 28), "×", quiet: true)) Close();
-        Rect area = new(26, 80, rect.width - 52, rect.height - 106);
-        Rect content = new(0, 0, area.width - 16, Mathf.Max(area.height, height));
-        Widgets.BeginScrollView(area, ref scroll, content);
-        try
-        {
-            float y = 0;
-            foreach (var node in CultivationService.ExtensionNodes.Values)
-            {
-                if (node.trial == CultivationTrial.None || node.displayOnly) continue;
-                Theme.TextBlock(content.width, ref y, node.LabelCap, Ink);
-                Theme.TextBlock(content.width, ref y, state.TrialText(node), Accent, GameFont.Tiny);
-                Widgets.DrawBoxSolid(new Rect(0, y + 4, content.width, 1), Rule);
-                y += 16;
-            }
-            height = y + 10;
-        }
-        finally { Widgets.EndScrollView(); }
+        state = model.State;
+        this.routes = routes;
     }
+
+    protected override int PageCount => Math.Max(1, routes.Length);
+    protected override string PageLabel(int page) => routes.Length == 0 ? "MX_Cultivation_Trials".Translate() : routes[page].Key.LabelCap;
+
+    protected override float DrawPage(float width, bool draw)
+    {
+        if (routes.Length == 0)
+        {
+            string empty = "MX_Cultivation_TrialNone".Translate();
+            float height = Theme.Height(empty, width);
+            if (draw) Theme.Label(new Rect(0, 0, width, height), empty, Muted);
+            return height;
+        }
+        var revision = (Page, state.Tree.Revision, state.ProgressRevision, NeiyuPowerBalance.Revision);
+        if (cardRevision != revision)
+        {
+            cardRevision = revision;
+            cards = routes[Page].Select(node => Card(state, node, overview: true)).ToArray();
+        }
+        return CharacterTrialCard.DrawGrid(Theme, cards, width, Pink, draw);
+    }
+
+    internal static CharacterTrialCard Card(Hediff_NeiyuCultivation state, NeiyuCultivationNodeDef node, bool overview = false)
+    {
+        var primary = Objective(node.trial, state.TrialCount(node), node.trialTarget);
+        CharacterTrialObjective? secondary = node.secondTrial == CultivationTrial.None ? null
+            : Objective(node.secondTrial, state.TrialCount(node, secondary: true), node.secondTarget);
+        var visual = PerkNodeVisual.Learned;
+        string status, note = null;
+        if (primary.Complete && secondary?.Complete != false)
+        {
+            visual = PerkNodeVisual.Mastered;
+            status = CharacterTrialCard.CompleteLabel;
+        }
+        else if (NeiyuPowerBalance.PassivesDisabled)
+        {
+            visual = PerkNodeVisual.Locked;
+            status = "MX_Cultivation_Sealed".Translate();
+        }
+        else if (!state.TrialPrerequisitesMet(node))
+        {
+            visual = PerkNodeVisual.Locked;
+            status = "MX_Cultivation_PrerequisiteRequired".Translate();
+            if (overview)
+            {
+                var missing = node.prerequisites.Where(p => state.Tree.GetNodeLevel(p.node) < p.minLevel)
+                    .Select(p => p.node.LabelCap + (p.minLevel > 1 ? $" ×{p.minLevel}" : ""));
+                note = CharacterTrialCard.Caption("Prerequisites", "需领悟 {0}").Formatted(string.Join("、", missing)).ToString();
+            }
+        }
+        else status = CharacterTrialCard.ActiveLabel;
+
+        return new CharacterTrialCard(overview ? node.LabelCap : "MX_Cultivation_Trials".Translate(), status,
+            visual, primary, secondary, overview ? Icon(node) : null, note);
+    }
+
+    private static CharacterTrialObjective Objective(CultivationTrial trial, int current, int target) =>
+        new(CultivationTrials.Label(trial), current, target, CultivationTrials.ProgressText(trial, current, target));
 }

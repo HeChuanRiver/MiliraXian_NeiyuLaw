@@ -10,6 +10,10 @@ namespace MiliraXian.Characters.Neiyu.Cultivation;
 
 internal static class CultivationTrials
 {
+    internal static string ProgressText(CultivationTrial trial, int current, int target) => trial == CultivationTrial.ColonyTime
+        ? $"{Math.Floor(current / 600d) / 100:0.00} / {target / 60000d:0.##} 天"
+        : $"{current} / {target}";
+
     internal static string Label(CultivationTrial trial) => trial switch
     {
         CultivationTrial.Attack => "MX_Cultivation_TrialAttack".Translate().ToString(), CultivationTrial.Switch => "MX_Cultivation_TrialSwitch".Translate().ToString(),

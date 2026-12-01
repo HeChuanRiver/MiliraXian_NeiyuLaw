@@ -16,7 +16,8 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
         private const float InventoryRefreshInterval = 2f;
         private const string InventoryPendingKey = "MX_Cultivation_CountingMaterials";
 
-        internal readonly record struct NodeState(int Rank, bool CanLearn, string Status, string Reason, Common.UI.PerkNodeVisual Visual);
+        internal readonly record struct NodeState(int Rank, bool CanLearn, string Status, string Reason,
+            bool HasTrialReason, Common.UI.PerkNodeVisual Visual);
         private enum MaterialStatus { Ready, Pending, Missing }
 
         private sealed class InventoryScan(ThingDef def)
@@ -164,13 +165,14 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
             {
                 int rank = State.Tree.GetNodeLevel(node);
                 bool eligible = State.Events.CanUnlock(node, out string reason, checkCosts: false);
+                bool hasTrialReason = !eligible && eligibility == null && State.HasMissingTrial(node);
                 MaterialStatus materials = eligible ? CheckMaterials(node, rank) : MaterialStatus.Ready;
                 bool can = eligible && materials == MaterialStatus.Ready;
                 string statusKey = rank >= node.maxLevel ? "MX_Cultivation_Mastered"
                     : !can ? "MX_Cultivation_RequirementsUnmet"
                     : rank > 0 ? "MX_Cultivation_UpgradeAvailable" : "MX_Cultivation_Available";
                 if (!eligible && rank < node.maxLevel && node.IsExtension)
-                    statusKey = State.MissingTrial(node) != null
+                    statusKey = hasTrialReason
                         ? "MX_Cultivation_TrialRequired"
                         : node.prerequisites?.Any(p => State.Tree.GetNodeLevel(p.node) < p.minLevel) == true
                             ? "MX_Cultivation_PrerequisiteRequired" : "MX_Cultivation_CannotLearnYet";
@@ -192,7 +194,7 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
                 var visual = NeiyuPowerBalance.PassivesDisabled ? Common.UI.PerkNodeVisual.Locked
                     : rank >= node.maxLevel ? Common.UI.PerkNodeVisual.Mastered : rank > 0 ? Common.UI.PerkNodeVisual.Learned
                     : can ? Common.UI.PerkNodeVisual.Available : Common.UI.PerkNodeVisual.Locked;
-                States[node] = new(rank, can, statusKey.Translate(), reason, visual);
+                States[node] = new(rank, can, statusKey.Translate(), reason, hasTrialReason, visual);
             }
         }
 

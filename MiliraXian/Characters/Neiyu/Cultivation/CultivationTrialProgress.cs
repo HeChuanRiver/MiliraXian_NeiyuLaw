@@ -18,7 +18,7 @@ public sealed partial class Hediff_NeiyuCultivation
         foreach (var node in CultivationService.ExtensionNodes.Values)
         {
             if (node.trial == CultivationTrial.None || node.displayOnly || Tree.GetNodeLevel(node) >= node.maxLevel
-                || node.prerequisites?.Any(p => Tree.GetNodeLevel(p.node) < p.minLevel) == true) continue;
+                || !TrialPrerequisitesMet(node)) continue;
             Listen(node.trial, new(node, node.trialTarget, false));
             if (node.secondTrial != CultivationTrial.None) Listen(node.secondTrial, new(node, node.secondTarget, true));
         }
@@ -43,28 +43,25 @@ public sealed partial class Hediff_NeiyuCultivation
         }
     }
 
-    internal string MissingTrial(NeiyuCultivationNodeDef node)
-    {
-        if (node.trial == CultivationTrial.None || Tree.GetNodeLevel(node) >= node.maxLevel
-            || node.prerequisites?.Any(p => Tree.GetNodeLevel(p.node) < p.minLevel) == true) return null;
-        if (firstProgress.GetValueOrDefault(node) < node.trialTarget ||
-            secondProgress.GetValueOrDefault(node) < node.secondTarget) return TrialText(node);
-        return null;
-    }
+    internal bool TrialPrerequisitesMet(NeiyuCultivationNodeDef node) =>
+        node.prerequisites?.All(p => Tree.GetNodeLevel(p.node) >= p.minLevel) != false;
+
+    internal bool HasMissingTrial(NeiyuCultivationNodeDef node) =>
+        node.trial != CultivationTrial.None && Tree.GetNodeLevel(node) < node.maxLevel && TrialPrerequisitesMet(node)
+        && (firstProgress.GetValueOrDefault(node) < node.trialTarget || secondProgress.GetValueOrDefault(node) < node.secondTarget);
+
+    internal string MissingTrial(NeiyuCultivationNodeDef node) => HasMissingTrial(node) ? TrialText(node) : null;
+
+    internal int TrialCount(NeiyuCultivationNodeDef node, bool secondary = false) =>
+        Tree.GetNodeLevel(node) >= node.maxLevel ? (secondary ? node.secondTarget : node.trialTarget)
+        : (secondary ? secondProgress : firstProgress).GetValueOrDefault(node);
 
     internal string TrialText(NeiyuCultivationNodeDef node)
     {
-        bool mastered = Tree.GetNodeLevel(node) >= node.maxLevel;
-        string Line(CultivationTrial trial, int count, int target)
-        {
-            if (mastered) count = target;
-            return CultivationTrials.Label(trial) + "  " + (trial == CultivationTrial.ColonyTime
-                ? (count / 60000f).ToString("0.00") + " / " + target / 60000 + " 天"
-                : count + " / " + target);
-        }
-        string first = Line(node.trial, firstProgress.GetValueOrDefault(node), node.trialTarget);
+        string first = CultivationTrials.Label(node.trial) + "  " + CultivationTrials.ProgressText(node.trial, TrialCount(node), node.trialTarget);
         return node.secondTrial == CultivationTrial.None ? first
-            : first + "\n" + Line(node.secondTrial, secondProgress.GetValueOrDefault(node), node.secondTarget);
+            : first + "\n" + CultivationTrials.Label(node.secondTrial) + "  "
+                + CultivationTrials.ProgressText(node.secondTrial, TrialCount(node, secondary: true), node.secondTarget);
     }
 
     private void ExposeTrials()
