@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <ShaderDef>
-    <defName>MX_NeiyuPrayerSeal</defName>
+    <defName>MX_NeiyuFlowerArray</defName>
     <shaderProgram>
       <vertexShaderFileName>Transparent.vert.glsl</vertexShaderFileName>
-      <fragmentShaderFileName>MX_NeiyuPrayerSeal.frag.glsl</fragmentShaderFileName>
+      <fragmentShaderFileName>MX_NeiyuFlowerArray.frag.glsl</fragmentShaderFileName>
       <transparent>true</transparent>
       <depthWrite>false</depthWrite>
       <cullMode>None</cullMode>
@@ -24,15 +24,15 @@
     </shaderProgram>
   </ShaderDef>
 
-  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef Name="MX_NY_PrayerField" Abstract="True">
-    <emitterClass>MiliraXian.Characters.Neiyu.NeiyuPrayerEmitter</emitterClass>
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef Name="MX_NY_FlowerArrayField" Abstract="True">
+    <emitterClass>MiliraXian.Characters.Neiyu.NeiyuFlowerArrayEmitter</emitterClass>
     <fadeOutSeconds>0</fadeOutSeconds>
     <passes>
       <li>
         <name>seal</name>
         <renderer>Field</renderer>
         <texture>White</texture>
-        <shaderDef>MX_NeiyuPrayerSeal</shaderDef>
+        <shaderDef>MX_NeiyuFlowerArray</shaderDef>
         <field>
           <sizeFromRadius>true</sizeFromRadius>
           <radiusPadding>1.4</radiusPadding>
@@ -41,19 +41,19 @@
           <altitude>MoteLow</altitude>
           <sizeUniform>_FieldSize</sizeUniform>
           <bindings>
-            <li><uniform>_Prayer</uniform><vecChannel>prayer</vecChannel></li>
-            <li><uniform>_PrayerMode</uniform><channel>prayerPhase</channel></li>
+            <li><uniform>_FlowerArray</uniform><vecChannel>flowerArray</vecChannel></li>
+            <li><uniform>_FlowerArrayPhase</uniform><channel>flowerArrayPhase</channel></li>
           </bindings>
         </field>
       </li>
     </passes>
   </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
 
-  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_NY_PrayerField">
-    <defName>MX_NY_PrayerHeld</defName>
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_NY_FlowerArrayField">
+    <defName>MX_NY_FlowerArrayWarmup</defName>
   </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
 
-  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_NY_PrayerField">
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_NY_FlowerArrayField">
     <defName>MX_NY_PrayerBloom</defName>
     <requireMaintain>false</requireMaintain>
     <lifetimeSeconds>1.7</lifetimeSeconds>
@@ -73,8 +73,14 @@
     </passes>
   </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
 
-  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_NY_PrayerField">
-    <defName>MX_NY_PrayerRecipient</defName>
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_NY_FlowerArrayField">
+    <defName>MX_NY_ToxinBloom</defName>
+    <requireMaintain>false</requireMaintain>
+    <lifetimeSeconds>1.85</lifetimeSeconds>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_NY_FlowerArrayField">
+    <defName>MX_NY_FlowerArrayRecipient</defName>
     <requireMaintain>false</requireMaintain>
     <lifetimeSeconds>1.05</lifetimeSeconds>
   </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>

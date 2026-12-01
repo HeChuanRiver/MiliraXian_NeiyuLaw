@@ -222,9 +222,6 @@
                 <radius>5</radius>
                 <severeFoodPoisoningSeverity>0.25</severeFoodPoisoningSeverity>
                 <berserkChance>0.10</berserkChance>
-                <areaEffecterDefName>MXNL_ForFeatherCastingCircle</areaEffecterDefName>
-                <areaFleckDefName>MXNL_ForFeatherCircle</areaFleckDefName>
-                <areaFleckScale>1.0</areaFleckScale>
             </li>
             <li Class="MiliraXian.Characters.Neiyu.Cultivation.CompProperties_AbilityNeiyuCultivationInfo" />
         </comps>
