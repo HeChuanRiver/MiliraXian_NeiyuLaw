@@ -69,4 +69,18 @@
             </li>
         </stages>
     </ThoughtDef>
+    <ThoughtDef>
+        <defName>MX_Neiyu_SteadyHeart</defName>
+        <thoughtClass>Thought_Situational</thoughtClass>
+        <workerClass>MiliraXian.Characters.Neiyu.Cultivation.ThoughtWorker_NeiyuSteadyHeart</workerClass>
+        <validWhileDespawned>true</validWhileDespawned>
+        <stages><li><label>霁律稳心</label><description>霓羽正在调整自己的心律。</description><baseMoodEffect>10</baseMoodEffect></li></stages>
+    </ThoughtDef>
+    <ThoughtDef>
+        <defName>MX_Neiyu_ShieldOverload</defName>
+        <thoughtClass>Thought_Situational</thoughtClass>
+        <workerClass>MiliraXian.Characters.Neiyu.Cultivation.ThoughtWorker_NeiyuOverload</workerClass>
+        <validWhileDespawned>true</validWhileDespawned>
+        <stages><li><label>羽环负载</label><description>羽环还在负载中。</description><baseMoodEffect>-30</baseMoodEffect></li></stages>
+    </ThoughtDef>
 </Defs>

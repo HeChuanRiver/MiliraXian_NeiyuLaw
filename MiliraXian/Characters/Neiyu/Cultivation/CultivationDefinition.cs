@@ -19,6 +19,11 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
         public Vector2 position;
         public CultivationTrial trial;
         public int trialTarget;
+        public CultivationTrial secondTrial;
+        public int secondTarget;
+        public List<float> valuesByLevel;
+        public bool OnMainTree => IsExtension || ability != null;
+        public float ValueAt(int level) => valuesByLevel == null ? value : valuesByLevel[level - 1];
         public float value, secondary;
         public int durationTicks, cooldownTicks;
         [MustTranslate] public List<string> levelDescriptions;
@@ -55,15 +60,16 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
         public override int EffectiveLevel(Pawn pawn, int storedLevel) =>
             NeiyuPowerBalance.PassivesDisabled ? 0 : storedLevel;
         public override string PurchaseBlockedReason(Pawn pawn) => CultivationService.Eligibility(pawn)
-            ?? (trial != CultivationTrial.None && (CultivationService.State(pawn)?.Progress(trial) ?? 0) < trialTarget
-                ? "MX_Cultivation_TrialProgress".Translate(CultivationTrials.Label(trial), CultivationService.State(pawn)?.Progress(trial) ?? 0, trialTarget).ToString() : null);
+            ?? CultivationService.State(pawn)?.MissingTrial(this);
 
         public override IEnumerable<string> ConfigErrors()
         {
             foreach (string error in base.ConfigErrors()) yield return error;
+            if (displayOnly) yield break;
+            if (valuesByLevel != null && valuesByLevel.Count != maxLevel) yield return defName + ": invalid tier count.";
             if (category == null) yield return defName + ": missing category.";
             if (!IsExtension && (rank < 1 || maxLevel != 1)) yield return defName + ": cultivation tiers must be single-level nodes.";
-            if (!IsExtension && rank > 1 && (prerequisites == null || prerequisites.Count != 1
+            if (!IsExtension && rank > 1 && (prerequisites == null || prerequisites.Count == 0
                 || prerequisites[0].node is not NeiyuCultivationNodeDef previous
                 || previous.category != category || previous.ability != ability || previous.rank != rank - 1))
                 yield return defName + ": prerequisite must be the preceding tier of the same cultivation.";
@@ -111,13 +117,11 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
 
     public enum CultivationEffect
     {
-        None, Origin, SwordDamage, BowDamage, MoveSpeed, SwordPenetration, ApparelArmor, BowCooldown,
-        DamageReduction, FormDamage, FinalDamage, SwitchTempo, DodgeStep, QuietShield, DodgeCounter,
-        ShieldMemory, FlowerSword, BreakStep, SwitchRhythm, LastFeather, SpellRoot, BlessRadius,
-        SkyfallEcho, BarrageExtra, BlessAfterglow, ExecuteFocus, BarrageGuidance, ToxinAfterglow,
-        ThunderHaste, BarrageSplash, Finale
+        None, Origin, SwordFocus, BowFocus, MoveSpeed, ArmorFocus, ApparelProtection, BowCooldown,
+        SteadyHeart, SwordResonance, FirstStrike, SwitchShield, DodgeStep, QuietShield, ParryCounter,
+        ShieldOverload, FlowerSword, BreakStep, SwitchCooldown, LastFeather, SpellRoot, Finale
     }
-    public enum CultivationTrial { None, Attack, Switch, Block, Dodge, Kills, Skill, Heal }
+    public enum CultivationTrial { None, Attack, Switch, Block, Dodge, Kills, Skill, BowHit, SwordHit, ColonyTime, ShieldAbsorb }
 
     public sealed class CultivationEquipmentEffect
     {
@@ -134,11 +138,14 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
     /// <summary>Authored absolute values of a skill tier; never mutated for a pawn.</summary>
     public sealed class CultivationAbilityValues
     {
-        public CultivationAbilityValues Copy() => (CultivationAbilityValues)MemberwiseClone();
         public float radius = -1f;
         public float range = -1f;
         public int damage = -1;
         public int durationTicks = -1;
+        public float warmupSeconds = -1f;
+        public IntRange strikeInterval;
+        public int strikeDamage, empDamage, headlessDamage;
+        public bool ignite;
         public int shotCount = -1;
         public int strikeBudget = -1;
         public int cooldownTicks = -1;
@@ -147,7 +154,10 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
     [DefOf]
     public static class CultivationDefOf
     {
-        public static HediffDef MX_Neiyu_Cultivation;
+        public static HediffDef MX_Neiyu_Cultivation, MX_Neiyu_SwordResonance;
+        public static ThingDef MiliraXian_NeiyuNormal;
+        public static AbilityCategoryDef MX_NeiyuSkill;
+        public static AbilityDef MX_Neiyu_Flower_BlessingField;
         public static CharacterPerkCategoryDef MX_Neiyu_Cultivation_Weapons;
         public static CharacterPerkCategoryDef MX_Neiyu_Cultivation_Apparel;
         public static CharacterPerkCategoryDef MX_Neiyu_Cultivation_Halo;

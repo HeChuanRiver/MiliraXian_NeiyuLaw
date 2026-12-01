@@ -164,7 +164,7 @@ internal sealed class CultivationView
         try
         {
             float y = 0, width = content.width;
-            Theme.TextBlock(width, ref y, node.IsExtension ? node.category.LabelCap.ToString() : "MX_Cultivation_FoundationCategory".Translate(node.category.LabelCap).ToString(), Muted, GameFont.Tiny);
+            Theme.TextBlock(width, ref y, node.OnMainTree ? node.category.LabelCap.ToString() : "MX_Cultivation_FoundationCategory".Translate(node.category.LabelCap).ToString(), Muted, GameFont.Tiny);
             y += 5;
             Theme.Texture(new Rect(0, y, 48, 48), Icon(node), Color.white);
             float titleHeight = Theme.Height(node.LabelCap, width - 60, GameFont.Medium);
@@ -196,7 +196,7 @@ internal sealed class CultivationView
             if (node.trial != CultivationTrial.None)
             {
                 Divider(width, ref y);
-                Theme.TextBlock(width, ref y, CultivationTrials.Label(node.trial) + "  " + model.State.Progress(node.trial) + " / " + node.trialTarget, Muted, GameFont.Tiny);
+                Theme.TextBlock(width, ref y, model.State.TrialText(node), Muted, GameFont.Tiny);
             }
             if (state.Rank < node.maxLevel && node.CostsAt(state.Rank) is { Count: > 0 } costs)
             {

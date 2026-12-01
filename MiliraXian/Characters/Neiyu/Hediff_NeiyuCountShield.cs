@@ -92,6 +92,7 @@ namespace MiliraXian.Characters.Neiyu
         private int lastPenetrateTick = -1;
 
 
+        private bool overloadUsed, lastFeatherPhase;
         private int weakUntilTick = -1;
         private bool weakWasActive;
 
@@ -179,6 +180,8 @@ namespace MiliraXian.Characters.Neiyu
             Scribe_Values.Look(ref phase3AbsorbUntilTick, "mxnl_shield_phase3AbsorbUntilTick", -1);
             Scribe_Values.Look(ref phase3EndTick, "mxnl_shield_phase3EndTick", -1);
             Scribe_Values.Look(ref stage3BuffPhaseAnnounced, "mxnl_shield_stage3BuffPhaseAnnounced", false);
+            Scribe_Values.Look(ref overloadUsed, "rhythmOverloadUsed");
+            Scribe_Values.Look(ref lastFeatherPhase, "rhythmLastFeatherPhase");
             Scribe_Values.Look(ref weakUntilTick, "mxnl_shield_weakUntilTick", -1);
             Scribe_Values.Look(ref weakWasActive, "mxnl_shield_weakWasActive", false);
             Scribe_Collections.Look(ref phase2RecentHitLogs, "mxnl_shield_phase2RecentHitLogs", LookMode.Value);
@@ -215,6 +218,7 @@ namespace MiliraXian.Characters.Neiyu
             {
                 if (now - phase2LastChargeChangeTick >= Props.phase2RecoverTicksNoChange)
                 {
+                    overloadUsed = false;
                     EnterStage1(now);
                 }
             }
@@ -222,15 +226,12 @@ namespace MiliraXian.Characters.Neiyu
 
         public bool TryAbsorb(ref DamageInfo dinfo, ref bool absorbed)
         {
-            int before = phase2Charges, previousStage = stage, recoveryStart = phase2LastChargeChangeTick;
+            int before = phase2Charges, previousStage = stage;
             bool result = TryAbsorbCore(ref dinfo, ref absorbed);
-            if (result || before > phase2Charges)
-            {
-                bool broke = previousStage != 3 && stage == 3 || previousStage == 2 && before > 0 && phase2Charges == 0;
-                bool preserve = CultivationService.State(Pawn)?.NotifyShield(dinfo, broke) == true;
-                if (preserve && previousStage == 2 && stage == 2 && recoveryStart > 0)
-                    phase2LastChargeChangeTick = recoveryStart;
-            }
+            if (result && absorbed)
+                CultivationService.State(Pawn)?.NotifyShield(dinfo);
+            if (previousStage == 2 && before > 0 && phase2Charges == 0)
+                CultivationService.State(Pawn)?.Trigger(CultivationEffect.BreakStep);
             return result;
         }
 
@@ -322,6 +323,22 @@ namespace MiliraXian.Characters.Neiyu
                     return true;
                 }
 
+                int after = Math.Max(0, before - cost);
+                var state = CultivationService.State(Pawn);
+                if (!overloadUsed && after * 4 < Phase2MaxCharges && before * 4 >= Phase2MaxCharges
+                    && (state?.InCombat == true || dinfo.Instigator?.HostileTo(Pawn) == true)
+                    && state?.Trigger(CultivationEffect.ShieldOverload) == true)
+                {
+                    overloadUsed = true;
+                    phase2Charges = after;
+                    RestoreCultivationCharges(Mathf.CeilToInt(Phase2MaxCharges * state.Bonus(CultivationEffect.ShieldOverload)) - after);
+                    phase2LastChargeChangeTick = lastPenetrateTick = now;
+                    RecordPhase2Hit(dinfo.Amount, before - after, before, phase2Charges);
+                    absorbed = true;
+                    PlayAbsorbFx(dinfo);
+                    return true;
+                }
+
                 if (cost > before)
                 {
                     if (InWeak)
@@ -385,7 +402,8 @@ namespace MiliraXian.Characters.Neiyu
 
             profile.outgoingDamageFactor = 1f;
             profile.aimingDelayFactor = 1f;
-            profile.incomingDamageFactor = 1f;
+            float incoming = lastFeatherPhase ? .1f : 1f;
+            profile.incomingDamageFactor = incoming;
             profile.moveSpeedFactor = 1f;
             profile.injuryHealingFactor = 1f;
             profile.meleeDodgeChanceFactor = 1f;
@@ -405,7 +423,7 @@ namespace MiliraXian.Characters.Neiyu
             {
                 profile.outgoingDamageFactor = 1.20f;
                 profile.aimingDelayFactor = 0.90f;
-                profile.incomingDamageFactor = 0.95f;
+                profile.incomingDamageFactor = incoming * 0.95f;
                 profile.meleeArmorPenetrationFactor = 1.10f;
                 profile.meleeDodgeChanceFactor = 1.10f;
                 profile.rangedDodgeBonusPct = 0.10f;
@@ -419,7 +437,7 @@ namespace MiliraXian.Characters.Neiyu
                 profile.moveSpeedFactor = 1.20f;
                 profile.injuryHealingFactor = 1.70f;
                 profile.aimingDelayFactor = 0.80f;
-                profile.incomingDamageFactor = 0.90f;
+                profile.incomingDamageFactor = incoming * 0.90f;
                 profile.meleeArmorPenetrationFactor = 1.10f;
                 profile.meleeDodgeChanceFactor = 1.10f;
                 profile.rangedDodgeBonusPct = 0.10f;
@@ -432,7 +450,7 @@ namespace MiliraXian.Characters.Neiyu
             profile.aimingDelayFactor = 0.80f;
             profile.moveSpeedFactor = Mathf.Max(1.20f, 1f + 0.10f * stacks);
             profile.injuryHealingFactor = Mathf.Max(1.70f, 1f + 0.35f * stacks);
-            profile.incomingDamageFactor = Mathf.Max(0.50f, 1f - 0.10f * stacks);
+            profile.incomingDamageFactor = incoming * Mathf.Max(0.50f, 1f - 0.10f * stacks);
             profile.meleeArmorPenetrationFactor = 1f + 0.10f * stacks;
             profile.meleeDodgeChanceFactor = 1f + 0.10f * stacks;
             profile.rangedDodgeBonusPct = Mathf.Min(0.30f, 0.10f * stacks);
@@ -669,10 +687,12 @@ namespace MiliraXian.Characters.Neiyu
                 return;
             }
 
+            var state = CultivationService.State(Pawn);
+            lastFeatherPhase = state?.Trigger(CultivationEffect.LastFeather) == true;
             stage = 3;
             phase2Charges = 0;
             phase2LastChargeChangeTick = now;
-            phase3StoredDamage = 0f;
+            phase3StoredDamage = lastFeatherPhase ? state.Bonus(CultivationEffect.LastFeather) : 0f;
             stage3BuffPhaseAnnounced = false;
 
             int absorbTicks = ResolveStage3AbsorbTicks();
@@ -724,7 +744,12 @@ namespace MiliraXian.Characters.Neiyu
             if (stage == 3 && phase3EndTick > 0 && now >= phase3EndTick)
             {
                 int endedAt = phase3EndTick;
-                if (NeiyuPowerBalance.PassivesDisabled) EnterWeak(endedAt);
+                if (lastFeatherPhase)
+                {
+                    lastFeatherPhase = false;
+                    EnterStage1(endedAt);
+                }
+                else if (NeiyuPowerBalance.PassivesDisabled) EnterWeak(endedAt);
                 else FinishStage3AndEnterWeak(endedAt);
             }
             UpdateWeakTransition(now);
@@ -1278,6 +1303,7 @@ namespace MiliraXian.Characters.Neiyu
         public static void Postfix(Verb ownerVerb, Pawn attacker, ref float __result)
         {
             __result *= CultivationPower.MeleeFactor(ownerVerb?.tool, attacker, penetration: true, equipment: ownerVerb?.EquipmentSource);
+            __result *= 1f + (CultivationService.State(attacker)?.SwordPenetration(ownerVerb) ?? 0f);
             if (attacker == null)
             {
                 return;

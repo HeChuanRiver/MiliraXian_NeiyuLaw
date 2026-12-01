@@ -47,6 +47,7 @@ internal static class NeiyuProjectileReflection
         start.z = Mathf.Clamp(start.z, .05f, projectile.Map.Size.z - .05f);
         int ticks = Mathf.Max(1, Mathf.CeilToInt((destination - start).magnitude / speed));
 
+        Cultivation.CultivationService.State(defender)?.NotifyParry();
         Redirect(projectile, defender, shooter, start, destination, ticks);
         NeiyuSwordCombatVfx.Reflect(defender, contact, back, outcome == 2);
         // No posture, stun or opening is applied to the shooter. The existing

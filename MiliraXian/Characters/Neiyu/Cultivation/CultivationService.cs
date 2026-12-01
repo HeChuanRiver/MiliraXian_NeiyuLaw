@@ -13,9 +13,9 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
         private static List<NeiyuCultivationNodeDef> nodes;
         private static Dictionary<CultivationEffect, NeiyuCultivationNodeDef> extensionNodes;
         internal static IReadOnlyDictionary<CultivationEffect, NeiyuCultivationNodeDef> ExtensionNodes => extensionNodes ??=
-            Nodes.Where(n => n.IsExtension).ToDictionary(n => n.effect);
+            Nodes.Where(n => n.IsExtension && !n.displayOnly).ToDictionary(n => n.effect);
         public static IReadOnlyList<NeiyuCultivationNodeDef> Nodes => nodes ??= DefDatabase<CharacterPerkNodeDef>
-            .AllDefsListForReading.OfType<NeiyuCultivationNodeDef>().OrderBy(n => n.rank).ThenBy(n => n.displayOrder).ToList();
+            .AllDefsListForReading.OfType<NeiyuCultivationNodeDef>().Where(n => !n.displayOnly).OrderBy(n => n.rank).ThenBy(n => n.displayOrder).ToList();
         public static Hediff_NeiyuCultivation State(Pawn pawn) => NeiyuEquipmentUtility.IsNeiyu(pawn)
             ? pawn.health?.hediffSet?.GetFirstHediffOfDef(CultivationDefOf.MX_Neiyu_Cultivation) as Hediff_NeiyuCultivation : null;
         public static CultivationAbilityValues AbilityValues(Pawn pawn, AbilityDef ability) => State(pawn)?.AbilityValues(ability);
@@ -107,6 +107,11 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
             var state = (Hediff_NeiyuCultivation)HediffMaker.MakeHediff(CultivationDefOf.MX_Neiyu_Cultivation, pawn);
             state.SuppressInitialGrant = true;
             pawn.health.AddHediff(state);
+            if (Nodes.Any(n => n.ability != null && n.rank == 1 && owned.Contains(n.ability)))
+            {
+                state.Events.TryGrant(ExtensionNodes[CultivationEffect.Origin], broadcast: false);
+                state.Events.TryGrant(ExtensionNodes[CultivationEffect.SpellRoot], broadcast: false);
+            }
             foreach (var node in Nodes)
             {
                 int oldRank = node.category == CultivationDefOf.MX_Neiyu_Cultivation_Weapons ? weapon

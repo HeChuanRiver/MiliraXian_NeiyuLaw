@@ -11,7 +11,7 @@
     <isBad>false</isBad><scenarioCanAdd>false</scenarioCanAdd><initialSeverity>1</initialSeverity><minSeverity>1</minSeverity><maxSeverity>1</maxSeverity>
     <stages><li /></stages>
     <comps>
-      <li Class="MiliraXian.Characters.Common.PerkSystem.HediffCompProperties_CharacterPerkTree"><categories><li>MX_Neiyu_Cultivation_Spells</li><li>MX_Neiyu_Cultivation_Weapons</li><li>MX_Neiyu_Cultivation_Apparel</li><li>MX_Neiyu_Cultivation_Halo</li><li>MX_Neiyu_FeatherLaw_stat</li><li>MX_Neiyu_FeatherLaw_mech</li><li>MX_Neiyu_FeatherLaw_skill</li></categories></li>
+      <li Class="MiliraXian.Characters.Common.PerkSystem.HediffCompProperties_CharacterPerkTree"><categories><li>MX_Neiyu_Cultivation_Weapons</li><li>MX_Neiyu_Cultivation_Apparel</li><li>MX_Neiyu_Cultivation_Halo</li><li>MX_Neiyu_FeatherLaw_stat</li><li>MX_Neiyu_FeatherLaw_mech</li><li>MX_Neiyu_FeatherLaw_skill</li></categories></li>
       <li Class="MiliraXian.Characters.Common.PerkSystem.HediffCompProperties_PerkEventHandler" />
     </comps>
   </HediffDef>
@@ -157,22 +157,22 @@
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Blessing1</defName><label>花阵·祈生 · 1级</label>
-    <category>MX_Neiyu_Cultivation_Spells</category><rank>1</rank><displayOrder>1</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Flower_BlessingField</iconActive>
+    <position>(580, 775)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>1</rank><displayOrder>1</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Flower_BlessingField</iconActive>
     <description>需要花形态。施法1.1秒，治愈24格内选区中非敌对血肉目标的伤口与旧伤，并提高心情。&#10;祝福期间移动速度提高20%，承伤降低10%，免疫增长速度提高70%。&#10;作用范围4格，buff持续时间30s，冷却120s。</description>
     <ability>MX_Neiyu_Flower_BlessingField</ability><abilityValues><radius>4</radius><durationTicks>1800</durationTicks><cooldownTicks>7200</cooldownTicks></abilityValues><grantedAbilities><li>MX_Neiyu_Flower_BlessingField</li></grantedAbilities><initiallyLearned>true</initiallyLearned>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Blessing2</defName><label>花阵·祈生 · 2级</label>
-    <category>MX_Neiyu_Cultivation_Spells</category><rank>2</rank><displayOrder>2</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Flower_BlessingField</iconActive>
+    <position>(810, 775)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>2</rank><displayOrder>2</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Flower_BlessingField</iconActive>
     <description>需要花形态。施法1.1秒，治愈24格内选区中非敌对血肉目标的伤口与旧伤，并提高心情。&#10;祝福期间移动速度提高20%，承伤降低10%，免疫增长速度提高70%。&#10;作用范围5格，buff持续时间45s，冷却105s。</description>
-    <prerequisites><li><node>MX_Neiyu_Cultivation_Blessing1</node></li></prerequisites>
+    <prerequisites><li><node>MX_Neiyu_Cultivation_Blessing1</node></li><li><node>MX_Neiyu_FeatherLaw_k1</node></li></prerequisites>
     <requiresAll><li Class="MiliraXian.Characters.Common.Conditions.UnlockCondition_ColonistDays"><days>3</days></li></requiresAll>
     <costs><Milira_Feather>12</Milira_Feather><Jade>15</Jade><ComponentIndustrial>1</ComponentIndustrial></costs>
     <ability>MX_Neiyu_Flower_BlessingField</ability><abilityValues><radius>5</radius><durationTicks>2700</durationTicks><cooldownTicks>6300</cooldownTicks></abilityValues>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Blessing3</defName><label>花阵·祈生 · 3级</label>
-    <category>MX_Neiyu_Cultivation_Spells</category><rank>3</rank><displayOrder>3</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Flower_BlessingField</iconActive>
+    <position>(1040, 775)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>3</rank><displayOrder>3</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Flower_BlessingField</iconActive>
     <description>需要花形态。施法1.1秒，治愈24格内选区中非敌对血肉目标的伤口与旧伤，并提高心情。&#10;祝福期间移动速度提高20%，承伤降低10%，免疫增长速度提高70%。&#10;作用范围6格，buff持续时间60s，冷却90s。</description>
     <prerequisites><li><node>MX_Neiyu_Cultivation_Blessing2</node></li></prerequisites>
     <requiresAll><li Class="MiliraXian.Characters.Common.Conditions.UnlockCondition_ColonistDays"><days>8</days></li></requiresAll>
@@ -181,22 +181,22 @@
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Skyfall1</defName><label>剑势·天坠 · 1级</label>
-    <category>MX_Neiyu_Cultivation_Spells</category><rank>1</rank><displayOrder>1</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Sword_Skyfall</iconActive>
+    <position>(580, 925)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>1</rank><displayOrder>1</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Sword_Skyfall</iconActive>
     <description>需要剑形态。施法1秒，跃向35格内指定位置，对落点周围敌人造成无视护甲伤害，并使其承伤提高25%。&#10;作用半径2格，落地伤害60点，buff持续时间为15s。</description>
     <ability>MX_Neiyu_Sword_Skyfall</ability><abilityValues><radius>2</radius><damage>60</damage><durationTicks>900</durationTicks><cooldownTicks>9000</cooldownTicks></abilityValues><grantedAbilities><li>MX_Neiyu_Sword_Skyfall</li></grantedAbilities><initiallyLearned>true</initiallyLearned>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Skyfall2</defName><label>剑势·天坠 · 2级</label>
-    <category>MX_Neiyu_Cultivation_Spells</category><rank>2</rank><displayOrder>2</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Sword_Skyfall</iconActive>
+    <position>(810, 925)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>2</rank><displayOrder>2</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Sword_Skyfall</iconActive>
     <description>需要剑形态。施法1秒，跃向35格内指定位置，对落点周围敌人造成无视护甲伤害，并使其承伤提高25%。&#10;作用半径2.5格，落地伤害90点，buff持续时间为20s。</description>
-    <prerequisites><li><node>MX_Neiyu_Cultivation_Skyfall1</node></li></prerequisites>
+    <prerequisites><li><node>MX_Neiyu_Cultivation_Skyfall1</node></li><li><node>MX_Neiyu_FeatherLaw_k1</node></li></prerequisites>
     <requiresAll><li Class="MiliraXian.Characters.Common.Conditions.UnlockCondition_ColonistDays"><days>3</days></li></requiresAll>
     <costs><Milira_Feather>12</Milira_Feather><Jade>15</Jade><ComponentIndustrial>1</ComponentIndustrial></costs>
     <ability>MX_Neiyu_Sword_Skyfall</ability><abilityValues><radius>2.5</radius><damage>90</damage><durationTicks>1200</durationTicks><cooldownTicks>9000</cooldownTicks></abilityValues>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Skyfall3</defName><label>剑势·天坠 · 3级</label>
-    <category>MX_Neiyu_Cultivation_Spells</category><rank>3</rank><displayOrder>3</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Sword_Skyfall</iconActive>
+    <position>(1040, 925)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>3</rank><displayOrder>3</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Sword_Skyfall</iconActive>
     <description>需要剑形态。施法1秒，跃向35格内指定位置，对落点周围敌人造成无视护甲伤害，并使其承伤提高25%。&#10;作用半径3格，落地伤害120点，buff持续时间为25s。</description>
     <prerequisites><li><node>MX_Neiyu_Cultivation_Skyfall2</node></li></prerequisites>
     <requiresAll><li Class="MiliraXian.Characters.Common.Conditions.UnlockCondition_ColonistDays"><days>8</days></li></requiresAll>
@@ -205,32 +205,34 @@
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Barrage1</defName><label>流羽裂界 · 1级</label>
-    <category>MX_Neiyu_Cultivation_Spells</category><rank>1</rank><displayOrder>1</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Bow_ArrowBarrage</iconActive>
-    <description>以弓形态蓄力5秒，沿选定方向释放箭幕。每支箭基础伤害30，射程55格。发射20支箭矢。</description>
+    <position>(580, 1075)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>1</rank><displayOrder>1</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Bow_ArrowBarrage</iconActive>
+    <prerequisites><li><node>MX_Neiyu_FeatherLaw_k1</node></li></prerequisites>
+    <description>以弓形态蓄力2秒，沿选定方向释放箭幕。每支箭基础伤害30，射程55格。发射32支箭矢，冷却32秒。</description>
     <costs><Milira_Feather>6</Milira_Feather><Jade>10</Jade></costs>
-    <ability>MX_Neiyu_Bow_ArrowBarrage</ability><abilityValues><shotCount>20</shotCount><cooldownTicks>7200</cooldownTicks></abilityValues><grantedAbilities><li>MX_Neiyu_Bow_ArrowBarrage</li></grantedAbilities>
+    <ability>MX_Neiyu_Bow_ArrowBarrage</ability><abilityValues><shotCount>32</shotCount><warmupSeconds>2</warmupSeconds><cooldownTicks>1920</cooldownTicks></abilityValues><grantedAbilities><li>MX_Neiyu_Bow_ArrowBarrage</li></grantedAbilities>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Barrage2</defName><label>流羽裂界 · 2级</label>
-    <category>MX_Neiyu_Cultivation_Spells</category><rank>2</rank><displayOrder>2</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Bow_ArrowBarrage</iconActive>
-    <description>以弓形态蓄力5秒，沿选定方向释放箭幕。每支箭基础伤害30，射程55格。发射26支箭矢。</description>
+    <position>(810, 1075)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>2</rank><displayOrder>2</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Bow_ArrowBarrage</iconActive>
+    <description>以弓形态蓄力1.6秒，沿选定方向释放箭幕。每支箭基础伤害30，射程55格。发射64支箭矢，冷却20秒。</description>
     <prerequisites><li><node>MX_Neiyu_Cultivation_Barrage1</node></li></prerequisites>
     <requiresAll><li Class="MiliraXian.Characters.Common.Conditions.UnlockCondition_ColonistDays"><days>5</days></li></requiresAll>
     <costs><Milira_Feather>12</Milira_Feather><Jade>15</Jade><ComponentIndustrial>1</ComponentIndustrial></costs>
-    <ability>MX_Neiyu_Bow_ArrowBarrage</ability><abilityValues><shotCount>26</shotCount><cooldownTicks>7200</cooldownTicks></abilityValues>
+    <ability>MX_Neiyu_Bow_ArrowBarrage</ability><abilityValues><shotCount>64</shotCount><warmupSeconds>1.6</warmupSeconds><cooldownTicks>1200</cooldownTicks></abilityValues>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Barrage3</defName><label>流羽裂界 · 3级</label>
-    <category>MX_Neiyu_Cultivation_Spells</category><rank>3</rank><displayOrder>3</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Bow_ArrowBarrage</iconActive>
-    <description>以弓形态蓄力5秒，沿选定方向释放箭幕。每支箭基础伤害30，射程55格。发射32支箭矢。</description>
+    <position>(1040, 1075)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>3</rank><displayOrder>3</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Bow_ArrowBarrage</iconActive>
+    <description>以弓形态蓄力1秒，沿选定方向释放箭幕。每支箭基础伤害30，射程55格。发射108支箭矢，冷却12秒。</description>
     <prerequisites><li><node>MX_Neiyu_Cultivation_Barrage2</node></li></prerequisites>
     <requiresAll><li Class="MiliraXian.Characters.Common.Conditions.UnlockCondition_ColonistDays"><days>10</days></li></requiresAll>
     <costs><Milira_Feather>18</Milira_Feather><Plasteel>10</Plasteel><ComponentSpacer>1</ComponentSpacer></costs>
-    <ability>MX_Neiyu_Bow_ArrowBarrage</ability><abilityValues><shotCount>32</shotCount><cooldownTicks>7200</cooldownTicks></abilityValues>
+    <ability>MX_Neiyu_Bow_ArrowBarrage</ability><abilityValues><shotCount>108</shotCount><warmupSeconds>1</warmupSeconds><cooldownTicks>720</cooldownTicks></abilityValues>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Toxin1</defName><label>花阵·瘴庭 · 1级</label>
-    <category>MX_Neiyu_Cultivation_Spells</category><rank>1</rank><displayOrder>1</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Flower_ToxinGarden</iconActive>
+    <position>(580, 1225)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>1</rank><displayOrder>1</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Flower_ToxinGarden</iconActive>
+    <prerequisites><li><node>MX_Neiyu_FeatherLaw_k1</node></li></prerequisites>
     <description>以花形态展开毒庭，使范围内敌人食物中毒，并有10%概率使其狂暴。作用半径5格。</description>
     <requiresAll><li Class="MiliraXian.Characters.Common.Conditions.UnlockCondition_ColonistDays"><days>2</days></li></requiresAll>
     <costs><Milira_Feather>6</Milira_Feather><Jade>10</Jade></costs>
@@ -238,7 +240,7 @@
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Toxin2</defName><label>花阵·瘴庭 · 2级</label>
-    <category>MX_Neiyu_Cultivation_Spells</category><rank>2</rank><displayOrder>2</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Flower_ToxinGarden</iconActive>
+    <position>(810, 1225)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>2</rank><displayOrder>2</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Flower_ToxinGarden</iconActive>
     <description>以花形态展开毒庭，使范围内敌人食物中毒，并有10%概率使其狂暴。作用半径6格。</description>
     <prerequisites><li><node>MX_Neiyu_Cultivation_Toxin1</node></li></prerequisites>
     <requiresAll><li Class="MiliraXian.Characters.Common.Conditions.UnlockCondition_ColonistDays"><days>6</days></li></requiresAll>
@@ -247,7 +249,7 @@
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Toxin3</defName><label>花阵·瘴庭 · 3级</label>
-    <category>MX_Neiyu_Cultivation_Spells</category><rank>3</rank><displayOrder>3</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Flower_ToxinGarden</iconActive>
+    <position>(1040, 1225)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>3</rank><displayOrder>3</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Flower_ToxinGarden</iconActive>
     <description>以花形态展开毒庭，使范围内敌人食物中毒，并有10%概率使其狂暴。作用半径7格。</description>
     <prerequisites><li><node>MX_Neiyu_Cultivation_Toxin2</node></li></prerequisites>
     <requiresAll><li Class="MiliraXian.Characters.Common.Conditions.UnlockCondition_ColonistDays"><days>10</days></li></requiresAll>
@@ -256,54 +258,56 @@
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Thunder1</defName><label>雷锁印域 · 1级</label>
-    <category>MX_Neiyu_Cultivation_Spells</category><rank>1</rank><displayOrder>1</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_ThunderMarkedStorm</iconActive>
-    <description>施法1.2秒，无视视线标记30格内选定位置周围3格的非同派系单位，不包括自身。&#10;每个目标的雷击次数为雷击预算除以目标数，向上取整。首次等待2～3秒，后续间隔0.75～1.25秒；每击造成25点无视护甲伤害与15点EMP，并点燃可燃目标。雷击预算为72次。</description>
+    <position>(580, 1375)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>1</rank><displayOrder>1</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_ThunderMarkedStorm</iconActive>
+    <prerequisites><li><node>MX_Neiyu_FeatherLaw_k1</node></li></prerequisites>
+    <description>施法1.2秒，无视视线标记30格内选定位置周围3格的非同派系单位，不包括自身。&#10;每个目标的雷击次数为雷击预算除以目标数，向上取整。首次等待2～3秒，后续间隔0.75～1.25秒；每击造成25点无视护甲伤害与15点EMP。雷击预算为72次。</description>
     <requiresAll><li Class="MiliraXian.Characters.Common.Conditions.UnlockCondition_ColonistDays"><days>5</days></li></requiresAll>
     <costs><Milira_Feather>6</Milira_Feather><Jade>10</Jade></costs>
-    <ability>MX_Neiyu_ThunderMarkedStorm</ability><abilityValues><strikeBudget>72</strikeBudget><cooldownTicks>3600</cooldownTicks></abilityValues><grantedAbilities><li>MX_Neiyu_ThunderMarkedStorm</li></grantedAbilities>
+    <ability>MX_Neiyu_ThunderMarkedStorm</ability><abilityValues><strikeInterval>45~75</strikeInterval><strikeDamage>25</strikeDamage><empDamage>15</empDamage><ignite>false</ignite><strikeBudget>72</strikeBudget><cooldownTicks>3600</cooldownTicks></abilityValues><grantedAbilities><li>MX_Neiyu_ThunderMarkedStorm</li></grantedAbilities>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Thunder2</defName><label>雷锁印域 · 2级</label>
-    <category>MX_Neiyu_Cultivation_Spells</category><rank>2</rank><displayOrder>2</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_ThunderMarkedStorm</iconActive>
-    <description>施法1.2秒，无视视线标记30格内选定位置周围3格的非同派系单位，不包括自身。&#10;每个目标的雷击次数为雷击预算除以目标数，向上取整。首次等待2～3秒，后续间隔0.75～1.25秒；每击造成25点无视护甲伤害与15点EMP，并点燃可燃目标。雷击预算为90次。</description>
+    <position>(810, 1375)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>2</rank><displayOrder>2</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_ThunderMarkedStorm</iconActive>
+    <description>施法1.2秒，无视视线标记30格内选定位置周围3格的非同派系单位，不包括自身。&#10;每个目标的雷击次数为雷击预算除以目标数，向上取整。首次等待2～3秒，后续间隔0.5～1秒；每击造成40点无视护甲伤害与30点EMP，并点燃可燃目标。雷击预算为90次。</description>
     <prerequisites><li><node>MX_Neiyu_Cultivation_Thunder1</node></li></prerequisites>
     <requiresAll><li Class="MiliraXian.Characters.Common.Conditions.UnlockCondition_ColonistDays"><days>8</days></li></requiresAll>
     <costs><Milira_Feather>12</Milira_Feather><Jade>15</Jade><ComponentIndustrial>1</ComponentIndustrial></costs>
-    <ability>MX_Neiyu_ThunderMarkedStorm</ability><abilityValues><strikeBudget>90</strikeBudget><cooldownTicks>3600</cooldownTicks></abilityValues>
+    <ability>MX_Neiyu_ThunderMarkedStorm</ability><abilityValues><strikeInterval>30~60</strikeInterval><strikeDamage>40</strikeDamage><empDamage>30</empDamage><ignite>true</ignite><strikeBudget>90</strikeBudget><cooldownTicks>3600</cooldownTicks></abilityValues>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Thunder3</defName><label>雷锁印域 · 3级</label>
-    <category>MX_Neiyu_Cultivation_Spells</category><rank>3</rank><displayOrder>3</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_ThunderMarkedStorm</iconActive>
-    <description>施法1.2秒，无视视线标记30格内选定位置周围3格的非同派系单位，不包括自身。&#10;每个目标的雷击次数为雷击预算除以目标数，向上取整。首次等待2～3秒，后续间隔0.75～1.25秒；每击造成25点无视护甲伤害与15点EMP，并点燃可燃目标。雷击预算为108次。</description>
+    <position>(1040, 1375)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>3</rank><displayOrder>3</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_ThunderMarkedStorm</iconActive>
+    <description>施法1.2秒，无视视线标记30格内选定位置周围3格的非同派系单位，不包括自身。&#10;每个目标的雷击次数为雷击预算除以目标数，向上取整。首次等待2～3秒，后续间隔0.25～0.5秒；每击造成60点无视护甲伤害与50点EMP，并点燃可燃目标。雷击预算为108次。</description>
     <prerequisites><li><node>MX_Neiyu_Cultivation_Thunder2</node></li></prerequisites>
     <requiresAll><li Class="MiliraXian.Characters.Common.Conditions.UnlockCondition_ColonistDays"><days>12</days></li></requiresAll>
     <costs><Milira_Feather>18</Milira_Feather><Plasteel>10</Plasteel><ComponentSpacer>1</ComponentSpacer></costs>
-    <ability>MX_Neiyu_ThunderMarkedStorm</ability><abilityValues><strikeBudget>108</strikeBudget><cooldownTicks>3600</cooldownTicks></abilityValues>
+    <ability>MX_Neiyu_ThunderMarkedStorm</ability><abilityValues><strikeInterval>15~30</strikeInterval><strikeDamage>60</strikeDamage><empDamage>50</empDamage><ignite>true</ignite><strikeBudget>108</strikeBudget><cooldownTicks>3600</cooldownTicks></abilityValues>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Execution1</defName><label>剑势·断首 · 1级</label>
-    <category>MX_Neiyu_Cultivation_Spells</category><rank>1</rank><displayOrder>1</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Sword_ExecuteHead</iconActive>
+    <position>(580, 1525)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>1</rank><displayOrder>1</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Sword_ExecuteHead</iconActive>
+    <prerequisites><li><node>MX_Neiyu_FeatherLaw_k1</node></li></prerequisites>
     <description>以剑形态后撤2格后突进，斩去目标头部；没有可移除头部时，造成75点无视护甲伤害。释放距离为20格，冷却105s。</description>
     <requiresAll><li Class="MiliraXian.Characters.Common.Conditions.UnlockCondition_ColonistDays"><days>8</days></li></requiresAll>
     <costs><Milira_Feather>6</Milira_Feather><Jade>10</Jade></costs>
-    <ability>MX_Neiyu_Sword_ExecuteHead</ability><abilityValues><range>20</range><cooldownTicks>6300</cooldownTicks></abilityValues><grantedAbilities><li>MX_Neiyu_Sword_ExecuteHead</li></grantedAbilities>
+    <ability>MX_Neiyu_Sword_ExecuteHead</ability><abilityValues><range>20</range><headlessDamage>75</headlessDamage><cooldownTicks>6300</cooldownTicks></abilityValues><grantedAbilities><li>MX_Neiyu_Sword_ExecuteHead</li></grantedAbilities>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Execution2</defName><label>剑势·断首 · 2级</label>
-    <category>MX_Neiyu_Cultivation_Spells</category><rank>2</rank><displayOrder>2</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Sword_ExecuteHead</iconActive>
-    <description>以剑形态后撤2格后突进，斩去目标头部；没有可移除头部时，造成75点无视护甲伤害。释放距离为24格，冷却90s。</description>
+    <position>(810, 1525)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>2</rank><displayOrder>2</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Sword_ExecuteHead</iconActive>
+    <description>以剑形态后撤2格后突进，斩去目标头部；没有可移除头部时，造成150点无视护甲伤害。释放距离为30格，冷却90s。</description>
     <prerequisites><li><node>MX_Neiyu_Cultivation_Execution1</node></li></prerequisites>
     <requiresAll><li Class="MiliraXian.Characters.Common.Conditions.UnlockCondition_ColonistDays"><days>10</days></li></requiresAll>
     <costs><Milira_Feather>12</Milira_Feather><Jade>15</Jade><ComponentIndustrial>1</ComponentIndustrial></costs>
-    <ability>MX_Neiyu_Sword_ExecuteHead</ability><abilityValues><range>24</range><cooldownTicks>5400</cooldownTicks></abilityValues>
+    <ability>MX_Neiyu_Sword_ExecuteHead</ability><abilityValues><range>30</range><headlessDamage>150</headlessDamage><cooldownTicks>5400</cooldownTicks></abilityValues>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Execution3</defName><label>剑势·断首 · 3级</label>
-    <category>MX_Neiyu_Cultivation_Spells</category><rank>3</rank><displayOrder>3</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Sword_ExecuteHead</iconActive>
-    <description>以剑形态后撤2格后突进，斩去目标头部；没有可移除头部时，造成75点无视护甲伤害。释放距离为28格，冷却75s。</description>
+    <position>(1040, 1525)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>3</rank><displayOrder>3</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Sword_ExecuteHead</iconActive>
+    <description>以剑形态后撤2格后突进，斩去目标头部；没有可移除头部时，造成300点无视护甲伤害。释放距离为50格，冷却75s。</description>
     <prerequisites><li><node>MX_Neiyu_Cultivation_Execution2</node></li></prerequisites>
     <requiresAll><li Class="MiliraXian.Characters.Common.Conditions.UnlockCondition_ColonistDays"><days>12</days></li></requiresAll>
     <costs><Milira_Feather>18</Milira_Feather><Plasteel>10</Plasteel><ComponentSpacer>1</ComponentSpacer></costs>
-    <ability>MX_Neiyu_Sword_ExecuteHead</ability><abilityValues><range>28</range><cooldownTicks>4500</cooldownTicks></abilityValues>
+    <ability>MX_Neiyu_Sword_ExecuteHead</ability><abilityValues><range>50</range><headlessDamage>300</headlessDamage><cooldownTicks>4500</cooldownTicks></abilityValues>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
 </Defs>

@@ -509,7 +509,6 @@ namespace MiliraXian.Characters.Neiyu
             {
                 Messages.Message("MX_NL_NoValidAllyInRange".Translate(), caster, MessageTypeDefOf.RejectInput);
             }
-            map.GetComponent<NeiyuCombatMapComponent>().AddCultivationField(caster, center, Radius, healing: true);
         }
 
         public override void DrawEffectPreview(LocalTargetInfo target)
@@ -521,6 +520,8 @@ namespace MiliraXian.Characters.Neiyu
 
             GenDraw.DrawRadiusRing(target.Cell, Radius, PreviewColor);
         }
+
+        internal void BlessCaster() => ApplyBlessToPawn(parent.pawn, parent.pawn, Duration);
 
         private void ApplyBlessToPawn(Pawn caster, Pawn pawn, int durationTicks)
         {
@@ -548,8 +549,7 @@ namespace MiliraXian.Characters.Neiyu
 
             if (!NeiyuPowerBalance.AbilitiesDisabled)
             {
-                float healed = NeiyuFlowerSwordSkillUtility.HealAllInjuries(pawn);
-                CultivationService.State(caster)?.NotifyHealing(healed);
+                NeiyuFlowerSwordSkillUtility.HealAllInjuries(pawn);
             }
 
             if (Props.moodThought != null && pawn.needs != null && pawn.needs.mood != null)
@@ -662,8 +662,6 @@ namespace MiliraXian.Characters.Neiyu
             {
                 Messages.Message("MX_NL_NoHostileInRange".Translate(), caster, MessageTypeDefOf.RejectInput);
             }
-            map.GetComponent<NeiyuCombatMapComponent>().AddCultivationField(caster, center, Radius, false,
-                pawns.Where(p => p.HostileTo(caster)), Props.severeFoodPoisoningSeverity, Props.berserkChance);
         }
 
         public override void DrawEffectPreview(LocalTargetInfo target)
@@ -1194,12 +1192,6 @@ namespace MiliraXian.Characters.Neiyu
                     NeiyuFlowerSwordSkillUtility.TrySetHediffDuration(v, ImpactDuration);
                 }
             }
-            if (CultivationService.State(caster)?.Has(CultivationEffect.SkyfallEcho) == true)
-            {
-                var echo = Hediff_NeiyuCultivation.Definition(CultivationEffect.SkyfallEcho);
-                NeiyuCombatMapComponent.CultivationSplash(caster, map, center, echo.secondary,
-                    ImpactDamage * echo.value, damageDef, Props.impactArmorPen);
-            }
         }
     }
     public class CompProperties_AbilityNeiyuSwordExecution : CompProperties_AbilityEffect
@@ -1403,9 +1395,10 @@ namespace MiliraXian.Characters.Neiyu
 
             if (!headRemoved && !victim.Dead && Props.dashDamage > 0)
             {
-                // Headless bodies use the same unavoidable execution event as
-                // posture breaks, rather than a dodgeable ordinary damage packet.
-                NeiyuSwordCombat.Execute(caster, victim);
+                int amount = CultivationService.AbilityValues(caster, parent.def)?.headlessDamage ?? Props.dashDamage;
+                DamageInfo hit = new(DamageDefOf.Cut, amount, 0f, -1f, caster);
+                hit.SetIgnoreArmor(true);
+                victim.TakeDamage(hit);
             }
         }
 

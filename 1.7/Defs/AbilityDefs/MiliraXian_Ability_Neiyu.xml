@@ -53,7 +53,7 @@
     <AbilityDef>
         <defName>MX_Neiyu_ThunderMarkedStorm</defName>
         <label>雷锁印域</label>
-        <description>使用【灵能法则】的能力，经过一段时间的吟唱后，无视视野可在30格半径内选定一定范围的非同派系单位。对其增加标记。&#10;对于拥有标记的目标，将会受到雷击。雷击总量固定，标记越多则对单个目标的雷击次数越少。&#10;雷击间隔0.75~1.25秒。雷击单次会造成25点无视护甲的伤害与造成EMP效果。对于可点燃目标则会点燃目标。&#10;&#10;雷霆是大自然的伟力，也可净化邪祟。霓羽小时候最畏惧打雷，现在则对于此招格外钟爱。</description>
+        <description>使用【灵能法则】的能力，经过一段时间的吟唱后，无视视野可在30格半径内选定一定范围的非同派系单位。对其增加标记。&#10;对于拥有标记的目标，将会受到雷击。雷击总量固定，标记越多则对单个目标的雷击次数越少。&#10;每击造成无视护甲伤害和 EMP 伤害。二级起可点燃目标。&#10;&#10;雷霆是大自然的伟力，也可净化邪祟。霓羽小时候最畏惧打雷，现在则对于此招格外钟爱。</description>
         <iconPath>MiliraXianNeiyu/UI/MX_Neiyu_ThunderMarkedStorm</iconPath>
 
         <category>MX_NeiyuSkill</category>
@@ -105,7 +105,7 @@
 
         <category>MX_NeiyuSkill</category>
         <displayOrder>130</displayOrder>
-        <cooldownTicksRange>7200</cooldownTicksRange>
+        <cooldownTicksRange>1920</cooldownTicksRange>
 
         <targetRequired>true</targetRequired>
         <hostile>true</hostile>
@@ -117,7 +117,7 @@
             <verbClass>Verb_CastAbility</verbClass>
             <targetable>true</targetable>
             <range>55</range>
-            <warmupTime>5.0</warmupTime>
+            <warmupTime>2</warmupTime>
             <targetParams>
                 <canTargetSelf>false</canTargetSelf>
                 <canTargetPawns>false</canTargetPawns>
@@ -132,7 +132,7 @@
                 <requiredWeapon>MX_Neiyu_Form_Bow</requiredWeapon>
                 <projectileDef>MX_Bullet_BarrageArrow</projectileDef>
                 <!-- 数值：此处为该技能的释放弹丸数量 -->
-                <shotCount>20</shotCount>
+                <shotCount>32</shotCount>
                 <shotIntervalTicks>2</shotIntervalTicks>
                 <maxDistance>55</maxDistance>
                 <lateralSpread>5</lateralSpread>

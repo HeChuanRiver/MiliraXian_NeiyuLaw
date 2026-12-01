@@ -173,6 +173,7 @@ internal static class NeiyuSwordCombat
         HediffComp_CombatPosture posture = CombatPosture.Ensure(attacker);
         if (posture == null) return false;
         bool perfect = outcome == 2;
+        Cultivation.CultivationService.State(defender)?.NotifyParry();
         posture.ReceiveBlock(defender, perfect ? Config.perfectPosture : Config.normalPosture, opening: perfect);
         if (perfect && Config.perfectStunTicks > 0)
             attacker.stances?.stunner?.StunFor(Config.perfectStunTicks, defender);

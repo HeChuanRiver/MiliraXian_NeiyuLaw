@@ -28,22 +28,14 @@ internal sealed class Dialog_NeiyuCultivationTrials : Window
         try
         {
             float y = 0;
-            foreach (CultivationTrial trial in Enum.GetValues<CultivationTrial>())
+            foreach (var node in CultivationService.ExtensionNodes.Values)
             {
-                if (trial == CultivationTrial.None) continue;
-                int target = 0;
-                foreach (var node in CultivationService.ExtensionNodes.Values)
-                    if (node.trial == trial) target = Math.Max(target, node.trialTarget);
-                int value = state.Progress(trial);
-                Theme.Label(new Rect(0, y, content.width - 100, 26), CultivationTrials.Label(trial), Ink);
-                Theme.Label(new Rect(content.width - 100, y, 100, 26), value + " / " + target, Accent, GameFont.Tiny, TextAnchor.MiddleRight);
-                if (value >= target) Theme.Symbol(new Rect(content.width - 16, y + 31, 14, 14), PerkNodeVisual.Mastered, Pink);
-                Widgets.DrawBoxSolid(new Rect(0, y + 40, content.width - 28, 2), Rule);
-                Widgets.DrawBoxSolid(new Rect(0, y + 40, (content.width - 28) * Mathf.Clamp01((float)value / Math.Max(1, target)), 2), Accent);
-                y += 73;
+                if (node.trial == CultivationTrial.None || node.displayOnly) continue;
+                Theme.TextBlock(content.width, ref y, node.LabelCap, Ink);
+                Theme.TextBlock(content.width, ref y, state.TrialText(node), Accent, GameFont.Tiny);
+                Widgets.DrawBoxSolid(new Rect(0, y + 4, content.width, 1), Rule);
+                y += 16;
             }
-            Theme.TextBlock(content.width, ref y, "MX_Cultivation_TrialCombatRules".Translate().ToString(), Muted, GameFont.Tiny);
-            Theme.TextBlock(content.width, ref y, "MX_Cultivation_TrialCountingRules".Translate().ToString(), Muted, GameFont.Tiny);
             height = y + 10;
         }
         finally { Widgets.EndScrollView(); }
