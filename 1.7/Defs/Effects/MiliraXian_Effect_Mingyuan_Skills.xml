@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
+  <DamageDef ParentName="Bomb">
+    <defName>MX_Mingyuan_SafeOverburn</defName>
+    <label>过燃爆炸</label>
+    <workerClass>MiliraXian.Characters.Mingyuan.DamageWorker_MingyuanSafeOverburn</workerClass>
+  </DamageDef>
   <DamageDef ParentName="Flame">
     <defName>MX_Mingyuan_StructuralBurn</defName>
     <label>结构灼烧</label>

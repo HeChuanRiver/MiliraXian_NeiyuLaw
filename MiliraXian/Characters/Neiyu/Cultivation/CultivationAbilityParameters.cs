@@ -7,10 +7,9 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
 {
     // PreActivate is the one vanilla cast commitment point. Existing Ability objects, charges and
     // cooldowns survive upgrades/load; only a new cast receives its authored tier's cooldown.
-    [HarmonyPatch(typeof(Ability), "PreActivate")]
-    internal static class Patch_NeiyuCultivation_CastCooldown
+    internal static class NeiyuCultivationCast
     {
-        private static void Postfix(Ability __instance, LocalTargetInfo? target)
+        internal static void OnCast(Ability __instance, LocalTargetInfo? target)
         {
             if (NeiyuPowerBalance.AbilitiesDisabled || !NeiyuEquipmentUtility.IsNeiyu(__instance.pawn)) return;
             CultivationService.State(__instance.pawn)?.NotifyCast(__instance, target);

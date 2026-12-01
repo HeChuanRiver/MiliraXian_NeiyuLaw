@@ -21,7 +21,7 @@
 
   <ThingDef ParentName="EtherealThingBase">
     <defName>MX_Mingyuan_AscendantFlameScorchController</defName>
-    <label>明渊·升焰灼痕</label>
+    <label>明渊·升焰余火</label>
     <drawerType>RealtimeOnly</drawerType>
     <drawOffscreen>true</drawOffscreen>
     <thingClass>MiliraXian.Characters.Mingyuan.Thing_MingyuanAscendantFlameScorch</thingClass>

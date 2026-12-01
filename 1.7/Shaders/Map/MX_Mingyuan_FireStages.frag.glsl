@@ -12,7 +12,7 @@ layout(location = 4) flat in vec4 vFrame;
 layout(location = 5) flat in vec4 vShape;
 layout(location = 0) in vec2 vUv;
 layout(location = 1) in vec2 vWorld;
-layout(location = 2) flat in vec2 vCell;
+layout(location = 2) flat in vec3 vCell;
 layout(location = 3) in float vParticle;
 layout(location = 0) out vec4 outColor;
 layout(set = 2, binding = 0) uniform MaterialUniforms
@@ -66,7 +66,7 @@ void main()
 
     if (shape == 0)
     {
-        float life = clamp((vCell.y - vShape.x) / max(1.0, f), 0.0, 1.0);
+        float life = clamp((vCell.y - vShape.x) / max(1.0, vCell.z), 0.0, 1.0);
         int edge = int(vCell.x + 0.5);
         vec2 pos = vWorld;
         float weave = sin(pos.x * 5.7 + pos.y * 3.1 + t * 3.8 + sin(pos.y * 5.3 - t * 1.8));

@@ -14,32 +14,27 @@ public sealed class HediffCompProperties_MingyuanEmberBook : HediffCompPropertie
 }
 
 /// <summary>Personal wallet, paid-cost receipts and combat history. Node levels belong only to the shared tree.</summary>
-public sealed class MingyuanEmberBook : HediffComp, IPerkEventListener
+public sealed partial class MingyuanEmberBook : HediffComp, IPerkEventListener
 {
     private bool initialized;
-    private int insight, ash, experience, casts, rewardedCasts, kills, spreads, combos, overburnTicks;
+    private int insight, ash, experience, rewardedCasts;
     private float burnDamage, repairedDamage;
-    private int claimedTrials;
     private Dictionary<string, int> paidInsight = new(), paidAsh = new();
     private Dictionary<AbilityDef, int> comboCasts = new();
-    private Dictionary<Pawn, int> stackTargets = new(), groundTargets = new();
-    private List<Pawn> stackTargetKeys, groundTargetKeys;
-    private List<int> stackTargetValues, groundTargetValues;
-    private int lastCombatTick = -99999, nextCastRewardTick, nextKillRecoveryTick, nextComboShieldTick;
-    private int castMoveUntil, overburnStarted = -1;
-    private int castGuardUntil, dashGuardUntil, nextKindlingTick;
-    private int feedbackWindowTick, feedbackLayers;
-    private readonly Dictionary<EmberEffect, int> levels = new();
+    private int lastCombatTick = -99999, nextCastRewardTick, nextComboShieldTick;
+    private MingyuanEmberCombat combat;
+    internal MingyuanEmberCombat Combat => combat ??= parent.TryGetComp<MingyuanEmberCombat>();
+    private readonly (int Level, EmberRank Rank)[] learned = new (int, EmberRank)[Enum.GetValues<EmberEffect>().Length];
+    private HediffComp_CharacterPerkTree tree;
     private int cachedRevision = -1, cachedSealRevision = -1;
     public static MingyuanEmberBookDef Config => MingyuanEmberDefOf.MX_Mingyuan_EmberBook;
-    public HediffComp_CharacterPerkTree Tree => parent.TryGetComp<HediffComp_CharacterPerkTree>();
+    public HediffComp_CharacterPerkTree Tree => tree ??= parent.TryGetComp<HediffComp_CharacterPerkTree>();
     public HediffComp_PerkEventHandler Handler => parent.TryGetComp<HediffComp_PerkEventHandler>();
     public int Insight => insight;
     public int Ash => ash;
     public int Experience => experience;
     private int Now => Find.TickManager?.TicksGame ?? 0;
     internal bool InCombat => Now - lastCombatTick <= Config.combatMemoryTicks;
-    internal bool CastMoveActive => Now < castMoveUntil;
     public static MingyuanEmberBook For(Pawn pawn) =>
         pawn?.health?.hediffSet?.GetFirstHediffOfDef(MingyuanUtility.BurningBodyDef)?.TryGetComp<MingyuanEmberBook>();
 
@@ -79,54 +74,56 @@ public sealed class MingyuanEmberBook : HediffComp, IPerkEventListener
     {
         Scribe_Values.Look(ref initialized, "emberInitialized");
         Scribe_Values.Look(ref insight, "emberInsight"); Scribe_Values.Look(ref ash, "emberAsh");
-        Scribe_Values.Look(ref experience, "emberExperience"); Scribe_Values.Look(ref casts, "emberCasts");
+        Scribe_Values.Look(ref experience, "emberExperience");
         Scribe_Values.Look(ref rewardedCasts, "emberRewardedCasts");
-        Scribe_Values.Look(ref kills, "emberKills"); Scribe_Values.Look(ref spreads, "emberSpreads");
-        Scribe_Values.Look(ref combos, "emberCombos"); Scribe_Values.Look(ref overburnTicks, "emberOverburnTicks");
-        Scribe_Values.Look(ref burnDamage, "emberBurnDamage"); Scribe_Values.Look(ref repairedDamage, "emberRepairedDamage");
-        Scribe_Values.Look(ref claimedTrials, "emberClaimedTrials");
+        Scribe_Values.Look(ref burnDamage, "emberBurnDamage");
+        Scribe_Values.Look(ref repairedDamage, "emberRepairedDamage");
+        ExposeTrials();
         Scribe_Collections.Look(ref paidInsight, "emberPaidInsight", LookMode.Value, LookMode.Value);
         Scribe_Collections.Look(ref paidAsh, "emberPaidAsh", LookMode.Value, LookMode.Value);
         Scribe_Collections.Look(ref comboCasts, "emberComboCasts", LookMode.Def, LookMode.Value);
-        Scribe_Collections.Look(ref stackTargets, "emberStackTargets", LookMode.Reference, LookMode.Value,
-            ref stackTargetKeys, ref stackTargetValues, logNullErrors: false);
-        Scribe_Collections.Look(ref groundTargets, "emberGroundTargets", LookMode.Reference, LookMode.Value,
-            ref groundTargetKeys, ref groundTargetValues, logNullErrors: false);
         Scribe_Values.Look(ref lastCombatTick, "emberLastCombatTick", -99999);
         Scribe_Values.Look(ref nextCastRewardTick, "emberNextCastRewardTick");
-        Scribe_Values.Look(ref nextKillRecoveryTick, "emberNextKillRecoveryTick");
         Scribe_Values.Look(ref nextComboShieldTick, "emberNextComboShieldTick");
-        Scribe_Values.Look(ref castMoveUntil, "emberCastMoveUntil");
-        Scribe_Values.Look(ref castGuardUntil, "emberCastGuardUntil");
-        Scribe_Values.Look(ref dashGuardUntil, "emberDashGuardUntil");
-        Scribe_Values.Look(ref nextKindlingTick, "emberNextKindlingTick");
-        Scribe_Values.Look(ref overburnStarted, "emberOverburnStarted", -1);
-        Scribe_Values.Look(ref feedbackWindowTick, "emberFeedbackWindowTick");
-        Scribe_Values.Look(ref feedbackLayers, "emberFeedbackLayers");
+        if (Scribe.mode == LoadSaveMode.LoadingVars)
+        {
+            paidInsight ??= new();
+            paidAsh ??= new();
+            comboCasts ??= new();
+        }
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
-            paidInsight ??= new(); paidAsh ??= new(); comboCasts ??= new();
-            stackTargets ??= new(); groundTargets ??= new();
             insight = Math.Max(0, insight); ash = Math.Max(0, ash);
             Initialize();
         }
     }
 
-    public int Level(EmberEffect effect)
+    private (int Level, EmberRank Rank) Learned(EmberEffect effect)
     {
-        if (cachedRevision != (Tree?.Revision ?? -1) || cachedSealRevision != MingyuanPowerBalance.Profile.Revision)
+        if (cachedRevision != Tree.Revision || cachedSealRevision != MingyuanPowerBalance.Profile.Revision)
         {
-            levels.Clear();
-            foreach (var node in Config.Nodes) levels[node.effect] = Tree?.EffectiveNodeLevel(node) ?? 0;
-            cachedRevision = Tree?.Revision ?? -1;
+            foreach (var node in Config.Nodes)
+            {
+                int level = Tree.EffectiveNodeLevel(node);
+                learned[(int)node.effect] = (level, node.Rank(level));
+            }
+            cachedRevision = Tree.Revision;
             cachedSealRevision = MingyuanPowerBalance.Profile.Revision;
         }
-        return levels.GetValueOrDefault(effect);
+        return learned[(int)effect];
     }
-    internal float Value(EmberEffect effect) => Level(effect) * Config.Node(effect).value;
+
+    public int Level(EmberEffect effect) => Learned(effect).Level;
+    internal EmberRank Rank(EmberEffect effect) => Learned(effect).Rank;
+    internal float Value(EmberEffect effect) => Rank(effect).amount;
     internal static float Value(Pawn pawn, EmberEffect effect) => For(pawn)?.Value(effect) ?? 0f;
     internal static bool Has(Pawn pawn, EmberEffect effect) => For(pawn)?.Level(effect) > 0;
-    public void Notify_PerkTreeChanged(Pawn pawn, HediffComp_CharacterPerkTree state) { if (state == Tree) cachedRevision = -1; }
+    public void Notify_PerkTreeChanged(Pawn pawn, HediffComp_CharacterPerkTree state)
+    {
+        if (state != Tree) return;
+        cachedRevision = -1;
+        RefreshTrialListeners();
+    }
     public int Spent(CharacterPerkCategoryDef category, Func<CharacterPerkNodeDef, int> level = null)
     {
         int total = 0;
@@ -171,24 +168,18 @@ public sealed class MingyuanEmberBook : HediffComp, IPerkEventListener
     }
     internal void NotifyCombat()
     {
-        bool wasInCombat = InCombat;
         lastCombatTick = Now;
-        if (!wasInCombat) RefreshBoons();
     }
-    internal void NotifyCast(Ability ability)
+    internal void NotifyCast(Ability ability, LocalTargetInfo? target)
     {
-        if (!CanEarn || ability == null || !Config.mainSkills.Contains(ability.def)) return;
-        if (Level(EmberEffect.CastMove) > 0) castMoveUntil = Now + Config.Node(EmberEffect.CastMove).durationTicks;
-        if (Level(EmberEffect.CastGuard) > 0) castGuardUntil = Now + Config.Node(EmberEffect.CastGuard).durationTicks;
-        RefreshBoons();
-        if (!InCombat) return;
-        if (Level(EmberEffect.CastKindling) > 0 && Now >= nextKindlingTick)
-        {
-            nextKindlingTick = Now + Config.Node(EmberEffect.CastKindling).cooldownTicks;
-            MingyuanUtility.AddSelfBurn(Pawn, Value(EmberEffect.CastKindling));
-        }
-        casts++;
-        if (Now >= nextCastRewardTick)
+        if (MingyuanPowerBalance.Sealed || Pawn.Dead) return;
+        Combat.OnCast();
+        if (!CanEarn) return;
+        if (target?.Pawn is { } victim && victim.HostileTo(Pawn)) NotifyCombat();
+        if (!InCombat && !Pawn.Drafted) return;
+        AdvanceTrials(EmberTrial.Cast);
+        AdvanceTrials(EmberTrial.Combo, ability: ability.def);
+        if (Config.mainSkills.Contains(ability.def) && Now >= nextCastRewardTick)
         {
             int before = rewardedCasts / Math.Max(1, Config.castsPerAsh);
             rewardedCasts++;
@@ -196,21 +187,24 @@ public sealed class MingyuanEmberBook : HediffComp, IPerkEventListener
             EarnExperience(1);
             nextCastRewardTick = Now + Config.resourceEventCooldownTicks;
         }
-        comboCasts[ability.def] = Now;
-        int window = Config.Node(EmberEffect.ComboShield).durationTicks;
-        foreach (var key in comboCasts.Where(p => Now - p.Value > window).Select(p => p.Key).ToArray()) comboCasts.Remove(key);
-        if (comboCasts.Count >= 3)
+        if (Level(EmberEffect.ComboShield) > 0 && CompletedCombo(comboCasts, ability.def) && Now >= nextComboShieldTick)
         {
-            combos++;
-            comboCasts.Clear();
-            if (Level(EmberEffect.ComboShield) > 0 && Now >= nextComboShieldTick)
-            {
-                nextComboShieldTick = Now + Config.Node(EmberEffect.ComboShield).cooldownTicks;
-                Pawn.health.hediffSet.GetFirstHediffOfDef(MingyuanUtility.ShieldDef)
-                    ?.TryGetComp<HediffComp_MingyuanProtectiveFlameShield>()?.RestoreEnergy(Value(EmberEffect.ComboShield));
-            }
+            nextComboShieldTick = Now + Config.Node(EmberEffect.ComboShield).cooldownTicks;
+            Pawn.health.hediffSet.GetFirstHediffOfDef(MingyuanUtility.ShieldDef)
+                ?.TryGetComp<HediffComp_MingyuanProtectiveFlameShield>()?.RestoreEnergy(Value(EmberEffect.ComboShield));
         }
-        ClaimTrials();
+    }
+
+    private bool CompletedCombo(Dictionary<AbilityDef, int> history, AbilityDef cast)
+    {
+        history[cast] = Now;
+        int earliest = Now - Config.Node(EmberEffect.ComboShield).durationTicks;
+        int distinct = 0;
+        foreach (int tick in history.Values)
+            if (tick >= earliest) distinct++;
+        if (distinct < 3) return false;
+        history.Clear();
+        return true;
     }
     internal void NotifyBurnDamage(float actual)
     {
@@ -221,76 +215,35 @@ public sealed class MingyuanEmberBook : HediffComp, IPerkEventListener
         int gained = Mathf.FloorToInt(burnDamage / Math.Max(1f, Config.burnDamagePerAsh)) - before;
         ash += gained; EarnExperience(gained);
     }
-    internal float ExtraStack(Pawn target, float layers)
-    {
-        var node = Config.Node(EmberEffect.ExtraStack);
-        if (Level(node.effect) <= 0 || target == null || !target.HostileTo(Pawn) || MingyuanUtility.GetLifeBurnLayers(target) <= 0f
-            || !UseTargetCooldown(stackTargets, target, node.cooldownTicks)) return layers;
-        return layers * (1f + node.value);
-    }
-    internal void NotifyBurst(Pawn target)
-    {
-        var node = Config.Node(EmberEffect.EmberGround);
-        if (Level(node.effect) <= 0 || target?.MapHeld == null
-            || !UseTargetCooldown(groundTargets, target, node.cooldownTicks)) return;
-        MingyuanEmberEffects.SpawnGround(Pawn, target.MapHeld, target.PositionHeld, node);
-    }
-    private bool UseTargetCooldown(Dictionary<Pawn, int> cooldowns, Pawn target, int duration)
-    {
-        if (cooldowns.TryGetValue(target, out int until) && Now < until) return false;
-        foreach (var key in cooldowns.Where(p => p.Key == null || p.Key.Destroyed || p.Value <= Now).Select(p => p.Key).ToArray())
-            cooldowns.Remove(key);
-        cooldowns[target] = Now + duration;
-        return true;
-    }
-    internal void NotifyBurnKill(bool directlyKilled)
+    internal void NotifyBurnDeath()
     {
         if (!CanEarn) return;
-        NotifyCombat(); kills++; EarnExperience(1);
-        if (directlyKilled && Level(EmberEffect.KillRecovery) > 0 && Now >= nextKillRecoveryTick)
-        {
-            nextKillRecoveryTick = Now + Config.Node(EmberEffect.KillRecovery).cooldownTicks;
-            MingyuanUtility.AddSelfBurn(Pawn, Value(EmberEffect.KillRecovery));
-        }
-        ClaimTrials();
+        NotifyCombat();
+        EarnExperience(1);
+        AdvanceTrials(EmberTrial.Burn);
     }
-    internal void NotifySpread() { if (!CanEarn) return; spreads++; ClaimTrials(); }
+
+    internal void NotifySpread()
+    {
+        if (CanEarn) AdvanceTrials(EmberTrial.Spread);
+    }
+
     internal void NotifyShieldRepair(float actualHealed)
     {
-        if (!CanEarn || actualHealed <= 0f || !InCombat) return;
+        if (!CanEarn || actualHealed <= 0f || !(InCombat || Pawn.Drafted)) return;
         int before = Mathf.FloorToInt(repairedDamage / Math.Max(1f, Config.shieldRepairPerAsh));
         repairedDamage += actualHealed;
         int gained = Mathf.FloorToInt(repairedDamage / Math.Max(1f, Config.shieldRepairPerAsh)) - before;
         ash += gained; EarnExperience(gained);
-        var node = Config.Node(EmberEffect.ShieldFeedback);
-        if (Level(EmberEffect.ShieldFeedback) > 0 && actualHealed >= node.threshold)
-        {
-            if (Now - feedbackWindowTick >= node.cooldownTicks) { feedbackWindowTick = Now; feedbackLayers = 0; }
-            float grant = Mathf.Min(node.value, node.penalty - feedbackLayers);
-            if (grant > 0f) { feedbackLayers += Mathf.RoundToInt(grant); MingyuanUtility.AddSelfBurn(Pawn, grant); }
-        }
-        ClaimTrials();
+        AdvanceTrials(EmberTrial.Shield, actualHealed);
     }
-    internal void ObserveOverburn(bool active)
-    {
-        if (!CanEarn || !InCombat || !active) { overburnStarted = -1; return; }
-        if (overburnStarted < 0) overburnStarted = Now;
-        int survived = Now - overburnStarted + 1;
-        if (survived > overburnTicks) overburnTicks = survived;
-        if (survived == Config.overburnTrialTicks) ClaimTrials();
-    }
-    public float TrialProgress(EmberTrial trial) => trial switch
-    {
-        EmberTrial.Cast => casts, EmberTrial.Burn => kills, EmberTrial.Shield => repairedDamage,
-        EmberTrial.Spread => spreads, EmberTrial.Overburn => overburnTicks / 60f, EmberTrial.Combo => combos, _ => 1f
-    };
+
     public float TrialTarget(EmberTrial trial) => trial switch
     {
         EmberTrial.Cast => Config.castTrialCount, EmberTrial.Burn => Config.killTrialCount,
         EmberTrial.Shield => Config.shieldTrialAmount, EmberTrial.Spread => Config.spreadTrialCount,
-        EmberTrial.Overburn => Config.overburnTrialTicks / 60f, EmberTrial.Combo => Config.comboTrialCount, _ => 1f
+        EmberTrial.Overburn => Config.overburnTrialTicks, EmberTrial.Combo => Config.comboTrialCount, _ => 1f
     };
-    public bool TrialComplete(EmberTrial trial) => TrialProgress(trial) >= TrialTarget(trial);
     public string TrialDescription(EmberTrial trial) => trial switch
     {
         EmberTrial.Cast => EmberText.Get("TrialCast", "在战斗中施放主动技能"),
@@ -301,41 +254,6 @@ public sealed class MingyuanEmberBook : HediffComp, IPerkEventListener
         EmberTrial.Combo => EmberText.Get("TrialCombo", "在战斗中20秒内施放三种不同的主动技能"),
         _ => EmberText.Get("NoTrial", "无需试炼")
     };
-    private void ClaimTrials()
-    {
-        foreach (EmberTrial trial in Enum.GetValues<EmberTrial>())
-        {
-            int mask = 1 << (int)trial;
-            if (trial == EmberTrial.None || (claimedTrials & mask) != 0 || !TrialComplete(trial)) continue;
-            claimedTrials |= mask;
-            insight += Config.trialInsightReward; ash += Config.trialAshReward;
-        }
-    }
-
-    internal void NotifyDashLanded()
-    {
-        if (Level(EmberEffect.DashGuard) > 0)
-            dashGuardUntil = Now + Config.Node(EmberEffect.DashGuard).durationTicks;
-    }
-
-    internal float DamageTakenFactor =>
-        (Now < castGuardUntil ? 1f - Value(EmberEffect.CastGuard) : 1f)
-        * (Now < dashGuardUntil ? 1f - Value(EmberEffect.DashGuard) : 1f);
-
-    public override string CompTipStringExtra
-    {
-        get
-        {
-            List<string> active = new();
-            if (Now < castGuardUntil && Level(EmberEffect.CastGuard) > 0)
-                active.Add(EmberText.Get("CastGuardTip", "施法余护：减伤 {0}，剩余 {1} 秒。")
-                    .Formatted(Value(EmberEffect.CastGuard).ToStringPercent(), ((castGuardUntil - Now) / 60f).ToString("0.#")));
-            if (Now < dashGuardUntil && Level(EmberEffect.DashGuard) > 0)
-                active.Add(EmberText.Get("DashGuardTip", "升焰护身：减伤 {0}，剩余 {1} 秒。")
-                    .Formatted(Value(EmberEffect.DashGuard).ToStringPercent(), ((dashGuardUntil - Now) / 60f).ToString("0.#")));
-            return active.Count == 0 ? null : string.Join("\n", active);
-        }
-    }
     public override IEnumerable<Gizmo> CompGetGizmos()
     {
         if (!MingyuanUtility.IsMingyuan(Pawn) || !Pawn.IsColonistPlayerControlled || Pawn.Dead) yield break;
@@ -345,32 +263,5 @@ public sealed class MingyuanEmberBook : HediffComp, IPerkEventListener
             icon = ContentFinder<Texture2D>.Get(Config.iconPath),
             action = () => Find.WindowStack.Add(new Dialog_MingyuanEmberBook(this))
         };
-    }
-    internal void RefreshBoons()
-    {
-        if (Pawn?.health?.hediffSet?.GetFirstHediffOfDef(MingyuanEmberDefOf.MX_Mingyuan_EmberBoons) is Hediff_MingyuanEmberBoons boons)
-        {
-            boons.Notify_PerkTreeChanged(Pawn, Tree);
-            Pawn.health.Notify_HediffChanged(boons);
-        }
-    }
-    public override void CompPostTick(ref float severityAdjustment)
-    {
-        // Only local expiry boundaries; no pawn or map scan and no progress repair polling.
-        if (Now == castMoveUntil || Now == lastCombatTick + Config.combatMemoryTicks + 1)
-            RefreshBoons();
-    }
-}
-
-public sealed class Hediff_MingyuanEmberBoons : Hediff_CharacterPerkTree
-{
-    protected override HediffComp_CharacterPerkTree SourceTree => MingyuanEmberBook.For(pawn)?.Tree;
-    protected override void AddAdditionalStats(Dictionary<StatDef, float> offsets, Dictionary<StatDef, float> factors)
-    {
-        var book = MingyuanEmberBook.For(pawn);
-        if (book == null || MingyuanPowerBalance.Sealed) return;
-        float speed = book.InCombat ? book.Value(EmberEffect.CombatMove) : 0f;
-        if (book.CastMoveActive) speed += book.Value(EmberEffect.CastMove);
-        if (speed > 0f) factors[StatDefOf.MoveSpeed] = 1f + speed;
     }
 }

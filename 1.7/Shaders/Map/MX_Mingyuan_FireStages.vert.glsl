@@ -24,7 +24,7 @@ layout(location = 4) flat out vec4 vFrame;
 layout(location = 5) flat out vec4 vShape;
 layout(location = 0) out vec2 vUv;
 layout(location = 1) out vec2 vWorld;
-layout(location = 2) flat out vec2 vCell;
+layout(location = 2) flat out vec3 vCell;
 layout(location = 3) out float vParticle;
 
 const float TAU = 6.2831853;
@@ -43,7 +43,7 @@ void main()
 #endif
     vec3 p = inPosition;
     vUv = inUv0.xy;
-    vCell = inUv1.xy;
+    vCell = inUv1.xyz;
     vParticle = 1.0;
     int shape = int(vFrame.x);
     float time = vFrame.y;

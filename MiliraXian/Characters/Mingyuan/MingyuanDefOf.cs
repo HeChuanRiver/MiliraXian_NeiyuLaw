@@ -8,6 +8,7 @@ namespace MiliraXian.Characters.Mingyuan
     public static class MX_MingyuanDefOf
     {
         public static DutyDef MX_Mingyuan_AssaultRebirthFlame;
+        public static DamageDef MX_Mingyuan_SafeOverburn;
         public static DamageDef MX_Mingyuan_StructuralBurn;
         public static DamageDef MX_Mingyuan_OldAge;
         public static DamageDef MX_Mingyuan_CombustionVisualExplosion;

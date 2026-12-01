@@ -233,7 +233,7 @@ public class PawnFlyer_MingyuanAscendantFlameDash : PawnFlyer
         }
         base.RespawnPawn();
         if (Props != null && landingPawn is { Spawned: true, Dead: false })
-            MingyuanEmberBook.For(landingPawn)?.NotifyDashLanded();
+            MingyuanEmberBook.For(landingPawn)?.Combat.NotifyDashLanded();
     }
 
     private void ResolveContact(Pawn caster)
@@ -274,6 +274,13 @@ public class Thing_MingyuanAscendantFlameScorch : ThingWithComps
         return controller.TryGetComp<CompMingyuanAscendantFlameScorch>();
     }
 
+    internal static void IgniteArea(Map map, IntVec3 center, Pawn caster, float radius, int duration, int? nextPulse = null)
+    {
+        var scorch = For(map, center);
+        foreach (IntVec3 cell in GenRadial.RadialCellsAround(center, radius, true))
+            if (cell.InBounds(map)) scorch.Ignite(cell, caster, duration, nextPulse);
+    }
+
     protected override void DrawAt(Vector3 drawLoc, bool flip = false) =>
         GetComp<CompMingyuanAscendantFlameScorch>().DrawScorch();
 }
@@ -296,14 +303,15 @@ public class CompMingyuanAscendantFlameScorch : ThingComp
         public Pawn Caster;
         public int Expires;
         public int NextPulse;
+        public int Duration;
         internal int RenderedExpiry;
-        internal int EffectiveExpiry => Expires
-            + Mathf.RoundToInt(MingyuanEmberBook.Value(Caster, EmberEffect.ScorchDuration) * 60f);
+        internal int DurationBonus => Mathf.RoundToInt(MingyuanEmberBook.Value(Caster, EmberEffect.ScorchDuration) * 60f);
 
         public void ExposeData()
         {
             Scribe_References.Look(ref Caster, "caster");
             Scribe_Values.Look(ref Expires, "expires");
+            Scribe_Values.Look(ref Duration, "baseDuration");
             Scribe_Values.Look(ref NextPulse, "nextPulse");
         }
     }
@@ -312,6 +320,7 @@ public class CompMingyuanAscendantFlameScorch : ThingComp
     private List<IntVec3> cellKeys;
     private List<ScorchedCell> cellValues;
     private readonly List<IntVec3> expired = new();
+    private readonly Dictionary<Pawn, int> durationBonuses = new();
     private readonly Dictionary<Pawn, Pawn> victims = new();
     private Dictionary<Pawn, int> lastPulseByPawn = new();
     private List<Pawn> pulseKeys;
@@ -359,16 +368,20 @@ public class CompMingyuanAscendantFlameScorch : ThingComp
         legacyCaster = null;
     }
 
-    internal void Ignite(IntVec3 cell, Pawn caster)
+    internal void Ignite(IntVec3 cell, Pawn caster, int? duration = null, int? nextPulse = null)
     {
         int now = Find.TickManager.TicksGame;
+        int lifetime = duration ?? Props.durationTicks;
+        int expires = now + lifetime;
         if (!cells.TryGetValue(cell, out ScorchedCell data))
         {
-            data = new ScorchedCell { NextPulse = now + Mathf.Max(1, Props.pulseIntervalTicks) };
+            data = new ScorchedCell { NextPulse = nextPulse ?? now + Mathf.Max(1, Props.pulseIntervalTicks) };
             cells.Add(cell, data);
         }
+        else if (data.Expires > expires) return;
         data.Caster = caster;
-        data.Expires = now + Mathf.Max(1, Props.durationTicks);
+        data.Duration = lifetime;
+        data.Expires = expires;
         meshDirty = true;
     }
 
@@ -403,11 +416,19 @@ public class CompMingyuanAscendantFlameScorch : ThingComp
         int now = Find.TickManager.TicksGame;
         int interval = Mathf.Max(1, Props.pulseIntervalTicks);
         expired.Clear();
+        durationBonuses.Clear();
         foreach (var (cell, data) in cells)
         {
             Pawn caster = data.Caster;
-            int effectiveExpiry = data.EffectiveExpiry;
-            if (effectiveExpiry < now || caster == null || caster.Dead || caster.Destroyed || caster.MapHeld != map)
+            if (caster == null || caster.Dead || caster.Destroyed || caster.MapHeld != map)
+            {
+                expired.Add(cell);
+                continue;
+            }
+            if (!durationBonuses.TryGetValue(caster, out int bonus))
+                durationBonuses[caster] = bonus = data.DurationBonus;
+            int effectiveExpiry = data.Expires + bonus;
+            if (effectiveExpiry < now)
             {
                 expired.Add(cell);
                 continue;
@@ -447,9 +468,10 @@ public class CompMingyuanAscendantFlameScorch : ThingComp
         {
             if (pawn.Dead || !pawn.Spawned || pawn.Map != map || caster.Dead || caster.MapHeld != map) continue;
             lastPulseByPawn[pawn] = now;
-            MingyuanUtility.ApplyTrueDamage(pawn, DamageDefOf.Burn, Props.burnDamagePerSecond * seconds, caster, scaleWithSelfBurn: true);
+            float potency = 1f + MingyuanEmberBook.Value(caster, EmberEffect.EmberPotency);
+            MingyuanUtility.ApplyTrueDamage(pawn, DamageDefOf.Burn, Props.burnDamagePerSecond * seconds * potency, caster, scaleWithSelfBurn: true);
             if (pawn.Dead || !pawn.Spawned || pawn.Map != map) continue;
-            MingyuanUtility.AddLifeBurnFraction(pawn, caster, Props.lifeBurnFractionPerSecond * seconds);
+            MingyuanUtility.AddLifeBurnFraction(pawn, caster, Props.lifeBurnFractionPerSecond * seconds * potency);
             if (pawn.CanEverAttachFire() && pawn.GetStatValue(StatDefOf.Flammability) > 0f && Rand.Chance(igniteChance))
                 pawn.TryAttachFire(0.15f, caster);
         }
@@ -468,7 +490,7 @@ public class CompMingyuanAscendantFlameScorch : ThingComp
         if (meshDirty)
         {
             mesh ??= new Mesh { name = "Mingyuan scorch" };
-            MingyuanFireVfx.BuildScorch(mesh, cells);
+            MingyuanFireVfx.BuildScorch(mesh, cells, Props.durationTicks);
             meshDirty = false;
         }
         MingyuanFireVfx.DrawScorch(mesh, Props.durationTicks);

@@ -10,11 +10,17 @@ namespace MiliraXian.Characters.Mingyuan;
 
 public enum EmberEffect
 {
-    Origin, CombatMove, MeleeDamage, CastGuard, ShieldRecovery, MeleeSpeed, CastMove,
-    BowAccuracy, LowBurnDefense, ShieldCapacity, BurnInsight, DecayDelay, SpreadRadius,
-    KillRecovery, EmberGround, ShieldFeedback, SafeOverburn, ExtraStack, OverburnDamage,
+    Origin, CombatMove, AttackLayers, CastGuard, ShieldRecovery, AttackInterval, CastMove,
+    BowDoubleShot, LowBurnDefense, ShieldCapacity, BurnInsight, DecayDelay, SpreadRadius,
+    KillRecovery, EmberGround, ShieldFeedback, SafeOverburn, ExtraStack, EmberPotency,
     CastKindling, DashGuard, CombustionKindling, ScorchDuration, CombustionFocus, AshesRadius,
     PillarCapture, TimeEmberHold, PillarCore, ComboShield
+}
+
+public struct EmberRank
+{
+    public float amount;
+    public float limit;
 }
 
 public enum EmberTrial { None, Cast, Burn, Shield, Spread, Overburn, Combo }
@@ -31,7 +37,8 @@ public sealed class MingyuanEmberNodeDef : CharacterPerkNodeDef
     public int ashCost;
     public int branchInvestment;
     public float value;
-    public float penalty;
+    public List<EmberRank> ranks;
+    public float upperThreshold;
     public float threshold;
     public float radius;
     public int durationTicks;
@@ -40,9 +47,12 @@ public sealed class MingyuanEmberNodeDef : CharacterPerkNodeDef
     [MustTranslate] public string role;
     [MustTranslate] public string flavorText;
 
+    internal EmberRank Rank(int level) => level <= 0 ? default
+        : ranks == null ? new EmberRank { amount = value } : ranks[level - 1];
+
     public int InsightCost(int level) => insightCost + (maxLevel > 1 ? level / 2 : 0);
     public int AshCost(int level) => ashCost + (maxLevel > 1 ? level : 0);
-    public override int EffectiveLevel(Pawn pawn, int storedLevel) => MingyuanPowerBalance.Sealed ? 0 : storedLevel;
+    public override int EffectiveLevel(Pawn pawn, int storedLevel) => MingyuanPowerBalance.Sealed ? 0 : Math.Min(storedLevel, maxLevel);
     public override bool AllowsReset => effect != EmberEffect.Origin;
 
     public override string PurchaseBlockedReason(Pawn pawn)
@@ -54,7 +64,7 @@ public sealed class MingyuanEmberNodeDef : CharacterPerkNodeDef
         if (book == null || effect == EmberEffect.Origin) return EmberText.Get("Origin", "起点已学会。");
         if (book.Spent(category) < branchInvestment)
             return EmberText.Get("Investment", "本路线需累计投入 {0} 焰识。").Formatted(branchInvestment);
-        if (!book.TrialComplete(trial)) return book.TrialDescription(trial);
+        if (!book.TrialComplete(this) && book.Handler.PrerequisitesMet(this, out _)) return book.TrialDescription(trial);
         return null;
     }
 
@@ -79,6 +89,8 @@ public sealed class MingyuanEmberNodeDef : CharacterPerkNodeDef
         foreach (string error in base.ConfigErrors()) yield return error;
         if (category == null || nodeId.NullOrEmpty() || maxLevel < 1 || insightCost < 0 || ashCost < 0)
             yield return defName + ": invalid ember node identity, category, level or cost.";
+        if ((ranks != null || maxLevel > 1) && ranks?.Count != maxLevel)
+            yield return defName + ": expected one rank entry per level.";
         if (grantedHediffs?.Count > 0)
             yield return defName + ": ember nodes do not remove or recreate state containers.";
         if (grantedAbilities?.Count > 0)
@@ -132,7 +144,6 @@ public static class MingyuanEmberDefOf
 {
     public static MingyuanEmberBookDef MX_Mingyuan_EmberBook;
     public static HediffDef MX_Mingyuan_EmberBoons;
-    public static ThingDef MX_Mingyuan_EmberGround;
     static MingyuanEmberDefOf() => DefOfHelper.EnsureInitializedInCtor(typeof(MingyuanEmberDefOf));
 }
 

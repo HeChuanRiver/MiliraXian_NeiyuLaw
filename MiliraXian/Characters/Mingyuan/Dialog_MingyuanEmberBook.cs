@@ -101,11 +101,11 @@ public sealed class Dialog_MingyuanEmberBook : Window
             else if (book.Handler.CanUnlock(node, out _, checkCosts: false))
             { state = T("ResourcesMissing", "资源不足"); reason = T("ResourcesMissingDetail", "焰识或灰烬不足。"); }
             else if (book.Spent(node.category) < node.branchInvestment) state = T("InvestmentMissing", "投入不足");
-            else if (!book.TrialComplete(node.trial))
+            else if (book.TrialUnlocked(node) && !book.TrialComplete(node))
             {
                 state = T("TrialPending", "待试炼");
-                var trial = Dialog_MingyuanEmberProgress.Card(book, node.trial);
-                reason = trial.Title + "\n" + trial.Primary.Value;
+                var trial = Dialog_MingyuanEmberProgress.Card(book, node);
+                reason = book.TrialDescription(node.trial) + "\n" + trial.Primary.Value;
                 hasTrialReason = true;
             }
             else state = T("PrerequisiteMissing", "前置不足");
@@ -307,15 +307,15 @@ public sealed class Dialog_MingyuanEmberBook : Window
             if (selected.trial != EmberTrial.None)
             {
                 TextBlock(content.width, ref y, T("TrialEntry", "试炼"), Muted, GameFont.Tiny);
-                y += Dialog_MingyuanEmberProgress.Card(book, selected.trial)
+                y += Dialog_MingyuanEmberProgress.Card(book, selected)
                     .Draw(Theme, new Rect(0, y, content.width, 0), Highlight);
             }
             Divider(content.width, ref y);
             TextBlock(content.width, ref y, T("Effect", "节点效果"), Muted, GameFont.Tiny);
-            if (selected.maxLevel > 1 && selected.value != 0)
+            if (selected.maxLevel > 1 && selected.ranks != null)
             {
-                string value = ValueLabel(selected.value * state.Rank, selected);
-                if (state.Rank < selected.maxLevel) value += "  →  " + ValueLabel(selected.value * (state.Rank + 1), selected);
+                string value = ValueLabel(selected, state.Rank);
+                if (state.Rank < selected.maxLevel) value += "  →  " + ValueLabel(selected, state.Rank + 1);
                 TextBlock(content.width, ref y, value, Gold, GameFont.Medium);
             }
             TextBlock(content.width, ref y, selected.description, Ink);
@@ -354,10 +354,19 @@ public sealed class Dialog_MingyuanEmberBook : Window
     {
         y += 9; Widgets.DrawLine(new(0, y), new(width, y), Rule, .7f); y += 20;
     }
-    private static string ValueLabel(float value, MingyuanEmberNodeDef node)
+    private static string ValueLabel(MingyuanEmberNodeDef node, int level)
     {
-        if (node.effect == EmberEffect.DecayDelay) return "+" + value.ToString("0.#") + " " + T("Seconds", "秒");
-        return (node.effect is EmberEffect.MeleeSpeed or EmberEffect.CastGuard ? "−" : "+") + (value * 100).ToString("0.#") + "%";
+        EmberRank rank = node.Rank(level);
+        string amount = rank.amount.ToString("0.##");
+        return node.effect switch
+        {
+            EmberEffect.AttackInterval => $"{rank.amount:P0} / {rank.limit:P0}",
+            EmberEffect.CastGuard => $"−{rank.amount:P0}",
+            EmberEffect.DecayDelay => "+" + amount + " 秒",
+            EmberEffect.SpreadRadius => "+" + amount + " 格",
+            EmberEffect.AttackLayers or EmberEffect.CastKindling => "+" + amount + " 层",
+            _ => "+" + amount
+        };
     }
     private void ResetMenu()
     {

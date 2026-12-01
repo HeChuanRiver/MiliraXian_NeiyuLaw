@@ -65,6 +65,7 @@
         </tools>
 
         <comps>
+            <li Class="MiliraXian.Characters.Mingyuan.CompProperties_MingyuanSwordForm"/>
             <li Class="MiliraXian.Characters.Neiyu.CompProperties_ModeSwitchWeapon">
                 <formWeaponDefs>
                     <li>MX_Mingyuan_RainbowBow</li>

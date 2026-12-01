@@ -243,6 +243,13 @@ namespace MiliraXian.Characters.Mingyuan
             if (CurrentLayers >= ExecuteThreshold) ExecuteOrQueueBurst();
         }
 
+        private void LeaveEmbers()
+        {
+            if (!MingyuanEmberBook.Has(instigator, EmberEffect.EmberGround) || Pawn.MapHeld is not { } map) return;
+            var node = MingyuanEmberBook.Config.Node(EmberEffect.EmberGround);
+            Thing_MingyuanAscendantFlameScorch.IgniteArea(map, Pawn.PositionHeld, instigator, node.radius, node.durationTicks);
+        }
+
         private void TriggerBurstDamage()
         {
             executingBurst = true;
@@ -250,7 +257,7 @@ namespace MiliraXian.Characters.Mingyuan
             {
                 burstVisualSpawnedForDeath = true;
                 SpawnBurstMote(Pawn.MapHeld, Pawn.PositionHeld);
-                MingyuanEmberBook.For(instigator)?.NotifyBurst(Pawn);
+                LeaveEmbers();
                 var burstResult = MingyuanUtility.ApplyTrueDamage(Pawn, DamageDefOf.Burn, BurstDamage, instigator);
                 if (instigator != null && Pawn.HostileTo(instigator))
                     MingyuanEmberBook.For(instigator)?.NotifyBurnDamage(burstResult?.totalDamageDealt ?? 0f);
@@ -269,12 +276,15 @@ namespace MiliraXian.Characters.Mingyuan
             try
             {
                 if (instigator != null && Pawn.HostileTo(instigator))
-                    MingyuanEmberBook.For(instigator)?.NotifyBurnKill(!executingBurst && dinfo?.Instigator == instigator);
+                    MingyuanEmberBook.For(instigator)?.NotifyBurnDeath();
+                if (dinfo?.Instigator is Pawn killer && Pawn.HostileTo(killer))
+                    MingyuanUtility.AddSelfBurn(killer, MingyuanEmberBook.Value(killer, EmberEffect.KillRecovery));
                 if (MingyuanUtility.IsPillarDeath(Pawn, dinfo) && !burstVisualSpawnedForDeath)
                 {
                     burstVisualSpawnedForDeath = true;
                     SetInstigator(dinfo.Value.Instigator as Pawn);
                     SpawnBurstMote(Pawn.MapHeld, Pawn.PositionHeld);
+                    LeaveEmbers();
                 }
                 TransferLifeBurnOnDeath();
             }
@@ -751,9 +761,10 @@ namespace MiliraXian.Characters.Mingyuan
             try
             {
                 MingyuanUtility.SuppressOnHitLifeBurn = true;
-                GenExplosion.DoExplosion(Pawn.Position, Pawn.Map, 5f, DamageDefOf.Bomb, Pawn,
-                    Mathf.Max(1, Mathf.RoundToInt(excess)), 0f, damageFalloff: false,
-                    ignoredThings: MingyuanEmberEffects.OverburnIgnored(Pawn, 5f));
+                DamageDef damage = MingyuanEmberBook.Has(Pawn, EmberEffect.SafeOverburn)
+                    ? MX_MingyuanDefOf.MX_Mingyuan_SafeOverburn : DamageDefOf.Bomb;
+                GenExplosion.DoExplosion(Pawn.Position, Pawn.Map, 5f, damage, Pawn,
+                    Mathf.Max(1, Mathf.RoundToInt(excess)), 0f, damageFalloff: false, ignoredThings: [Pawn]);
             }
             finally { MingyuanUtility.SuppressOnHitLifeBurn = suppression; }
         }
@@ -1000,9 +1011,48 @@ namespace MiliraXian.Characters.Mingyuan
 
         public HediffCompProperties_MingyuanProtectiveFlameShield PropsShield => (HediffCompProperties_MingyuanProtectiveFlameShield)props;
 
-        private float MaxEnergy => PropsShield.maxEnergy * (1f +
-            (MingyuanUtility.GetSelfBurnLayers(Pawn) >= MingyuanEmberBook.Config.Node(EmberEffect.ShieldCapacity).threshold
-             && !MingyuanUtility.IsOverburning(Pawn) ? MingyuanEmberBook.Value(Pawn, EmberEffect.ShieldCapacity) : 0f));
+        private float feedbackHealing;
+        private bool afterglowSpent, afterglowActiveThisCombat;
+        private int undraftedSince = -1;
+        private float AfterglowBonus
+        {
+            get
+            {
+                if (!Pawn.Drafted || (afterglowSpent && !afterglowActiveThisCombat)) return 0f;
+                var node = MingyuanEmberBook.Config.Node(EmberEffect.ShieldCapacity);
+                float layers = MingyuanUtility.GetSelfBurnLayers(Pawn);
+                return layers >= node.threshold && layers <= node.upperThreshold
+                    ? PropsShield.maxEnergy * MingyuanEmberBook.Value(Pawn, node.effect) : 0f;
+            }
+        }
+
+        private float MaxEnergy => PropsShield.maxEnergy + AfterglowBonus;
+
+        private void UpdateAfterglow()
+        {
+            int now = Find.TickManager.TicksGame;
+            if (afterglowSpent && undraftedSince >= 0
+                && now - undraftedSince >= MingyuanEmberBook.Config.Node(EmberEffect.ShieldCapacity).cooldownTicks)
+                afterglowSpent = false;
+            if (!Pawn.Drafted)
+            {
+                afterglowActiveThisCombat = false;
+                if (afterglowSpent && undraftedSince < 0) undraftedSince = now;
+            }
+            else
+            {
+                undraftedSince = -1;
+            }
+
+            float bonus = AfterglowBonus;
+            if (bonus > 0f && !afterglowSpent)
+            {
+                afterglowSpent = true;
+                afterglowActiveThisCombat = true;
+                energy += bonus;
+            }
+            energy = Mathf.Clamp(energy, 0f, PropsShield.maxEnergy + bonus);
+        }
 
         public float Energy => Mathf.Clamp(energy < 0f ? MaxEnergy : energy, 0f, MaxEnergy);
 
@@ -1050,6 +1100,10 @@ namespace MiliraXian.Characters.Mingyuan
         {
             base.CompExposeData();
             Scribe_Values.Look(ref energy, "energy", -1f);
+            Scribe_Values.Look(ref feedbackHealing, "emberFeedbackHealing");
+            Scribe_Values.Look(ref afterglowSpent, "afterglowSpent");
+            Scribe_Values.Look(ref afterglowActiveThisCombat, "afterglowActiveThisCombat");
+            Scribe_Values.Look(ref undraftedSince, "afterglowUndraftedSince", -1);
             Scribe_Values.Look(ref nextShieldSelfBurnMoteTick, "nextShieldSelfBurnMoteTick", 0);
             Scribe_Values.Look(ref ticksToRepair, "ticksToRepair", 0);
             Scribe_Values.Look(ref ticksToSelfBurnRefill, "ticksToSelfBurnRefill", 0);
@@ -1085,11 +1139,8 @@ namespace MiliraXian.Characters.Mingyuan
             }
 
             if (MingyuanPowerBalance.Sealed) return;
-            if (energy < 0f)
-            {
-                energy = MaxEnergy;
-            }
-            energy = Mathf.Clamp(energy, 0f, MaxEnergy);
+            if (energy < 0f) energy = PropsShield.maxEnergy;
+            UpdateAfterglow();
 
             TickRepairReserve();
             TickSelfBurnRefillOrOverburnDrain();
@@ -1116,7 +1167,11 @@ namespace MiliraXian.Characters.Mingyuan
                 {
                     repaired.Add(part);
                     energy -= 1f;
-                    MingyuanEmberBook.For(Pawn)?.NotifyShieldRepair(actualHealed);
+                    if (MingyuanEmberBook.For(Pawn) is { } book)
+                    {
+                        book.NotifyShieldRepair(actualHealed);
+                        ApplyHealingFeedback(book, actualHealed);
+                    }
                 }
                 if (repaired.Count > 0) TrySpawnShieldSelfBurnMote();
             }
@@ -1124,6 +1179,18 @@ namespace MiliraXian.Characters.Mingyuan
             {
                 CombatTargetSnapshot.Return(repaired);
             }
+        }
+
+        private void ApplyHealingFeedback(MingyuanEmberBook book, float healed)
+        {
+            float layers = book.Value(EmberEffect.ShieldFeedback);
+            if (layers <= 0f || healed <= 0f) return;
+            float threshold = MingyuanEmberBook.Config.Node(EmberEffect.ShieldFeedback).threshold;
+            feedbackHealing += healed;
+            int grants = Mathf.FloorToInt(feedbackHealing / threshold);
+            if (grants == 0) return;
+            feedbackHealing %= threshold;
+            MingyuanUtility.AddSelfBurn(Pawn, grants * layers);
         }
 
         private void TickSelfBurnRefillOrOverburnDrain()
@@ -1204,7 +1271,7 @@ namespace MiliraXian.Characters.Mingyuan
             }
 
             RestoreEnergy(spent / Mathf.Max(0.001f, PropsShield.selfBurnPerEnergy)
-                * (1f + MingyuanEmberBook.Value(Pawn, EmberEffect.ShieldRecovery)));
+                + MingyuanEmberBook.Value(Pawn, EmberEffect.ShieldRecovery));
             return true;
         }
 

@@ -115,7 +115,7 @@ namespace MiliraXian.Characters.Common.PerkSystem
             if (broadcast) RefreshEffects();
         }
 
-        private bool PrerequisitesMet(CharacterPerkNodeDef node, out string reason)
+        internal bool PrerequisitesMet(CharacterPerkNodeDef node, out string reason)
         {
             StringBuilder missing = new();
             if (node.prerequisites != null)

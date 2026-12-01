@@ -23,9 +23,29 @@ namespace MiliraXian.Characters.Mingyuan
             Mathf.Clamp(focusBaseDamage + Mathf.Max(0f, layers) * focusDamagePerLayer, 0f, focusMaxDamage);
     }
 
+    public class CompProperties_MingyuanSwordForm : CompProperties
+    {
+        public CompProperties_MingyuanSwordForm() => compClass = typeof(CompMingyuanSwordForm);
+    }
+
+    public class CompMingyuanSwordForm : ThingComp
+    {
+        public override void Notify_Unequipped(Pawn pawn)
+        {
+            if (MingyuanEmberBook.For(pawn) is { } book) book.Combat.SwordRemovedTick = Find.TickManager.TicksGame;
+        }
+    }
+
     public class CompEquippable_MingyuanRainbowBow : CompEquippable
     {
         public CompProperties_MingyuanRainbowBow PropsBow => (CompProperties_MingyuanRainbowBow)props;
+
+        public override void Notify_Equipped(Pawn pawn)
+        {
+            base.Notify_Equipped(pawn);
+            if (MingyuanEmberBook.For(pawn) is { } book && book.Combat.SwordRemovedTick == Find.TickManager.TicksGame)
+                book.Combat.NotifySwordToBow();
+        }
     }
 
     public class Verb_MingyuanRainbowBow : Verb
@@ -34,6 +54,8 @@ namespace MiliraXian.Characters.Mingyuan
         private enum LegacyCastMode : byte { Focus, Radiation }
         private LegacyCastMode legacyCastMode;
         private bool automaticFocusTarget;
+        protected override int ShotsPerBurst => base.ShotsPerBurst + (MingyuanEmberBook.For(CasterPawn)?.Combat.ExtraBowShots ?? 0);
+
         private CompProperties_MingyuanRainbowBow PropsBow =>
             (EquipmentCompSource as CompEquippable_MingyuanRainbowBow)?.PropsBow;
 
@@ -132,6 +154,8 @@ namespace MiliraXian.Characters.Mingyuan
                 if (layers >= threshold * bow.burstThresholdFraction)
                 {
                     MingyuanUtility.TryTriggerLifeBurnBurst(target, shooter);
+                    if (!target.Dead && !target.Destroyed)
+                        MingyuanUtility.AddAttackLifeBurn(target, shooter, 0f, allowFirstStack: false);
                 }
                 else
                 {
@@ -140,7 +164,7 @@ namespace MiliraXian.Characters.Mingyuan
                     if (!target.Dead && !target.Destroyed)
                     {
                         MingyuanUtility.ConsumeLifeBurn(target, layers);
-                        MingyuanUtility.AddLifeBurn(target, shooter, threshold * bow.focusLayerFraction, scaleWithOverburn: true);
+                        MingyuanUtility.AddAttackLifeBurn(target, shooter, threshold * bow.focusLayerFraction, allowFirstStack: layers <= 0f);
                     }
                 }
             }

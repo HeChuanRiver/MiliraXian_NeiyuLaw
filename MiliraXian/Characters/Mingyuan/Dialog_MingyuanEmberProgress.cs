@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using MiliraXian.Characters.Common.UI;
 using UnityEngine;
@@ -9,10 +8,9 @@ namespace MiliraXian.Characters.Mingyuan;
 
 internal sealed class Dialog_MingyuanEmberProgress : CharacterTrialWindow
 {
-    private static readonly EmberTrial[] Trials = Enum.GetValues<EmberTrial>().Where(trial => trial != EmberTrial.None).ToArray();
     private readonly MingyuanEmberBook book;
-    private readonly string[] relatedNodes;
-    private readonly CharacterTrialCard[] cards = new CharacterTrialCard[Trials.Length];
+    private readonly MingyuanEmberNodeDef[] nodes;
+    private readonly CharacterTrialCard[] cards;
     private readonly string resourceRules, experienceRules, castRewardInterval;
 
     internal Dialog_MingyuanEmberProgress(MingyuanEmberBook book)
@@ -21,13 +19,13 @@ internal sealed class Dialog_MingyuanEmberProgress : CharacterTrialWindow
     {
         this.book = book;
         var config = MingyuanEmberBook.Config;
-        relatedNodes = Trials.Select(trial => string.Join("、", config.Nodes.Where(n => n.trial == trial)
-            .Select(n => n.LabelCap.ToString()))).ToArray();
+        nodes = config.Nodes.Where(node => node.trial != EmberTrial.None).ToArray();
+        cards = new CharacterTrialCard[nodes.Length];
         resourceRules = T("ResourceRules", "每施法{0}次、用生命燃烧造成{1}点伤害，或在战斗中用护焰治好{2}点伤势，各得1灰烬。\n每积累{3}点战斗经历，获得1焰识。\n每项试炼奖励{4}焰识、{5}灰烬。")
             .Formatted(config.castsPerAsh, config.burnDamagePerAsh, config.shieldRepairPerAsh,
                 config.experiencePerInsight, config.trialInsightReward, config.trialAshReward).ToString();
         experienceRules = T("ExperienceRules", "战斗中每次计入奖励的施法、靠伤害或治疗拿到的每点灰烬，以及每名带有生命燃烧的敌人死亡，各增加1点战斗经历。");
-        castRewardInterval = T("CastRewardInterval", "战斗中施法每{0}秒最多计入一次资源奖励，试炼按实际施法次数计算。")
+        castRewardInterval = T("CastRewardInterval", "战斗中施放明渊的专属主动技能，每{0}秒最多计入一次资源奖励。施法试炼按实际施放的主动技能次数计算。")
             .Formatted((config.resourceEventCooldownTicks / 60f).ToString("0.#")).ToString();
     }
 
@@ -39,27 +37,24 @@ internal sealed class Dialog_MingyuanEmberProgress : CharacterTrialWindow
         if (Page == 1) return DrawResources(width, draw);
         if (!draw)
         {
-            for (int i = 0; i < Trials.Length; i++)
-            {
-                string note = relatedNodes[i].NullOrEmpty() ? null
-                    : T("RelatedTrialNodes", "关联节点  {0}").Formatted(relatedNodes[i]).ToString();
-                cards[i] = Card(book, Trials[i], note);
-            }
+            for (int i = 0; i < nodes.Length; i++) cards[i] = Card(book, nodes[i]);
         }
         return CharacterTrialCard.DrawGrid(Theme, cards, width, Highlight, draw);
     }
 
-    internal static CharacterTrialCard Card(MingyuanEmberBook book, EmberTrial trial, string note = null)
+    internal static CharacterTrialCard Card(MingyuanEmberBook book, MingyuanEmberNodeDef node)
     {
-        float current = book.TrialProgress(trial), target = book.TrialTarget(trial);
+        float current = book.TrialProgress(node), target = book.TrialTarget(node.trial);
+        if (node.trial == EmberTrial.Overburn) { current /= 60f; target /= 60f; }
         string currentText = current.ToString("0.##"), targetText = target.ToString("0.##");
         if (current < target && currentText == targetText) currentText = "< " + targetText;
-        CharacterTrialObjective objective = new(null, current, target, currentText + " / " + targetText);
+        CharacterTrialObjective objective = new(book.TrialDescription(node.trial), current, target, currentText + " / " + targetText);
+        bool locked = !book.TrialUnlocked(node) || MingyuanPowerBalance.Sealed;
         string status = objective.Complete ? CharacterTrialCard.CompleteLabel
-            : MingyuanPowerBalance.Sealed ? T("SealedState", "已封印") : CharacterTrialCard.ActiveLabel;
+            : MingyuanPowerBalance.Sealed ? T("SealedState", "已封印") : locked ? T("TrialLocked", "未解锁") : CharacterTrialCard.ActiveLabel;
         PerkNodeVisual visual = objective.Complete ? PerkNodeVisual.Mastered
-            : MingyuanPowerBalance.Sealed ? PerkNodeVisual.Locked : PerkNodeVisual.Learned;
-        return new CharacterTrialCard(book.TrialDescription(trial), status, visual, objective, Note: note);
+            : locked ? PerkNodeVisual.Locked : PerkNodeVisual.Learned;
+        return new CharacterTrialCard(node.LabelCap, status, visual, objective);
     }
 
     private float DrawResources(float width, bool draw)

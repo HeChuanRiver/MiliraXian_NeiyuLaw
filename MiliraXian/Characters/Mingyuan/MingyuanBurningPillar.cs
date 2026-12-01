@@ -323,8 +323,7 @@ public class CompMingyuanBurningPillarTornado : ThingComp
 
     private void AffectBuilding(Thing thing, Contact contact, int ticks)
     {
-        float accrued = thing.MaxHitPoints * Props.buildingMaxHealthDamagePerSecond * (ticks / 60f)
-            * MingyuanUtility.GetEmberSkillDamageFactor(caster) + contact.StructuralRemainder;
+        float accrued = thing.MaxHitPoints * Props.buildingMaxHealthDamagePerSecond * (ticks / 60f) + contact.StructuralRemainder;
         int damage = Mathf.FloorToInt(accrued);
         contact.StructuralRemainder = accrued - damage;
         if (damage <= 0) return;

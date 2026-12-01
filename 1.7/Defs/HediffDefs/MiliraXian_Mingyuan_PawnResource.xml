@@ -464,6 +464,7 @@
             </li>
             <li Class="MiliraXian.Characters.Common.PerkSystem.HediffCompProperties_PerkEventHandler"/>
             <li Class="MiliraXian.Characters.Mingyuan.HediffCompProperties_MingyuanEmberBook"/>
+            <li Class="MiliraXian.Characters.Mingyuan.HediffCompProperties_MingyuanEmberCombat"/>
             <li Class="MiliraXian.Characters.Mingyuan.HediffCompProperties_MingyuanBurningBody">
                 <restoreIntervalTicks>3600</restoreIntervalTicks>
                 <restoreHealAmount>15</restoreHealAmount>

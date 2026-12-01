@@ -21,7 +21,7 @@
   <MX_Power_Mingyuan_Bow>聚焦：射程50格，需要视线，蓄力3秒。消耗目标全部生命燃烧，造成34点无视护甲伤害，每层额外造成0.51点，单次伤害上限187点。
 散射：向前方10格、108°扇形区域散射，每1.5秒最多发射一次。对敌人造成0.85点燃烧伤害，并附加45层生命燃烧，额外层数为其引爆阈值的3.6%，最多附加108层。过燃时附加层数进一步提高。</MX_Power_Mingyuan_Bow>
   <MX_Power_Mingyuan_Sword>明渊的余烬长剑，剑身流淌着灼热的赤焰。攻击可与自燃、过燃和生命燃烧联动，并提高持有者的近战闪避与武器伤害。</MX_Power_Mingyuan_Sword>
-  <MX_Power_Mingyuan_AscendantFlameDash>化为火焰，沿3格宽路径冲刺至多35格，无需视线。沿途敌人受到8.5点基础燃烧伤害、27层生命燃烧、击退和1秒眩晕。灼痕持续5秒，每秒附加5.4层生命燃烧。冷却9.6秒。</MX_Power_Mingyuan_AscendantFlameDash>
+  <MX_Power_Mingyuan_AscendantFlameDash>化为火焰，沿3格宽路径冲刺至多35格，无需视线。沿途敌人受到8.5点基础燃烧伤害、27层生命燃烧、击退和1秒眩晕。余火持续5秒，每秒附加5.4层生命燃烧。冷却9.6秒。</MX_Power_Mingyuan_AscendantFlameDash>
   <MX_Power_Mingyuan_InstantCombustion>对半径12格内敌人的大脑和眼睛分别造成0.85点基础燃烧伤害，并眩晕3秒。已有生命燃烧翻倍，没有层数的目标会被点燃。蓄力3秒，冷却144秒。</MX_Power_Mingyuan_InstantCombustion>
   <MX_Power_Mingyuan_BurningPillar>蓄力3秒，在40格内放置燃烧核心。核心3秒内扩大至半径10格，随后可控制移动，持续30秒。每秒对敌人造成合计12.75点基础燃烧与切割伤害，并附加生命燃烧。对敌方及无阵营建筑，每秒造成其最大生命值5.1%的基础伤害。冷却288秒。</MX_Power_Mingyuan_BurningPillar>
   <MX_Power_Mingyuan_TimeBurn>蓄力3.6秒，在20秒内燃尽目标的生物年龄并将其处决。机械体分解为钢铁和塑钢，建筑分解为原料。冷却360秒。</MX_Power_Mingyuan_TimeBurn>

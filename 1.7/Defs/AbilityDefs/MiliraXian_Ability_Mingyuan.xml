@@ -11,7 +11,7 @@
     <AbilityDef>
         <defName>MX_Mingyuan_AscendantFlameDash</defName>
         <label>&lt;color=#FFB25C&gt;升焰疾行&lt;/color&gt;</label>
-        <description>升空后向35格内的落点俯冲，路径宽3格，可以越过障碍。沿途敌人受到30点基础燃烧伤害和30点基础钝击伤害，并眩晕1秒。已有的生命燃烧翻倍，最多叠到引爆所需层数的15%。&#10;沿途的灼痕持续15秒。踩在灼痕上的敌人每秒受到10点基础燃烧伤害，叠加引爆所需层数15%的生命燃烧，并有30%概率着火。&#10;冷却8秒。</description>
+        <description>升空后向35格内的落点俯冲，路径宽3格，可以越过障碍。沿途敌人受到30点基础燃烧伤害和30点基础钝击伤害，并眩晕1秒。已有的生命燃烧翻倍，最多叠到引爆所需层数的15%。&#10;沿途的余火持续15秒。踩在余火上的敌人每秒受到10点基础燃烧伤害，叠加引爆所需层数15%的生命燃烧，并有30%概率着火。&#10;冷却8秒。</description>
         <iconPath>MiliraXianMingyuan/UI/Ability_AscendantFlameDash</iconPath>
         <category>MX_MingyuanSkill</category>
         <displayOrder>100</displayOrder>
@@ -60,7 +60,7 @@
     <AbilityDef>
         <defName>MX_Mingyuan_InstantCombustion</defName>
         <label>&lt;color=#FFD37A&gt;瞬时燃烧&lt;/color&gt;</label>
-        <description>选定30格内的位置，跃起蓄力3秒。在半径10格的法阵内落下12颗小火球，最后在中心落下一颗大火球。&#10;&#10;【小火球】爆炸半径4.5格，基础伤害75点。受伤后活下来的敌人叠加引爆所需层数2.5%的生命燃烧。&#10;【大火球】爆炸半径10格，基础伤害150点。受伤后活下来的敌人叠加引爆所需层数15%的生命燃烧，地上留下持续15秒的灼痕，效果与升焰疾行的灼痕相同。&#10;&#10;爆炸会伤到敌人和各阵营的建筑。墙会挡住爆炸，也会受到伤害。&#10;冷却120秒。</description>
+        <description>选定30格内的位置，跃起蓄力3秒。在半径10格的法阵内落下12颗小火球，最后在中心落下一颗大火球。&#10;&#10;【小火球】爆炸半径4.5格，基础伤害75点。受伤后活下来的敌人叠加引爆所需层数2.5%的生命燃烧。&#10;【大火球】爆炸半径10格，基础伤害150点。受伤后活下来的敌人叠加引爆所需层数15%的生命燃烧，地上留下持续15秒的余火，效果与升焰疾行的余火相同。&#10;&#10;爆炸会伤到敌人和各阵营的建筑。墙会挡住爆炸，也会受到伤害。&#10;冷却120秒。</description>
         <iconPath>MiliraXianMingyuan/UI/Ability_InstantCombustion</iconPath>
         <category>MX_MingyuanSkill</category>
         <displayOrder>110</displayOrder>
