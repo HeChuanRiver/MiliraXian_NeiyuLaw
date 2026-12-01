@@ -47,9 +47,11 @@ internal sealed class CharacterPerkCanvas<T>(IReadOnlyList<T> nodes, Func<T, Vec
         float previous = Zoom; Zoom = Mathf.Clamp(Zoom * factor, .18f, 1.5f);
         pan = point - (point - pan) * (Zoom / previous);
     }
-    internal T Draw(T selected, Predicate<T> dim, Predicate<T> shown = null)
+    internal T Draw(T selected, Predicate<T> dim, out T devClicked, Predicate<T> shown = null)
     {
+        devClicked = null;
         Rect viewport = new(0, 0, Size.x, Size.y);
+        bool showDev = Prefs.DevMode;
         bool captions = Zoom >= .29f;
         float diameter = Mathf.Clamp(Zoom * 92, 26, 62);
         float labelWidth = Mathf.Min(116, Mathf.Max(70, Zoom * 220));
@@ -63,9 +65,10 @@ internal sealed class CharacterPerkCanvas<T>(IReadOnlyList<T> nodes, Func<T, Vec
         }
         Event e = Event.current;
         bool overNode = hits.Any(p => !dim(p.Key) && p.Value.Contains(e.mousePosition));
+        bool overDevButton = showDev && hits.Any(p => !p.Key.displayOnly && !dim(p.Key) && DevButton(p.Value).Contains(e.mousePosition));
         if (e.type == EventType.ScrollWheel && viewport.Contains(e.mousePosition))
         { ZoomAt(e.delta.y < 0 ? 1.12f : 1 / 1.12f, e.mousePosition); e.Use(); }
-        if (e.type == EventType.MouseDown && viewport.Contains(e.mousePosition) && (e.button == 2 || e.button == 0 && !overNode))
+        if (e.type == EventType.MouseDown && viewport.Contains(e.mousePosition) && (e.button == 2 || e.button == 0 && !overNode && !overDevButton))
         { dragging = true; dragStart = e.mousePosition; panStart = pan; GUI.FocusControl(null); e.Use(); }
         if (dragging && e.type == EventType.MouseDrag) { pan = panStart + e.mousePosition - dragStart; e.Use(); }
         if (dragging && e.rawType == EventType.MouseUp) { dragging = false; e.Use(); }
@@ -110,11 +113,30 @@ internal sealed class CharacterPerkCanvas<T>(IReadOnlyList<T> nodes, Func<T, Vec
                         Widgets.DrawBoxSolid(pip, i < view.Rank && !faded ? accent : rule);
                     }
             }
-            if (faded) continue;
+            if (faded || overDevButton) continue;
             if (!dragging && Widgets.ButtonInvisible(hit)) clicked = node;
             TooltipHandler.TipRegion(hit, view.Tooltip);
         }
+
+        if (showDev)
+        {
+            GameFont font = Text.Font;
+            Text.Font = GameFont.Tiny;
+            foreach (var (node, hit) in hits)
+            {
+                if (node.displayOnly || dim(node)) continue;
+                Rect button = DevButton(hit);
+                if (!button.Overlaps(viewport)) continue;
+                bool canLearn = state(node).Rank < node.maxLevel;
+                bool active = canLearn && !dragging;
+                if (Widgets.ButtonText(button, "DEV", active: active) && active) devClicked = node;
+                if (canLearn) TooltipHandler.TipRegion(button, "免费提升一级，并补齐必要前置。");
+            }
+            Text.Font = font;
+        }
         return clicked;
+
+        Rect DevButton(Rect hit) => new(hit.center.x + diameter * .5f - 17, hit.y - 10, 32, 18);
     }
     private static void Connection(Vector2 a, Vector2 bendA, Vector2 bendB, Vector2 b, Color color, bool lit)
     {

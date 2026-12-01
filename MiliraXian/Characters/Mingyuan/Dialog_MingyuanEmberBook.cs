@@ -199,7 +199,17 @@ public sealed class Dialog_MingyuanEmberBook : Window
             canvas.Size = viewportSize;
             if (!fitted) { Fit(); fitted = true; }
             GUI.BeginGroup(viewport);
-            try { if (canvas.Draw(selected, Dim) is { } clicked) Select(clicked); }
+            try
+            {
+                var clicked = canvas.Draw(selected, Dim, out var devClicked);
+                if (devClicked != null)
+                {
+                    Select(devClicked);
+                    if (book.Handler.TryLearnForDev(devClicked)) RefreshStates();
+                    else message = "无法学习该节点。";
+                }
+                else if (clicked != null) Select(clicked);
+            }
             finally { GUI.EndGroup(); }
 
             float legendY = rect.height - 54;

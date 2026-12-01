@@ -130,8 +130,10 @@ internal sealed class CultivationView
             GUI.BeginGroup(viewport);
             try
             {
-                var clicked = canvas.Draw(model.Selected, n => !model.InBranch(n) || !Matches(n) && !canvas.SelectedPath.Contains(n), model.Shown);
-                if (clicked != null) { model.Select(clicked); if (narrow) detailOnly = true; }
+                var clicked = canvas.Draw(model.Selected, n => !model.InBranch(n) || !Matches(n) && !canvas.SelectedPath.Contains(n),
+                    out var devClicked, model.Shown);
+                if (devClicked != null) model.LearnForDev(devClicked);
+                else if (clicked != null) { model.Select(clicked); if (narrow) detailOnly = true; }
             }
             finally { GUI.EndGroup(); }
             string[] labels =

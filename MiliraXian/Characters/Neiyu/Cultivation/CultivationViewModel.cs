@@ -218,6 +218,13 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
             return status;
         }
 
+        internal void LearnForDev(NeiyuCultivationNodeDef node)
+        {
+            Select(node);
+            if (State.Events.TryLearnForDev(node)) RefreshStates(inventoryChanged: false);
+            else Result = "无法学习该节点。";
+        }
+
         internal void ConfirmLearn()
         {
             var node = Selected;
