@@ -537,7 +537,7 @@
     <category>MX_Neiyu_FeatherLaw_skill</category>
     <displayOrder>419</displayOrder>
     <effect>SpellRoot</effect>
-    <position>(365, 1150)</position>
+    <position>(365, 1175)</position>
     <maxLevel>1</maxLevel>
     <description>开启六种术式的修行。</description>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Arrow</iconActive>
@@ -625,7 +625,7 @@
     <category>MX_Neiyu_FeatherLaw_skill</category>
     <displayOrder>429</displayOrder>
     <effect>Finale</effect>
-    <position>(1300, 1150)</position>
+    <position>(1300, 1175)</position>
     <maxLevel>1</maxLevel>
     <description>同一场战斗中，花组（祈生或瘴庭）、剑组（天坠或断首）、弓组（流羽裂界或雷锁印域）各施放一次后，下一次换形获得 12% 移速，持续 3 秒。触发冷却 60 秒。</description>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Arrow</iconActive>

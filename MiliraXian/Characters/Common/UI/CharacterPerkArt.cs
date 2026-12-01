@@ -5,7 +5,7 @@ namespace MiliraXian.Characters.Common.UI;
 
 /// <summary>Shared native drawing with character-authored colors and nine-slice materials.</summary>
 internal sealed class CharacterPerkArt(Texture2D panel, Color ink, Color muted, Color accent, Color rule,
-    Color dark, Color iconTint, Color selection)
+    Color dark, Color iconTint, Color selection, Texture2D button = null, Texture2D activeButton = null)
 {
     internal readonly Color Ink = ink, Muted = muted, Gold = accent, Rule = rule, Dark = dark;
     private readonly Color IconTint = iconTint, Selection = selection;
@@ -36,15 +36,33 @@ internal sealed class CharacterPerkArt(Texture2D panel, Color ink, Color muted, 
     }
     internal bool Button(Rect rect, string label, bool active = false, bool enabled = true, bool quiet = false)
     {
-        bool hover = enabled && Mouse.IsOver(rect);
-        if (!quiet || active || hover)
+        bool clicked = PerkButtonInput.Button(rect, enabled, out var pointer);
+        bool hover = pointer != PerkPointer.Idle;
+        bool pressed = button != null && pointer == PerkPointer.Pressed;
+        Rect face = pressed ? rect.ContractedBy(1) : rect;
+        if (pressed) face.y += 1;
+        if (button != null)
         {
-            Frame(rect, enabled ? active || hover ? Color.white : new Color(.72f, .69f, .64f) : new Color(.48f, .46f, .43f), 13);
-            if (active) Widgets.DrawBoxSolid(rect.ContractedBy(4), Selection);
+            Color tint = !enabled ? new Color(.52f, .54f, .57f) : active || hover ? Color.white
+                : quiet ? new Color(.74f, .81f, .88f) : new Color(.89f, .92f, .96f);
+            CharacterUiFrame.Draw(face, active || hover ? activeButton ?? button : button, tint, 12);
+            if (hover || active)
+            {
+                Color wash = Gold;
+                wash.a = pressed ? .32f : hover ? .21f : .10f;
+                Widgets.DrawBoxSolid(face.ContractedBy(3), wash);
+                if (active) Widgets.DrawBoxSolid(new Rect(face.x + 4, face.y + 6, 2, face.height - 12), Gold);
+            }
         }
-        Label(rect.ContractedBy(5), label, enabled ? active || hover ? Ink : Muted : new Color(.45f, .42f, .37f),
+        else if (!quiet || active || hover)
+        {
+            Frame(face, enabled ? active || hover ? Color.white : new Color(.72f, .69f, .64f) : new Color(.48f, .46f, .43f), 13);
+            if (active) Widgets.DrawBoxSolid(face.ContractedBy(4), Selection);
+        }
+        Rect caption = button == null ? face.ContractedBy(5) : new Rect(face.x + 4, face.y, face.width - 8, face.height);
+        Label(caption, label, enabled ? active || hover ? Ink : Muted : Color.Lerp(Dark, Muted, .60f),
             GameFont.Small, TextAnchor.MiddleCenter);
-        return enabled && Widgets.ButtonInvisible(rect);
+        return clicked;
     }
     internal void Texture(Rect rect, Texture2D texture, Color tint)
     {

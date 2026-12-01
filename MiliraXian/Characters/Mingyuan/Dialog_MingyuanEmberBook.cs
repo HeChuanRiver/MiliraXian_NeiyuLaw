@@ -36,10 +36,10 @@ public sealed class Dialog_MingyuanEmberBook : Window
         nodes = MingyuanEmberBook.Config.Nodes;
         categories = nodes.Where(n => n.effect != EmberEffect.Origin).Select(n => n.category).Distinct().ToList();
         canvas = new(nodes, n => n.position,
-            n => new PerkCanvasState(views[n].Rank, views[n].Rank > 0 && !MingyuanPowerBalance.Sealed,
-                n.LabelCap + "  " + views[n].Rank + "/" + n.maxLevel + " · " + views[n].State + "\n" + n.description
-                + (n.tradeoff.NullOrEmpty() ? "" : "\n" + n.tradeoff)),
-            (r, n, chosen, dim) => Node(r, Icon(n), views[n].Visual, chosen, dim), Ink, Muted, Rule, Gold);
+            n => new PerkCanvasState(views[n].Rank, views[n].Rank > 0 && !MingyuanPowerBalance.Sealed),
+            n => n.LabelCap + "  " + views[n].Rank + "/" + n.maxLevel + " · " + views[n].State + "\n" + n.description
+                + (n.tradeoff.NullOrEmpty() ? "" : "\n" + n.tradeoff),
+            (r, n, chosen, dim, _) => Node(r, Icon(n), views[n].Visual, chosen, dim), Ink, Muted, Rule, Gold);
         Select(nodes.FirstOrDefault(n => n.effect == EmberEffect.CombatMove) ?? nodes.FirstOrDefault());
         forcePause = true;
         absorbInputAroundWindow = true;

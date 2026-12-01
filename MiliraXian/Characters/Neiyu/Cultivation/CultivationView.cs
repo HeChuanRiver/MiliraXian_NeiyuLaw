@@ -26,9 +26,10 @@ internal sealed class CultivationView
             GUI.color = Color.white; Text.Font = GameFont.Small; Text.Anchor = TextAnchor.UpperLeft; Text.WordWrap = true;
             if (model.State == null) { Theme.Label(rect.ContractedBy(30), "MX_Cultivation_NotReady".Translate().ToString(), Ink); return false; }
             canvas ??= new(model.Nodes, n => model.Positions[n],
-                n => new PerkCanvasState(model.States[n].Rank, model.State.Tree.EffectiveNodeLevel(n) > 0,
-                    n.LabelCap + "  " + model.States[n].Rank + "/" + n.maxLevel + " · " + model.States[n].Status + "\n" + n.EffectText(Math.Max(1, model.States[n].Rank))),
-                (r, n, chosen, dim) => Theme.Node(r, Icon(n), model.States[n].Visual, chosen, dim), Ink, Muted, Rule, Accent, horizontal: true);
+                n => new PerkCanvasState(model.States[n].Rank, model.State.Tree.EffectiveNodeLevel(n) > 0),
+                n => n.LabelCap + "  " + model.States[n].Rank + "/" + n.maxLevel + " · " + model.States[n].Status + "\n" + n.EffectText(Math.Max(1, model.States[n].Rank)),
+                (r, n, chosen, dim, pointer) => DrawNode(r, n, model.States[n].Visual, chosen, dim, pointer),
+                Ink, Muted, Rule, Accent, horizontal: true, focusColor: Pink);
             if (lastSelected != model.Selected?.defName)
             { lastSelected = model.Selected?.defName; detailsScroll = Vector2.zero; canvas.Select(model.Selected); }
             GUI.DrawTexture(rect, TreeBackdrop, ScaleMode.ScaleAndCrop);
