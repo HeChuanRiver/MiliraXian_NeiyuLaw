@@ -72,5 +72,7 @@
   <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_NY_SkyfallGroundField">
     <defName>MX_NY_SkyfallImpact</defName>
     <requireMaintain>false</requireMaintain>
+    <!-- 发射器在第 46 个游戏 Tick 结束，宿主寿命留出首帧余量。 -->
+    <lifetimeSeconds>0.9</lifetimeSeconds>
   </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
 </Defs>
