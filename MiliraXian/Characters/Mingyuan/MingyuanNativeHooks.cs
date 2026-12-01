@@ -196,9 +196,9 @@ namespace MiliraXian.Characters.Mingyuan
         private static void Prefix(Pawn ___pawn, Hediff hediff, DamageInfo? dinfo, DamageWorker.DamageResult result)
         {
             if (result == null || !dinfo.HasValue || hediff is not Hediff_Injury || MingyuanDeveloperDamageContext.Active
-                || MingyuanEmberBook.For(___pawn) is not { } book) return;
-            float factor = book.Combat.DamageTakenFactor;
-            if (factor < 1f) hediff.Severity *= factor;
+                || MingyuanEmberBook.For(___pawn)?.Boons is not { } boons) return;
+            float reduction = boons.DamageReduction;
+            if (reduction > 0f) hediff.Severity *= 1f - reduction;
         }
     }
 

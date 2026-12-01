@@ -24,9 +24,14 @@ public sealed partial class MingyuanEmberBook : HediffComp, IPerkEventListener
     private int lastCombatTick = -99999, nextCastRewardTick, nextComboShieldTick;
     private MingyuanEmberCombat combat;
     internal MingyuanEmberCombat Combat => combat ??= parent.TryGetComp<MingyuanEmberCombat>();
-    private readonly (int Level, EmberRank Rank)[] learned = new (int, EmberRank)[Enum.GetValues<EmberEffect>().Length];
+    private Hediff_MingyuanEmberBoons boons;
+    internal Hediff_MingyuanEmberBoons Boons => boons ??= Pawn.health.hediffSet
+        .GetFirstHediffOfDef(MingyuanEmberDefOf.MX_Mingyuan_EmberBoons) as Hediff_MingyuanEmberBoons;
+    internal void ForgetBoons(Hediff_MingyuanEmberBoons removed)
+    {
+        if (boons == removed) boons = null;
+    }
     private HediffComp_CharacterPerkTree tree;
-    private int cachedRevision = -1, cachedSealRevision = -1;
     public static MingyuanEmberBookDef Config => MingyuanEmberDefOf.MX_Mingyuan_EmberBook;
     public HediffComp_CharacterPerkTree Tree => tree ??= parent.TryGetComp<HediffComp_CharacterPerkTree>();
     public HediffComp_PerkEventHandler Handler => parent.TryGetComp<HediffComp_PerkEventHandler>();
@@ -65,7 +70,6 @@ public sealed partial class MingyuanEmberBook : HediffComp, IPerkEventListener
         { insight += paidInsight[key]; paidInsight.Remove(key); }
         foreach (string key in paidAsh.Keys.Where(k => !known.Contains(k)).ToArray())
         { ash += paidAsh[key]; paidAsh.Remove(key); }
-        cachedRevision = -1;
         Handler.RestoreGrantedContent();
     }
 
@@ -98,30 +102,14 @@ public sealed partial class MingyuanEmberBook : HediffComp, IPerkEventListener
         }
     }
 
-    private (int Level, EmberRank Rank) Learned(EmberEffect effect)
-    {
-        if (cachedRevision != Tree.Revision || cachedSealRevision != MingyuanPowerBalance.Profile.Revision)
-        {
-            foreach (var node in Config.Nodes)
-            {
-                int level = Tree.EffectiveNodeLevel(node);
-                learned[(int)node.effect] = (level, node.Rank(level));
-            }
-            cachedRevision = Tree.Revision;
-            cachedSealRevision = MingyuanPowerBalance.Profile.Revision;
-        }
-        return learned[(int)effect];
-    }
-
-    public int Level(EmberEffect effect) => Learned(effect).Level;
-    internal EmberRank Rank(EmberEffect effect) => Learned(effect).Rank;
+    public int Level(EmberEffect effect) => Boons?.Learned(Tree, effect).Level ?? 0;
+    internal EmberRank Rank(EmberEffect effect) => Boons?.Learned(Tree, effect).Rank ?? default;
     internal float Value(EmberEffect effect) => Rank(effect).amount;
     internal static float Value(Pawn pawn, EmberEffect effect) => For(pawn)?.Value(effect) ?? 0f;
     internal static bool Has(Pawn pawn, EmberEffect effect) => For(pawn)?.Level(effect) > 0;
     public void Notify_PerkTreeChanged(Pawn pawn, HediffComp_CharacterPerkTree state)
     {
         if (state != Tree) return;
-        cachedRevision = -1;
         RefreshTrialListeners();
     }
     public int Spent(CharacterPerkCategoryDef category, Func<CharacterPerkNodeDef, int> level = null)

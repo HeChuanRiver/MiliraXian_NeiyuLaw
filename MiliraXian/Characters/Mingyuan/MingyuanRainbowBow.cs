@@ -54,7 +54,7 @@ namespace MiliraXian.Characters.Mingyuan
         private enum LegacyCastMode : byte { Focus, Radiation }
         private LegacyCastMode legacyCastMode;
         private bool automaticFocusTarget;
-        protected override int ShotsPerBurst => base.ShotsPerBurst + (MingyuanEmberBook.For(CasterPawn)?.Combat.ExtraBowShots ?? 0);
+        protected override int ShotsPerBurst => base.ShotsPerBurst + (MingyuanEmberBook.For(CasterPawn)?.Boons?.ExtraBowShots ?? 0);
 
         private CompProperties_MingyuanRainbowBow PropsBow =>
             (EquipmentCompSource as CompEquippable_MingyuanRainbowBow)?.PropsBow;

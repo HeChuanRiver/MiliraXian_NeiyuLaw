@@ -17,8 +17,8 @@ internal static class Patch_VerbProperties_AdjustedCooldown
             __result = Mathf.Max(0.1f, __result / minghuo.PropsMinghuo.attackSpeedMultiplier);
         }
 
-        if (Mingyuan.MingyuanEmberCombat.IsOrdinaryAttack(ownerVerb) && Mingyuan.MingyuanEmberBook.For(attacker) is { } book)
-            __result *= book.Combat.AttackIntervalFactor;
+        if (Mingyuan.MingyuanEmberCombat.IsOrdinaryAttack(ownerVerb) && Mingyuan.MingyuanEmberBook.For(attacker)?.Boons is { } boons)
+            __result *= 1f - boons.AttackIntervalReduction;
 
         __result = NeiyuSwordCombat.AdjustSwingCooldown(ownerVerb, attacker, __result);
         __result = Neiyu.Cultivation.CultivationService.State(attacker)?.AttackCooldown(ownerVerb, __result) ?? __result;

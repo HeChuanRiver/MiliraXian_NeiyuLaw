@@ -3,7 +3,7 @@
   <HediffDef>
     <defName>MX_Mingyuan_EmberBoons</defName>
     <label>余烬领悟</label>
-    <description>来自余烬之书的成长增益。</description>
+    <description>明渊从余烬之书中领悟的加成。打开信息卡可按路线查看已学节点的效果。</description>
     <hediffClass>MiliraXian.Characters.Mingyuan.Hediff_MingyuanEmberBoons</hediffClass>
     <isBad>false</isBad>
     <scenarioCanAdd>false</scenarioCanAdd>

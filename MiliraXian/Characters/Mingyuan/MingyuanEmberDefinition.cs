@@ -46,6 +46,7 @@ public sealed class MingyuanEmberNodeDef : CharacterPerkNodeDef
     [MustTranslate] public string tradeoff;
     [MustTranslate] public string role;
     [MustTranslate] public string flavorText;
+    [MustTranslate] public string rankSummary;
 
     internal EmberRank Rank(int level) => level <= 0 ? default
         : ranks == null ? new EmberRank { amount = value } : ranks[level - 1];

@@ -86,6 +86,7 @@
     <category>MX_Mingyuan_Ember_Stat</category>
     <nodeId>s1</nodeId>
     <effect>CombatMove</effect>
+    <rankSummary>征召时，移动速度 +{0:0.##} 格/秒。</rankSummary>
     <displayOrder>1</displayOrder>
     <position>(360,350)</position>
     <shape>Minor</shape>
@@ -115,6 +116,7 @@
     <category>MX_Mingyuan_Ember_Stat</category>
     <nodeId>s2</nodeId>
     <effect>AttackLayers</effect>
+    <rankSummary>普通攻击额外施加 {0:0} 层生命燃烧。</rankSummary>
     <displayOrder>2</displayOrder>
     <position>(245,550)</position>
     <shape>Minor</shape>
@@ -144,6 +146,7 @@
     <category>MX_Mingyuan_Ember_Stat</category>
     <nodeId>s3</nodeId>
     <effect>CastGuard</effect>
+    <rankSummary>施放主动技能后减伤 {0:0%}，持续 {2:0.#} 秒，再次施放可刷新。</rankSummary>
     <displayOrder>3</displayOrder>
     <position>(475,550)</position>
     <shape>Notable</shape>
@@ -174,6 +177,7 @@
     <category>MX_Mingyuan_Ember_Stat</category>
     <nodeId>s4</nodeId>
     <effect>ShieldRecovery</effect>
+    <rankSummary>自我燃烧兑换护焰时，每次额外恢复 {0:0} 点护焰。</rankSummary>
     <displayOrder>4</displayOrder>
     <position>(245,750)</position>
     <shape>Minor</shape>
@@ -203,6 +207,7 @@
     <category>MX_Mingyuan_Ember_Stat</category>
     <nodeId>s5</nodeId>
     <effect>AttackInterval</effect>
+    <rankSummary>每次普通攻击使攻击间隔缩短 {0:0%}，上限 {1:0%}，脱战后清空。</rankSummary>
     <displayOrder>5</displayOrder>
     <position>(475,750)</position>
     <shape>Minor</shape>
@@ -374,6 +379,7 @@
     <category>MX_Mingyuan_Ember_Mechanic</category>
     <nodeId>m2</nodeId>
     <effect>DecayDelay</effect>
+    <rankSummary>停止叠加生命燃烧后，掉层延后 {0:0} 秒。</rankSummary>
     <displayOrder>11</displayOrder>
     <position>(835,550)</position>
     <shape>Minor</shape>
@@ -403,6 +409,7 @@
     <category>MX_Mingyuan_Ember_Mechanic</category>
     <nodeId>m3</nodeId>
     <effect>SpreadRadius</effect>
+    <rankSummary>带有生命燃烧的目标死亡时，传播半径增加 {0:0} 格。</rankSummary>
     <displayOrder>12</displayOrder>
     <position>(1065,550)</position>
     <shape>Notable</shape>
@@ -594,6 +601,7 @@
     <category>MX_Mingyuan_Ember_Skill</category>
     <nodeId>k1</nodeId>
     <effect>CastKindling</effect>
+    <rankSummary>每次施放主动技能，获得 {0:0} 层自我燃烧。</rankSummary>
     <displayOrder>19</displayOrder>
     <position>(1540,350)</position>
     <shape>Minor</shape>

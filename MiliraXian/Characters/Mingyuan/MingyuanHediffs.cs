@@ -1014,7 +1014,7 @@ namespace MiliraXian.Characters.Mingyuan
         private float feedbackHealing;
         private bool afterglowSpent, afterglowActiveThisCombat;
         private int undraftedSince = -1;
-        private float AfterglowBonus
+        internal float AfterglowBonus
         {
             get
             {

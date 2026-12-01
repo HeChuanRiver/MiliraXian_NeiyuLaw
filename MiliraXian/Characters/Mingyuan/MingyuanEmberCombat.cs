@@ -1,7 +1,4 @@
-using System.Collections.Generic;
-using MiliraXian.Characters.Common.PerkSystem;
 using RimWorld;
-using UnityEngine;
 using Verse;
 
 namespace MiliraXian.Characters.Mingyuan;
@@ -19,7 +16,15 @@ public sealed class MingyuanEmberCombat : HediffComp
     private MingyuanEmberBook book;
     private MingyuanEmberBook Book => book ??= parent.TryGetComp<MingyuanEmberBook>();
     private int Now => Find.TickManager.TicksGame;
-    internal bool CastMoveActive => Now < castMoveUntil;
+    internal int AttackCount => attackCount;
+    internal int RemainingTicks(EmberEffect effect) => effect switch
+    {
+        EmberEffect.CastMove => castMoveUntil - Now,
+        EmberEffect.CastGuard => castGuardUntil - Now,
+        EmberEffect.DashGuard => dashGuardUntil - Now,
+        EmberEffect.BowDoubleShot => bowShotsUntil - Now,
+        _ => 0
+    };
 
     public override void CompExposeData()
     {
@@ -36,7 +41,7 @@ public sealed class MingyuanEmberCombat : HediffComp
     {
         if (Book.Level(EmberEffect.CastMove) > 0)
         {
-            bool refreshStats = !CastMoveActive;
+            bool refreshStats = Now >= castMoveUntil;
             castMoveUntil = Now + MingyuanEmberBook.Config.Node(EmberEffect.CastMove).durationTicks;
             if (refreshStats) RefreshBoons();
         }
@@ -45,7 +50,6 @@ public sealed class MingyuanEmberCombat : HediffComp
     }
 
     internal int SwordRemovedTick { get; set; } = -1;
-    internal int ExtraBowShots => Now < bowShotsUntil ? Mathf.RoundToInt(Book.Value(EmberEffect.BowDoubleShot)) : 0;
 
     internal void NotifySwordToBow()
     {
@@ -76,50 +80,15 @@ public sealed class MingyuanEmberCombat : HediffComp
         if (attackCount * rank.amount < rank.limit) attackCount++;
     }
 
-    internal float AttackIntervalFactor
-    {
-        get
-        {
-            var rank = Book.Rank(EmberEffect.AttackInterval);
-            return 1f - Mathf.Min(rank.limit, attackCount * rank.amount);
-        }
-    }
-
     internal void NotifyDashLanded()
     {
         if (Book.Level(EmberEffect.DashGuard) > 0)
             dashGuardUntil = Now + MingyuanEmberBook.Config.Node(EmberEffect.DashGuard).durationTicks;
     }
 
-    internal float DamageTakenFactor
-    {
-        get
-        {
-            float reduction = Now < castGuardUntil ? Book.Value(EmberEffect.CastGuard) : 0f;
-            if (Now < dashGuardUntil) reduction += Book.Value(EmberEffect.DashGuard);
-            if (MingyuanUtility.GetSelfBurnLayers(Pawn) < MingyuanEmberBook.Config.Node(EmberEffect.LowBurnDefense).threshold)
-                reduction += Book.Value(EmberEffect.LowBurnDefense);
-            return 1f - reduction;
-        }
-    }
-
-    public override string CompTipStringExtra
-    {
-        get
-        {
-            List<string> active = new();
-            if (Now < castGuardUntil && Book.Level(EmberEffect.CastGuard) > 0)
-                active.Add(EmberText.Get("CastGuardTip", "施法余护：减伤 {0}，剩余 {1} 秒。")
-                    .Formatted(Book.Value(EmberEffect.CastGuard).ToStringPercent(), ((castGuardUntil - Now) / 60f).ToString("0.#")));
-            if (Now < dashGuardUntil && Book.Level(EmberEffect.DashGuard) > 0)
-                active.Add(EmberText.Get("DashGuardTip", "升焰护身：减伤 {0}，剩余 {1} 秒。")
-                    .Formatted(Book.Value(EmberEffect.DashGuard).ToStringPercent(), ((dashGuardUntil - Now) / 60f).ToString("0.#")));
-            return active.Count == 0 ? null : string.Join("\n", active);
-        }
-    }
     private void RefreshBoons()
     {
-        if (Pawn?.health?.hediffSet?.GetFirstHediffOfDef(MingyuanEmberDefOf.MX_Mingyuan_EmberBoons) is Hediff_MingyuanEmberBoons boons)
+        if (Book.Boons is { } boons)
         {
             boons.Notify_PerkTreeChanged(Pawn, Book.Tree);
             Pawn.health.Notify_HediffChanged(boons);
@@ -136,18 +105,5 @@ public sealed class MingyuanEmberCombat : HediffComp
             RefreshBoons();
         }
         if (attackCount != 0 && !drafted && !Book.InCombat) attackCount = 0;
-    }
-}
-
-public sealed class Hediff_MingyuanEmberBoons : Hediff_CharacterPerkTree
-{
-    protected override HediffComp_CharacterPerkTree SourceTree => MingyuanEmberBook.For(pawn)?.Tree;
-    protected override void AddAdditionalStats(Dictionary<StatDef, float> offsets, Dictionary<StatDef, float> factors)
-    {
-        var book = MingyuanEmberBook.For(pawn);
-        if (book == null || MingyuanPowerBalance.Sealed) return;
-        float speed = pawn.Drafted ? book.Value(EmberEffect.CombatMove) : 0f;
-        if (book.Combat.CastMoveActive) speed += book.Value(EmberEffect.CastMove);
-        if (speed > 0f) offsets[StatDefOf.MoveSpeed] = speed;
     }
 }
