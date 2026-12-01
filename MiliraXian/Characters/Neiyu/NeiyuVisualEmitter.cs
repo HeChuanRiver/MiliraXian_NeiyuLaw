@@ -29,6 +29,9 @@ public static class NeiyuVisualDefOf
     public static VfxDef MX_NY_BarrageRelease;
     public static VfxDef MX_NY_BarrageFlight;
     public static VfxDef MX_NY_BarrageImpact;
+    public static VfxDef MX_NY_BeheadingWarmup;
+    public static VfxDef MX_NY_BeheadingDash;
+    public static VfxDef MX_NY_BeheadingImpact;
 
     static NeiyuVisualDefOf() => DefOfHelper.EnsureInitializedInCtor(typeof(NeiyuVisualDefOf));
 }

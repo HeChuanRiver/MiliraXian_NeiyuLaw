@@ -338,12 +338,6 @@
                 <flyerDef>MX_Neiyu_SwordDashFlyer</flyerDef>
                 <backstepCells>2</backstepCells>
                 <dashDamage>75</dashDamage>
-                <!-- TODO: effect A/B/C placeholders -->
-                <effectADefName>Skip_EntryNoDelay</effectADefName>
-                <effectBDefName>ImpactSmallDustCloud</effectBDefName>
-                <effectCDefName>Skip_ExitNoDelay</effectCDefName>
-                <launchFleckDefName>PsycastSkipFlashEntry</launchFleckDefName>
-                <hitFleckDefName>ExplosionFlash</hitFleckDefName>
                 <!-- TODO: weapon draw interface tuning -->
                 <backstepWeaponScale>1.8</backstepWeaponScale>
                 <backstepWeaponAngle>180</backstepWeaponAngle>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ShaderDef>
+    <defName>MX_NeiyuBeheading</defName>
+    <shaderProgram>
+      <vertexShaderFileName>Transparent.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>MX_NeiyuBeheading.frag.glsl</fragmentShaderFileName>
+      <transparent>true</transparent>
+      <depthWrite>false</depthWrite>
+      <cullMode>None</cullMode>
+      <renderQueue>2900</renderQueue>
+    </shaderProgram>
+  </ShaderDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef Name="MX_NY_BeheadingRibbon" Abstract="True">
+    <emitterClass>MiliraXian.Characters.Neiyu.NeiyuBeheadingEmitter</emitterClass>
+    <capacity>2</capacity>
+    <fadeOutSeconds>0</fadeOutSeconds>
+    <passes>
+      <li>
+        <name>bladeLight</name>
+        <renderer>Ribbon</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_NeiyuBeheading</shaderDef>
+        <ribbon>
+          <normalizeU>true</normalizeU>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteOverhead</altitude>
+          <bindings>
+            <li><uniform>_BeheadingState</uniform><vecChannel>beheadingState</vecChannel></li>
+            <li><uniform>_BeheadingShape</uniform><vecChannel>beheadingShape</vecChannel></li>
+          </bindings>
+        </ribbon>
+      </li>
+    </passes>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_NY_BeheadingRibbon">
+    <defName>MX_NY_BeheadingWarmup</defName>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_NY_BeheadingRibbon">
+    <defName>MX_NY_BeheadingDash</defName>
+    <requireMaintain>false</requireMaintain>
+    <lifetimeSeconds>0.43</lifetimeSeconds>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_NY_BeheadingRibbon">
+    <defName>MX_NY_BeheadingImpact</defName>
+    <requireMaintain>false</requireMaintain>
+    <lifetimeSeconds>0.72</lifetimeSeconds>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+</Defs>

@@ -1130,11 +1130,6 @@ namespace MiliraXian.Characters.Neiyu
         public ThingDef flyerDef;
         public int backstepCells = 2;
         public int dashDamage = 320;
-        public string effectADefName = "Skip_EntryNoDelay";
-        public string effectBDefName = "ImpactSmallDustCloud";
-        public string effectCDefName = "Skip_ExitNoDelay";
-        public string launchFleckDefName = "PsycastSkipFlashEntry";
-        public string hitFleckDefName = "ExplosionFlash";
         public float backstepWeaponScale = 1.8f;
         public float backstepWeaponAngle = 180f;
         public float dashWeaponScale = 2.4f;
@@ -1150,6 +1145,10 @@ namespace MiliraXian.Characters.Neiyu
 
     public class CompAbilityEffect_NeiyuSwordExecution : CompAbilityEffect
     {
+        private Stance_Warmup visualStance;
+        private VfxEmitterHandle warmupVisual;
+        private int warmupDurationTicks;
+
         private new CompProperties_AbilityNeiyuSwordExecution Props => (CompProperties_AbilityNeiyuSwordExecution)props;
 
         public override bool ShouldHideGizmo
@@ -1223,8 +1222,71 @@ namespace MiliraXian.Characters.Neiyu
             return base.Valid(target, throwMessages);
         }
 
+        public override void CompTick()
+        {
+            base.CompTick();
+            UpdateWarmupVisual();
+        }
+
+        public override void PostExposeData()
+        {
+            base.PostExposeData();
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+                LongEventHandler.ExecuteWhenFinished(UpdateWarmupVisual);
+        }
+
+        private void UpdateWarmupVisual()
+        {
+            Pawn caster = parent.pawn;
+            if (parent.verb.WarmupStance is not { } stance
+                || stance.focusTarg.Pawn is not { Spawned: true, Dead: false } victim
+                || caster.Map != victim.Map || NeiyuPowerBalance.AbilitiesDisabled
+                || !NeiyuFlowerSwordSkillUtility.HasRequiredWeapon(caster, Props.requiredWeapon))
+            {
+                if (visualStance != null)
+                    EndWarmupVisual();
+                return;
+            }
+
+            Map map = caster.Map;
+            Vector3 direction = AimDirection(caster, victim.DrawPos);
+            if (visualStance != stance || (warmupVisual.Host is { } host && host.Map != map))
+            {
+                EndWarmupVisual();
+                visualStance = stance;
+                // Stun stops ticksLeft. Read the same adjusted duration the verb used to create the stance.
+                int nominalTicks = (parent.verb.WarmupTime * caster.GetStatValue(StatDefOf.AimingDelayFactor)).SecondsToTicks();
+                warmupDurationTicks = Mathf.Max(1, Mathf.Max(nominalTicks, stance.ticksLeft));
+                warmupVisual = NeiyuBeheadingEmitter.Play(map, NeiyuVisualDefOf.MX_NY_BeheadingWarmup,
+                    VfxAnchor.Follow(caster), NeiyuBeheadingPhase.Warmup, direction, 1.65f, 1.05f,
+                    stance.startedTick, caster.thingIDNumber ^ stance.startedTick);
+                if (caster.CurJob?.ability == parent)
+                    caster.jobs.curDriver?.AddFinishAction(_ =>
+                    {
+                        if (visualStance == stance)
+                            EndWarmupVisual();
+                    });
+            }
+
+            if (warmupVisual.Host is { } visualHost
+                && visualHost.TryGetEmitter(warmupVisual, out NeiyuBeheadingEmitter visual))
+            {
+                visual.Direction = direction;
+                visual.WarmupProgress = Mathf.Clamp01(1f - (float)stance.ticksLeft / warmupDurationTicks);
+                visualHost.Maintain(warmupVisual);
+            }
+        }
+
+        private void EndWarmupVisual()
+        {
+            warmupVisual.Host?.Destroy(warmupVisual);
+            warmupVisual = default;
+            visualStance = null;
+        }
+
         public override void Apply(LocalTargetInfo target, LocalTargetInfo dest)
         {
+            EndWarmupVisual();
             if (NeiyuPowerBalance.AbilitiesDisabled)
             {
                 return;
@@ -1249,8 +1311,6 @@ namespace MiliraXian.Characters.Neiyu
                 caster.Notify_Teleported();
             }
 
-            NeiyuFlowerSwordSkillUtility.PlayEffecterAt(map, caster.Position, Props.effectADefName, 1f);
-            NeiyuFlowerSwordSkillUtility.PlayFleckAt(map, caster.Position, Props.launchFleckDefName, 1f);
             NeiyuWeaponVisualHooks.Notify(caster, "SwordExecute_BackstepTipAway", caster.Position, Props.backstepWeaponScale, Props.backstepWeaponAngle);
 
             ExecuteDash(caster, victim, map, target);
@@ -1266,11 +1326,14 @@ namespace MiliraXian.Characters.Neiyu
             IntVec3 landingCell = FindLandingCell(caster, victim, map);
             if (landingCell.IsValid && landingCell != caster.Position)
             {
-                for (int index = 1; index <= 3; index++)
-                {
-                    Vector3 trailPos = Vector3.Lerp(caster.DrawPos, landingCell.ToVector3Shifted(), index / 3f);
-                    NeiyuFlowerSwordSkillUtility.PlayFleckAt(map, trailPos, Props.launchFleckDefName, Mathf.Lerp(0.4f, 0.9f, index / 3f));
-                }
+                Vector3 start = caster.Position.ToVector3Shifted();
+                Vector3 end = landingCell.ToVector3Shifted();
+                Vector3 route = end - start;
+                float distance = route.magnitude;
+                int now = Find.TickManager.TicksGame;
+                NeiyuBeheadingEmitter.Play(map, NeiyuVisualDefOf.MX_NY_BeheadingDash, VfxAnchor.At((start + end) * 0.5f),
+                    NeiyuBeheadingPhase.Dash, route / distance, distance * 0.5f + 0.38f, 0.94f,
+                    now, caster.thingIDNumber ^ now);
 
                 caster.Position = landingCell;
                 caster.Notify_Teleported();
@@ -1290,46 +1353,73 @@ namespace MiliraXian.Characters.Neiyu
             }
 
             IntVec3 hitCell = victim.Position;
-            NeiyuFlowerSwordSkillUtility.PlayEffecterAt(map, hitCell, Props.effectBDefName, 1f);
-            NeiyuFlowerSwordSkillUtility.PlayFleckAt(map, hitCell, Props.hitFleckDefName, 1.2f);
             NeiyuWeaponVisualHooks.Notify(caster, "SwordExecute_DashTipForward", hitCell, Props.dashWeaponScale, Props.dashWeaponAngle);
 
+            bool drawImpact = caster.Spawned && victim.Spawned && victim.Map == map;
+            Vector3 impact = default;
+            Vector3 headOffset = default;
+            Vector3 forward = default;
             if (caster.Spawned && victim.Spawned)
             {
+                if (drawImpact)
+                {
+                    impact = victim.DrawPos;
+                    forward = AimDirection(caster, impact);
+                    if (victim.RaceProps.Humanlike && victim.story?.bodyType != null
+                        && victim.GetPosture() == PawnPosture.Standing && !victim.Crawling)
+                        headOffset = victim.Drawer.renderer.BaseHeadOffsetAt(victim.Rotation) * 0.72f;
+                }
                 caster.rotationTracker?.Face(victim.DrawPos);
                 caster.Drawer.Notify_MeleeAttackOn(victim);
             }
 
-            DecapitateTarget(caster, victim);
+            NeiyuBeheadingPhase? phase = DecapitateTarget(caster, victim);
+            if (drawImpact && phase is { } outcome)
+            {
+                if (outcome == NeiyuBeheadingPhase.HeadCut)
+                    impact += headOffset;
+                int now = Find.TickManager.TicksGame;
+                Vector3 across = new(-forward.z, 0f, forward.x);
+                NeiyuBeheadingEmitter.Play(map, NeiyuVisualDefOf.MX_NY_BeheadingImpact, VfxAnchor.At(impact),
+                    outcome, across, 2.75f, 2.40f, now, victim.thingIDNumber ^ caster.thingIDNumber ^ now);
+            }
 
-            NeiyuFlowerSwordSkillUtility.PlayEffecterAt(map, hitCell, Props.effectCDefName, 1f);
             NeiyuWeaponVisualHooks.Notify(caster, "SwordExecute_UppercutSlash", hitCell, Props.uppercutWeaponScale, Props.uppercutWeaponAngle);
         }
 
-        private void DecapitateTarget(Pawn caster, Pawn victim)
+        private static Vector3 AimDirection(Pawn caster, Vector3 point)
+        {
+            Vector3 direction = point - caster.DrawPos;
+            direction.y = 0f;
+            return direction.sqrMagnitude > 0.001f ? direction.normalized : caster.Rotation.FacingCell.ToVector3();
+        }
+
+        private NeiyuBeheadingPhase? DecapitateTarget(Pawn caster, Pawn victim)
         {
             if (victim == null || victim.health == null || victim.health.hediffSet == null)
             {
-                return;
+                return null;
             }
 
-            if (NeiyuPowerBalance.AbilitiesDisabled) return;
+            if (NeiyuPowerBalance.AbilitiesDisabled) return null;
 
-            bool headRemoved = false;
             BodyPartRecord head = victim.health.hediffSet.GetNotMissingParts().FirstOrDefault(p => p.def == BodyPartDefOf.Head);
             if (head != null)
             {
                 victim.health.AddHediff(HediffDefOf.MissingBodyPart, head);
-                headRemoved = true;
+                return NeiyuBeheadingPhase.HeadCut;
             }
 
-            if (!headRemoved && !victim.Dead && Props.dashDamage > 0)
+            if (!victim.Dead && Props.dashDamage > 0)
             {
                 int amount = CultivationService.AbilityValues(caster, parent.def)?.headlessDamage ?? Props.dashDamage;
                 DamageInfo hit = new(DamageDefOf.Cut, amount, 0f, -1f, caster);
                 hit.SetIgnoreArmor(true);
                 victim.TakeDamage(hit);
+                return NeiyuBeheadingPhase.BodyHit;
             }
+
+            return null;
         }
 
         private IntVec3 FindLandingCell(Pawn caster, Pawn victim, Map map)
