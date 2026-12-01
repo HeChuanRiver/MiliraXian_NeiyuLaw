@@ -89,6 +89,26 @@ vec4 drawDash(vec2 p, float t, float seed, float aa)
     return light;
 }
 
+void paintFollowThrough(inout vec4 light, vec2 p, float age, float aa, vec2 axis, float reach, vec3 tint)
+{
+    if (age < 0.0 || age >= 0.34)
+        return;
+
+    vec2 local = vec2(dot(p, axis), dot(p, vec2(-axis.y, axis.x)));
+    float along = local.x / reach;
+    float taper = max(0.0, 1.0 - abs(along));
+    float advance = mix(-0.48, 1.0, smoothstep(0.0, 0.075, age));
+    float reveal = 1.0 - smoothstep(advance, advance + 0.20, along);
+    float fade = 1.0 - smoothstep(0.07, 0.34, age);
+    float opacity = reveal * smoothstep(0.0, 0.29, taper) * fade;
+
+    float edge = local.y - (0.23 * along * along - 0.06);
+    float width = (0.12 + fade * 0.10) * taper;
+    float blade = (1.0 - smoothstep(0.0, aa, edge)) * smoothstep(-width - aa, -aa, edge);
+    paint(light, tint, (blade * 0.94 + stroke(edge, 0.016, aa + 0.08) * 0.31) * opacity);
+    paint(light, WHITE, stroke(edge, 0.026 * taper, aa) * opacity);
+}
+
 vec4 drawImpact(vec2 p, float t, float seed, float aa, bool headCut)
 {
     vec4 light = vec4(0.0);
@@ -120,6 +140,9 @@ vec4 drawImpact(vec2 p, float t, float seed, float aa, bool headCut)
     vec2 size = vec2(headCut ? 0.29 : 0.20, headCut ? 0.086 : 0.125) * (0.46 + drift * 0.54);
     paint(light, mix(ICE, PINK, variation), diamond(shard, size) * drift);
     paint(light, WHITE, diamond(shard, size * 0.49) * drift * 0.92);
+
+    paintFollowThrough(light, p, t, aa, vec2(0.84, 0.54), headCut ? 2.08 : 1.46, ICE);
+    paintFollowThrough(light, p, t - 0.055, aa, vec2(-0.67, 0.74), headCut ? 1.68 : 1.14, PINK);
     return light;
 }
 
