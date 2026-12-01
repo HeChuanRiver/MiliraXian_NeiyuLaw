@@ -80,11 +80,30 @@ public sealed class CompProperties_SwordResonance : HediffCompProperties_PawnSpe
 
 public sealed class HediffComp_SwordResonance : HediffComp_PawnSpecialResource
 {
+    private bool Learned => parent is Hediff_NeiyuCultivation state && state.Has(CultivationEffect.SwordResonance);
+
+    public override string CompDescriptionExtra => Learned
+        ? $"\n{ResourceLabel}（{CurrentValue:0}/{MaxValue:0}）　{ResourceDescription}" : null;
+
     public override IEnumerable<Gizmo> CompGetGizmos()
     {
-        if (Pawn.equipment?.Primary?.def.defName == "MX_Neiyu_Form_Weapon"
-            && CultivationService.State(Pawn)?.Has(CultivationEffect.SwordResonance) == true)
+        if (Learned && Pawn.equipment?.Primary?.def.defName == "MX_Neiyu_Form_Weapon")
             return base.CompGetGizmos();
         return System.Array.Empty<Gizmo>();
+    }
+
+    public override void CompExposeData()
+    {
+        base.CompExposeData();
+        if (Scribe.mode == LoadSaveMode.PostLoadInit && parent.def == CultivationDefOf.MX_Neiyu_SwordResonance)
+            LongEventHandler.ExecuteWhenFinished(MigrateLegacyMeter);
+    }
+
+    private void MigrateLegacyMeter()
+    {
+        var meter = CultivationService.State(Pawn)?.GetComp<HediffComp_SwordResonance>();
+        if (meter == null) return;
+        meter.SetValue(System.Math.Max(meter.CurrentValue, CurrentValue));
+        Pawn.health.RemoveHediff(parent);
     }
 }

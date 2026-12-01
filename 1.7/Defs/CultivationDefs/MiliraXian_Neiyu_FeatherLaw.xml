@@ -39,6 +39,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>401</displayOrder>
     <effect>SwordFocus</effect>
+    <activeSummary>对同一目标的剑形态普攻伤害 +{0:0%}</activeSummary>
     <position>(350, 175)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>Attack</trial>
@@ -67,6 +68,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>402</displayOrder>
     <effect>BowFocus</effect>
+    <activeSummary>对同一目标的弓形态普攻伤害 +{0:0%}</activeSummary>
     <position>(580, 100)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>Attack</trial>
@@ -95,6 +97,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>403</displayOrder>
     <effect>MoveSpeed</effect>
+    <activeSummary>移动速度 +{0:0.##} 格/秒</activeSummary>
     <position>(580, 250)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>ColonyTime</trial>
@@ -123,6 +126,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>404</displayOrder>
     <effect>ArmorFocus</effect>
+    <activeSummary>对同一目标的剑形态普攻穿甲 +{0:0%}</activeSummary>
     <position>(810, 100)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>Attack</trial>
@@ -151,6 +155,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>405</displayOrder>
     <effect>ApparelProtection</effect>
+    <activeSummary>霓裳衣装使承受伤害降低 {0:0%}</activeSummary>
     <position>(810, 250)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>Block</trial>
@@ -177,6 +182,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>406</displayOrder>
     <effect>BowCooldown</effect>
+    <activeSummary>弓形态普攻间隔缩短 {0:0%}</activeSummary>
     <position>(1040, 100)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>BowHit</trial>
@@ -206,6 +212,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>407</displayOrder>
     <effect>SteadyHeart</effect>
+    <activeSummary>心情 +{0:0}</activeSummary>
     <position>(1040, 250)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>Block</trial>
@@ -232,7 +239,6 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>408</displayOrder>
     <effect>SwordResonance</effect>
-    <grantedHediffs><li>MX_Neiyu_SwordResonance</li></grantedHediffs>
     <position>(1270, 175)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>SwordHit</trial>
@@ -265,6 +271,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>409</displayOrder>
     <effect>FirstStrike</effect>
+    <activeSummary>对每名敌人的首次伤害 ×{0:0.##}</activeSummary>
     <position>(1500, 175)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>Kills</trial>
@@ -318,6 +325,7 @@
     <category>MX_Neiyu_FeatherLaw_mech</category>
     <displayOrder>411</displayOrder>
     <effect>DodgeStep</effect>
+    <activeSummary>闪避后移动速度 +{0:0.##} 格/秒</activeSummary>
     <position>(580, 455)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Halo</iconActive>
     <trial>Dodge</trial>
@@ -374,6 +382,7 @@
     <category>MX_Neiyu_FeatherLaw_mech</category>
     <displayOrder>413</displayOrder>
     <effect>ParryCounter</effect>
+    <activeSummary>下次对敌伤害额外提高 {0:0%}</activeSummary>
     <position>(810, 455)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Halo</iconActive>
     <trial>Dodge</trial>
@@ -400,6 +409,7 @@
     <category>MX_Neiyu_FeatherLaw_mech</category>
     <displayOrder>414</displayOrder>
     <effect>ShieldOverload</effect>
+    <activeSummary>护盾过载，心情和移动速度暂时降低</activeSummary>
     <position>(810, 605)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Halo</iconActive>
     <trial>Block</trial>
@@ -453,6 +463,7 @@
     <category>MX_Neiyu_FeatherLaw_mech</category>
     <displayOrder>416</displayOrder>
     <effect>BreakStep</effect>
+    <activeSummary>破盾后移动速度 +{0:0.##} 格/秒</activeSummary>
     <position>(1040, 605)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Halo</iconActive>
     <trial>Block</trial>
@@ -510,6 +521,7 @@
     <category>MX_Neiyu_FeatherLaw_mech</category>
     <displayOrder>418</displayOrder>
     <effect>LastFeather</effect>
+    <activeSummary>三阶段强化期间承受的伤害降至十分之一</activeSummary>
     <position>(1500, 530)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Halo</iconActive>
     <trial>Block</trial>
@@ -625,6 +637,7 @@
     <category>MX_Neiyu_FeatherLaw_skill</category>
     <displayOrder>429</displayOrder>
     <effect>Finale</effect>
+    <activeSummary>换形后移动速度 +{0:0%}</activeSummary>
     <position>(1270, 1275)</position>
     <maxLevel>1</maxLevel>
     <description>同一场战斗中，花组（祈生或瘴庭）、剑组（天坠或断首）、弓组（流羽裂界或雷锁印域）各施放一次后，下一次换形获得 12% 移速，持续 3 秒。触发冷却 60 秒。</description>
@@ -653,6 +666,7 @@
       <ComponentSpacer>2</ComponentSpacer>
     </costs>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
+  <!-- 旧档仍用这个 Def 读取命中计数，读档后转入修行之路。 -->
   <HediffDef>
     <defName>MX_Neiyu_SwordResonance</defName>
     <label>羽相同调</label>

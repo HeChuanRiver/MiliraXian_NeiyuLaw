@@ -112,6 +112,7 @@ namespace MiliraXian.Characters.Neiyu
         public float Phase3StoredDamage => phase3StoredDamage;
         public int Phase3EndTick => phase3EndTick;
         public int Phase3AbsorbUntilTick => phase3AbsorbUntilTick;
+        internal bool LastFeatherBoostActive => lastFeatherPhase && IsInStage3BuffWindow(CurrentTick);
         public int WeakUntilTick => weakUntilTick;
         public int CurrentTickForDisplay => CurrentTick;
         public int LastAbsorbTick => lastAbsorbTick;

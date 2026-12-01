@@ -27,6 +27,7 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
         public float value, secondary;
         public int durationTicks, cooldownTicks;
         [MustTranslate] public List<string> levelDescriptions;
+        [MustTranslate] public string activeSummary;
         private List<List<ThingDefCountClass>> levelCosts;
 
         public bool IsExtension => effect != CultivationEffect.None;

@@ -248,8 +248,7 @@ public sealed partial class Hediff_NeiyuCultivation
         && verb?.EquipmentSource?.def.defName == "MX_Neiyu_Form_Bow" && bowHasteUntil > Now
             ? seconds * (1f - Bonus(CultivationEffect.BowCooldown)) : seconds;
 
-    private Common.HediffComp_PawnSpecialResource SwordMeter => pawn.health.hediffSet
-        .GetFirstHediffOfDef(CultivationDefOf.MX_Neiyu_SwordResonance)?.TryGetComp<Common.HediffComp_PawnSpecialResource>();
+    private HediffComp_SwordResonance SwordMeter => GetComp<HediffComp_SwordResonance>();
     private void SettleSwordMeter(Common.HediffComp_PawnSpecialResource meter, HediffComp_MXNeiyuCountShield shield)
     {
         if (meter != null && meter.CurrentValue >= meter.MaxValue && Trigger(CultivationEffect.SwordResonance))
@@ -266,9 +265,10 @@ public sealed partial class Hediff_NeiyuCultivation
         if (Active(CultivationEffect.ShieldOverload)) speed -= .2f;
         if (speed != 0f) offsets[StatDefOf.MoveSpeed] = offsets.GetValueOrDefault(StatDefOf.MoveSpeed) + speed;
         if (Active(CultivationEffect.Finale)) factors[StatDefOf.MoveSpeed] = factors.GetValueOrDefault(StatDefOf.MoveSpeed, 1f) * (1f + Bonus(CultivationEffect.Finale));
-        if (Has(CultivationEffect.ApparelProtection) && pawn.apparel?.WornApparel.Any(a => a.def == CultivationDefOf.MiliraXian_NeiyuNormal) == true)
+        if (Has(CultivationEffect.ApparelProtection) && WearingNeiyuApparel)
             factors[StatDefOf.IncomingDamageFactor] = factors.GetValueOrDefault(StatDefOf.IncomingDamageFactor, 1f) * (1f - Bonus(CultivationEffect.ApparelProtection));
     }
+    private bool WearingNeiyuApparel => pawn.apparel?.WornApparel.Any(a => a.def == CultivationDefOf.MiliraXian_NeiyuNormal) == true;
     public override void TickInterval(int delta)
     {
         base.TickInterval(delta);

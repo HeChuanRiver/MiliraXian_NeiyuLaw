@@ -6,13 +6,19 @@
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkCategoryDef><defName>MX_Neiyu_Cultivation_Halo</defName><label>光环</label><displayOrder>300</displayOrder><iconPath>MiliraXianNeiyu/UI/Cultivation/Halo</iconPath></MiliraXian.Characters.Common.PerkSystem.CharacterPerkCategoryDef>
   <HediffDef>
     <defName>MX_Neiyu_Cultivation</defName><label>修行之路</label>
-    <description>霓羽已经找回的记忆和能力</description>
+    <description>霓羽在修行中找回记忆，强化兵器、衣装与护身。习得相应节点后，连续出剑能提高对同一敌人的伤害与穿甲，弓箭命中能加快连射，换形能补充二阶段护盾或缩短术式冷却。</description>
     <hediffClass>MiliraXian.Characters.Neiyu.Cultivation.Hediff_NeiyuCultivation</hediffClass>
     <isBad>false</isBad><scenarioCanAdd>false</scenarioCanAdd><initialSeverity>1</initialSeverity><minSeverity>1</minSeverity><maxSeverity>1</maxSeverity>
     <stages><li /></stages>
     <comps>
       <li Class="MiliraXian.Characters.Common.PerkSystem.HediffCompProperties_CharacterPerkTree"><categories><li>MX_Neiyu_Cultivation_Weapons</li><li>MX_Neiyu_Cultivation_Apparel</li><li>MX_Neiyu_Cultivation_Halo</li><li>MX_Neiyu_FeatherLaw_stat</li><li>MX_Neiyu_FeatherLaw_mech</li><li>MX_Neiyu_FeatherLaw_skill</li></categories></li>
       <li Class="MiliraXian.Characters.Common.PerkSystem.HediffCompProperties_PerkEventHandler" />
+      <li Class="MiliraXian.Characters.Neiyu.Cultivation.CompProperties_SwordResonance">
+        <resourceLabel>羽相同调</resourceLabel>
+        <resourceDescription>二阶段护盾生效时，剑形态命中积满可恢复一层护盾，每秒最多一次。</resourceDescription>
+        <maxValue>12</maxValue><generateStats>false</generateStats><hideOnHealthTab>false</hideOnHealthTab>
+        <barColor>(0.64,0.84,0.98,1)</barColor>
+      </li>
     </comps>
   </HediffDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">

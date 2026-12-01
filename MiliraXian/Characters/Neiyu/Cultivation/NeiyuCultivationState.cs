@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text;
 using MiliraXian.Characters.Common.PerkSystem;
 using RimWorld;
 using Verse;
@@ -17,6 +18,37 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
         public HediffComp_CharacterPerkTree Tree => GetComp<HediffComp_CharacterPerkTree>();
         public HediffComp_PerkEventHandler Events => GetComp<HediffComp_PerkEventHandler>();
         public override bool ShouldRemove => false;
+
+        public override string Description
+        {
+            get
+            {
+                string description = base.Description;
+                if (pawn == null || NeiyuPowerBalance.PassivesDisabled) return description;
+                var text = new StringBuilder(description);
+                if (ShieldBonus > 0) text.AppendLine().Append("MX_Cultivation_ShieldCap".Translate()).Append(" +").Append(ShieldBonus);
+                foreach (var node in CultivationService.Nodes)
+                {
+                    if (node.activeSummary.NullOrEmpty() || !bonuses.TryGetValue(node.effect, out float value)
+                        || !ShowSummary(node.effect)) continue;
+                    text.AppendLine().Append(node.LabelCap).Append("　").AppendFormat(node.activeSummary, value);
+                }
+                return text.ToString();
+            }
+        }
+
+        private bool ShowSummary(CultivationEffect effect) => effect switch
+        {
+            CultivationEffect.SwordFocus => Equipped(NormalHit.Sword) && (focusBuff & FocusBuff.Damage) != 0,
+            CultivationEffect.BowFocus => Equipped(NormalHit.Bow) && (focusBuff & FocusBuff.Damage) != 0,
+            CultivationEffect.ArmorFocus => Equipped(NormalHit.Sword) && (focusBuff & FocusBuff.Penetration) != 0,
+            CultivationEffect.BowCooldown => Equipped(NormalHit.Bow) && bowHasteUntil > Now,
+            CultivationEffect.ParryCounter => counterReady,
+            CultivationEffect.ApparelProtection => WearingNeiyuApparel,
+            CultivationEffect.LastFeather => MXNeiyuShieldUtility.TryGetShieldComp(pawn, out var shield) && shield.LastFeatherBoostActive,
+            CultivationEffect.MoveSpeed or CultivationEffect.SteadyHeart or CultivationEffect.FirstStrike => true,
+            _ => Active(effect)
+        };
 
         public override void PostAdd(DamageInfo? dinfo)
         {
