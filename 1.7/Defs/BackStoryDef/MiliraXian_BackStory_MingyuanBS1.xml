@@ -5,7 +5,7 @@
         <defName>MiliraXian_BackStoryChild_Mingyuan_BS1</defName>
         <title>米莉拉精英贵族</title>
         <titleShort>精英贵族</titleShort>
-        <description></description>
+        <description>&#x200B;</description>
         <slot>Childhood</slot>
         <skillGains>
             <Shooting>5</Shooting>
@@ -34,7 +34,7 @@
         <defName>MiliraXian_BackStoryAdult_Mingyuan_BS1</defName>
         <title>米莉拉异界生还者</title>
         <titleShort>异界生还者</titleShort>
-        <description></description>
+        <description>&#x200B;</description>
         <slot>Adulthood</slot>
         <skillGains>
             <Shooting>30</Shooting>
