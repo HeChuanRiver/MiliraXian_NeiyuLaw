@@ -157,6 +157,7 @@ public class PawnFlyer_MingyuanAscendantFlameDash : PawnFlyer
     }
 
     private Vector3 Ground => Vector3.Lerp(startVec, target.ToVector3Shifted(), DiveProgress).WithY(startVec.y);
+    internal Vector3 GroundDrawPos => Props == null ? base.DrawPos : Ground;
 
     public override Vector3 DrawPos
     {

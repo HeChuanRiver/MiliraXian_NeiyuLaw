@@ -15,8 +15,8 @@ public class Thing_MingyuanAshesField : ThingWithComps
         var layers = visualBinding.BeginFrame(this, MingyuanVisualDefOf.MX_MY_Fire);
         if (layers == null) return;
         var field = GetComp<CompMingyuanBurningField>();
-        if (field.Active)
-            MingyuanFireVfx.DrawAshesField(layers, field.Caster.DrawPos, field.Radius, field.RemainingTicks);
+        if (field.ActiveSource is { } source)
+            MingyuanFireVfx.DrawAshesField(layers, CompMingyuanBurningField.DrawCenter(source), field.Radius, field.RemainingTicks);
     }
 }
 
@@ -40,13 +40,29 @@ public class CompMingyuanBurningField : ThingComp
     private int ticksToPulse;
 
     public CompProperties_MingyuanBurningField PropsField => (CompProperties_MingyuanBurningField)props;
-    internal Pawn Caster => caster;
     internal float Radius => RadiusFor(caster, PropsField);
     internal static float RadiusFor(Pawn pawn, CompProperties_MingyuanBurningField props) =>
         props.radius + MingyuanEmberBook.Value(pawn, EmberEffect.AshesRadius);
     internal int RemainingTicks => expireTick - Find.TickManager.TicksGame;
-    internal bool Active => !MingyuanPowerBalance.Sealed && RemainingTicks > 0
-        && caster is { Spawned: true, Dead: false, Destroyed: false } && caster.Map == parent.Map;
+    internal Thing ActiveSource
+    {
+        get
+        {
+            if (MingyuanPowerBalance.Sealed || RemainingTicks <= 0
+                || caster is not { Dead: false, Destroyed: false }) return null;
+
+            if (caster.Spawned) return caster.Map == parent.Map ? caster : null;
+
+            // A jump or knockback temporarily despawns the pawn into its flyer.
+            if (caster.ParentHolder is PawnFlyer { Spawned: true } flyer
+                && flyer.FlyingPawn == caster && flyer.Map == parent.Map) return flyer;
+
+            return null;
+        }
+    }
+
+    internal static Vector3 DrawCenter(Thing source) =>
+        source is PawnFlyer_MingyuanAscendantFlameDash dash ? dash.GroundDrawPos : source.DrawPos;
 
     public override void PostExposeData()
     {
@@ -65,17 +81,21 @@ public class CompMingyuanBurningField : ThingComp
 
     public override void CompTick()
     {
-        if (!Active)
+        var source = ActiveSource;
+        if (source == null)
         {
             parent.Destroy(DestroyMode.Vanish);
             return;
         }
 
-        if (parent.Position != caster.Position) parent.Position = caster.Position;
+        IntVec3 center = source == caster
+            ? caster.Position
+            : DrawCenter(source).Yto0().ToIntVec3().ClampInsideMap(parent.Map);
+        if (parent.Position != center) parent.Position = center;
         if (--ticksToPulse > 0) return;
 
         ticksToPulse = Mathf.Max(1, PropsField.pulseIntervalTicks);
-        Pulse();
+        Pulse(center);
     }
 
     public override string CompInspectStringExtra() =>
@@ -83,17 +103,16 @@ public class CompMingyuanBurningField : ThingComp
             Radius.ToString("0.#"), PropsField.damageAmount.ToString("0.#"),
             PropsField.lifeBurnLayers.ToString("0.#"), Mathf.CeilToInt(Mathf.Max(0, RemainingTicks) / 60f));
 
-    private void Pulse()
+    private void Pulse(IntVec3 center)
     {
         Map map = parent.Map;
-        IntVec3 center = caster.Position;
         float radius = Radius;
         List<Thing> targets = CombatTargetSnapshot.Rent(GenRadial.RadialDistinctThingsAround(center, map, radius, true));
         try
         {
             foreach (Thing thing in targets)
             {
-                if (!Active) break;
+                if (ActiveSource == null) break;
                 if (!MingyuanUtility.IsHostilePawn(thing, caster, out Pawn target)
                     || !target.Spawned || target.Map != map || !center.InHorDistOf(target.Position, radius)) continue;
 
@@ -102,7 +121,7 @@ public class CompMingyuanBurningField : ThingComp
                 if (result?.totalDamageDealt > 0f)
                 {
                     MingyuanUtility.AddLifeBurn(target, caster, PropsField.lifeBurnLayers, scaleWithOverburn: true);
-                    if (!Active) break;
+                    if (ActiveSource == null) break;
                     MingyuanUtility.HealOneInjury(caster);
                     float loss = MingyuanSurvival.BloodLoss(caster);
                     if (loss > 0f)
