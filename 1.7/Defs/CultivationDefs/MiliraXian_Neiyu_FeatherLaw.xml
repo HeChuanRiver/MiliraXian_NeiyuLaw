@@ -24,7 +24,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>400</displayOrder>
     <effect>Origin</effect>
-    <position>(140, 580)</position>
+    <position>(120, 725)</position>
     <maxLevel>1</maxLevel>
     <description>花、剑、弓三形态修行由此展开。</description>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Emblem</iconActive>
@@ -39,7 +39,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>401</displayOrder>
     <effect>SwordFocus</effect>
-    <position>(365, 160)</position>
+    <position>(350, 175)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>Attack</trial>
     <trialTarget>72</trialTarget>
@@ -67,7 +67,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>402</displayOrder>
     <effect>BowFocus</effect>
-    <position>(580, 105)</position>
+    <position>(580, 100)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>Attack</trial>
     <trialTarget>72</trialTarget>
@@ -95,7 +95,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>403</displayOrder>
     <effect>MoveSpeed</effect>
-    <position>(580, 248)</position>
+    <position>(580, 250)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>ColonyTime</trial>
     <trialTarget>420000</trialTarget>
@@ -123,7 +123,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>404</displayOrder>
     <effect>ArmorFocus</effect>
-    <position>(810, 105)</position>
+    <position>(810, 100)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>Attack</trial>
     <trialTarget>450</trialTarget>
@@ -151,7 +151,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>405</displayOrder>
     <effect>ApparelProtection</effect>
-    <position>(810, 248)</position>
+    <position>(810, 250)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>Block</trial>
     <trialTarget>12</trialTarget>
@@ -177,7 +177,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>406</displayOrder>
     <effect>BowCooldown</effect>
-    <position>(1045, 105)</position>
+    <position>(1040, 100)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>BowHit</trial>
     <trialTarget>120</trialTarget>
@@ -206,7 +206,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>407</displayOrder>
     <effect>SteadyHeart</effect>
-    <position>(1045, 248)</position>
+    <position>(1040, 250)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>Block</trial>
     <trialTarget>30</trialTarget>
@@ -233,7 +233,7 @@
     <displayOrder>408</displayOrder>
     <effect>SwordResonance</effect>
     <grantedHediffs><li>MX_Neiyu_SwordResonance</li></grantedHediffs>
-    <position>(1275, 160)</position>
+    <position>(1270, 175)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>SwordHit</trial>
     <trialTarget>520</trialTarget>
@@ -265,7 +265,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>409</displayOrder>
     <effect>FirstStrike</effect>
-    <position>(1500, 160)</position>
+    <position>(1500, 175)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>Kills</trial>
     <trialTarget>20</trialTarget>
@@ -291,7 +291,7 @@
     <category>MX_Neiyu_FeatherLaw_mech</category>
     <displayOrder>410</displayOrder>
     <effect>SwitchShield</effect>
-    <position>(365, 530)</position>
+    <position>(350, 530)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Halo</iconActive>
     <trial>Switch</trial>
     <trialTarget>5</trialTarget>
@@ -318,7 +318,7 @@
     <category>MX_Neiyu_FeatherLaw_mech</category>
     <displayOrder>411</displayOrder>
     <effect>DodgeStep</effect>
-    <position>(580, 458)</position>
+    <position>(580, 455)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Halo</iconActive>
     <trial>Dodge</trial>
     <trialTarget>8</trialTarget>
@@ -346,7 +346,7 @@
     <category>MX_Neiyu_FeatherLaw_mech</category>
     <displayOrder>412</displayOrder>
     <effect>QuietShield</effect>
-    <position>(580, 604)</position>
+    <position>(580, 605)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Halo</iconActive>
     <trial>Block</trial>
     <trialTarget>14</trialTarget>
@@ -374,7 +374,7 @@
     <category>MX_Neiyu_FeatherLaw_mech</category>
     <displayOrder>413</displayOrder>
     <effect>ParryCounter</effect>
-    <position>(810, 458)</position>
+    <position>(810, 455)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Halo</iconActive>
     <trial>Dodge</trial>
     <trialTarget>20</trialTarget>
@@ -400,7 +400,7 @@
     <category>MX_Neiyu_FeatherLaw_mech</category>
     <displayOrder>414</displayOrder>
     <effect>ShieldOverload</effect>
-    <position>(810, 604)</position>
+    <position>(810, 605)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Halo</iconActive>
     <trial>Block</trial>
     <trialTarget>30</trialTarget>
@@ -427,7 +427,7 @@
     <category>MX_Neiyu_FeatherLaw_mech</category>
     <displayOrder>415</displayOrder>
     <effect>FlowerSword</effect>
-    <position>(1045, 458)</position>
+    <position>(1040, 455)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Halo</iconActive>
     <trial>Switch</trial>
     <trialTarget>25</trialTarget>
@@ -453,7 +453,7 @@
     <category>MX_Neiyu_FeatherLaw_mech</category>
     <displayOrder>416</displayOrder>
     <effect>BreakStep</effect>
-    <position>(1045, 604)</position>
+    <position>(1040, 605)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Halo</iconActive>
     <trial>Block</trial>
     <trialTarget>65</trialTarget>
@@ -480,7 +480,7 @@
     <category>MX_Neiyu_FeatherLaw_mech</category>
     <displayOrder>417</displayOrder>
     <effect>SwitchCooldown</effect>
-    <position>(1275, 530)</position>
+    <position>(1270, 530)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Halo</iconActive>
     <trial>Switch</trial>
     <trialTarget>50</trialTarget>
@@ -537,7 +537,7 @@
     <category>MX_Neiyu_FeatherLaw_skill</category>
     <displayOrder>419</displayOrder>
     <effect>SpellRoot</effect>
-    <position>(365, 1175)</position>
+    <position>(350, 1275)</position>
     <maxLevel>1</maxLevel>
     <description>开启六种术式的修行。</description>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Arrow</iconActive>
@@ -625,7 +625,7 @@
     <category>MX_Neiyu_FeatherLaw_skill</category>
     <displayOrder>429</displayOrder>
     <effect>Finale</effect>
-    <position>(1300, 1175)</position>
+    <position>(1270, 1275)</position>
     <maxLevel>1</maxLevel>
     <description>同一场战斗中，花组（祈生或瘴庭）、剑组（天坠或断首）、弓组（流羽裂界或雷锁印域）各施放一次后，下一次换形获得 12% 移速，持续 3 秒。触发冷却 60 秒。</description>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Arrow</iconActive>

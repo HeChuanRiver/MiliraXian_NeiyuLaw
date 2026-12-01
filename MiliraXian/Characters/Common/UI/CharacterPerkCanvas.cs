@@ -41,9 +41,9 @@ internal sealed class CharacterPerkCanvas<T>(IReadOnlyList<T> nodes, Func<T, Vec
     private readonly Dictionary<T, PerkCanvasState> nodeStates = new();
     private readonly Dictionary<string, TaggedString> captionsAtWidth = new();
     private float cachedCaptionWidth;
-    private readonly List<BranchEdge> edges = new();
+    private readonly List<Segment> segments = new();
     private enum EdgeLayer { Faded, Locked, Learned, Selected, Hover }
-    private readonly record struct BranchEdge(Vector2 Start, Vector2 End, float Rail, EdgeLayer Layer);
+    private readonly record struct Segment(Vector2 Start, Vector2 End, EdgeLayer Layer);
     internal readonly HashSet<T> SelectedPath = new();
     private Vector2 pan, dragStart, panStart;
     private bool dragging;
@@ -83,12 +83,12 @@ internal sealed class CharacterPerkCanvas<T>(IReadOnlyList<T> nodes, Func<T, Vec
         bool showDev = Prefs.DevMode;
         bool captions = Zoom >= .29f;
         bool ranks = captions && (!horizontal || Zoom >= .40f);
-        // 霓羽最紧的两行间隔为 143，给名称、等级点和选中环留出底部空间。
+        // 双行分支的行距为 150，给名称、等级点和选中环留出底部空间。
         float diameter = horizontal
-            ? Mathf.Clamp(Zoom * 143 - 33, 20, 62)
+            ? Mathf.Clamp(Zoom * 150 - 33, 20, 62)
             : Mathf.Clamp(Zoom * 92, 26, 62);
         float labelWidth = Mathf.Min(116, Mathf.Max(70, Zoom * 220));
-        if (horizontal) labelWidth = Mathf.Min(labelWidth, Zoom * 215 - 4);
+        if (horizontal) labelWidth = Mathf.Min(labelWidth, Zoom * 230 - 4);
         if (cachedCaptionWidth != labelWidth)
         {
             captionsAtWidth.Clear();
@@ -172,7 +172,7 @@ internal sealed class CharacterPerkCanvas<T>(IReadOnlyList<T> nodes, Func<T, Vec
 
     private void DrawConnections(float diameter, bool captions, Predicate<T> dim, T hovered)
     {
-        edges.Clear();
+        segments.Clear();
         foreach (var (node, hit) in hits)
         {
             if (node.prerequisites == null) continue;
@@ -194,36 +194,43 @@ internal sealed class CharacterPerkCanvas<T>(IReadOnlyList<T> nodes, Func<T, Vec
                     continue;
                 }
 
-                float rail;
-                if (Mathf.Abs(b.x - a.x) <= diameter)
-                {
-                    // 同列的跨分支前置从右侧绕行，避开节点下方的名称。
-                    a.x += diameter * .5f;
-                    b.x += diameter * .5f;
-                    rail = Mathf.Max(a.x, b.x) + Mathf.Max(12, diameter * .6f);
-                }
-                else
-                {
-                    // 跨列前置在目标行最后一列的空隙折返，避免竖线穿过中间节点。
-                    float previousColumn = a.x;
-                    if (a.y != b.y)
-                        foreach (Rect other in hits.Values)
-                            if (other.y == hit.y && other.center.x > previousColumn && other.center.x < b.x)
-                                previousColumn = other.center.x;
-                    rail = (previousColumn + b.x) * .5f;
-                    a.x += diameter * .5f;
-                    b.x -= diameter * .5f;
-                }
                 var layer = dim(parent) || dim(node) ? EdgeLayer.Faded
                     : node == hovered || parent == hovered ? EdgeLayer.Hover
                     : path ? EdgeLayer.Selected : learned ? EdgeLayer.Learned : EdgeLayer.Locked;
-                edges.Add(new BranchEdge(a, b, rail, layer));
+                float radius = diameter * .5f;
+                Vector2 from = position(parent), to = position(node);
+                if (requirement.rowPassage is Vector2 passage)
+                {
+                    // 名称在圆环下、DEV 按钮在圆环上，横线取两排可用空隙的中点。
+                    Vector2 joint = pan + passage * Zoom;
+                    joint.y += ((captions ? 20f : 0f) - (Prefs.DevMode ? 10f : 0f)) * .5f;
+                    float side = Mathf.Sign(passage.y - to.y);
+                    Vector2 port = b + new Vector2(-.8f, side * .6f) * radius;
+                    AddElbow(new Vector2(a.x + radius, a.y), joint, joint.x, layer);
+                    AddElbow(joint, port, b.x - radius - Mathf.Max(6f, radius * .5f), layer);
+                }
+                else if (from.x == to.x)
+                {
+                    // 同列前置纵向相接，线段在节点名称处留白。
+                    bool down = to.y > from.y;
+                    float lowerEdge = captions ? source.yMax + 2 : a.y + radius;
+                    float targetLowerEdge = captions ? hit.yMax + 2 : b.y + radius;
+                    AddSegment(new Vector2(a.x, down ? lowerEdge : a.y - radius),
+                        new Vector2(a.x, down ? b.y - radius : targetLowerEdge), layer);
+                }
+                else
+                {
+                    float direction = Mathf.Sign(to.x - from.x);
+                    float rail = pan.x + (from.x + to.x) * .5f * Zoom;
+                    AddElbow(new Vector2(a.x + direction * radius, a.y),
+                        new Vector2(b.x - direction * radius, b.y), rail, layer);
+                }
             }
         }
         if (!horizontal) return;
         // 先画所有底边，再让当前路径和鼠标指向的共用线段覆盖普通分支。
-        foreach (var edge in edges)
-            if (edge.Layer != EdgeLayer.Faded) Stroke(edge, new Color(.07f, .11f, .16f), 4.5f);
+        foreach (var segment in segments)
+            if (segment.Layer != EdgeLayer.Faded) Stroke(segment, new Color(.07f, .11f, .16f), 4.5f);
         for (EdgeLayer layer = EdgeLayer.Faded; layer <= EdgeLayer.Hover; layer++)
         {
             (Color color, float width) = layer switch
@@ -234,27 +241,35 @@ internal sealed class CharacterPerkCanvas<T>(IReadOnlyList<T> nodes, Func<T, Vec
                 EdgeLayer.Selected => (focusColor ?? ink, 2.7f),
                 _ => (Color.white, 3f)
             };
-            foreach (var edge in edges)
-                if (edge.Layer == layer) Stroke(edge, color, width);
+            foreach (var segment in segments)
+                if (segment.Layer == layer) Stroke(segment, color, width);
         }
     }
 
-    private static void Stroke(BranchEdge edge, Color color, float width)
+    private void AddElbow(Vector2 start, Vector2 end, float rail, EdgeLayer layer)
+    {
+        if (start.y == end.y) { AddSegment(start, end, layer); return; }
+        Vector2 first = new(rail, start.y), second = new(rail, end.y);
+        AddSegment(start, first, layer);
+        AddSegment(first, second, layer);
+        AddSegment(second, end, layer);
+    }
+
+    private void AddSegment(Vector2 start, Vector2 end, EdgeLayer layer)
+    {
+        if (start != end) segments.Add(new Segment(start, end, layer));
+    }
+
+    private static void Stroke(Segment segment, Color color, float width)
     {
         // 对齐物理像素，直角处共用端点。树的缩放只改变端点位置。
         float scale = Prefs.UIScale;
         float thickness = Mathf.Max(1, Mathf.Round(width * scale));
         float Snap(float value) => Mathf.Round(value * scale - thickness * .5f) / scale;
-        float x1 = Snap(edge.Start.x), x2 = Snap(edge.End.x), rail = Snap(edge.Rail);
-        float y1 = Snap(edge.Start.y), y2 = Snap(edge.End.y), w = thickness / scale;
-        if (y1 == y2)
-        {
-            Widgets.DrawBoxSolid(new Rect(Mathf.Min(x1, x2), y1, Mathf.Abs(x2 - x1) + w, w), color);
-            return;
-        }
-        Widgets.DrawBoxSolid(new Rect(Mathf.Min(x1, rail), y1, Mathf.Abs(rail - x1) + w, w), color);
-        Widgets.DrawBoxSolid(new Rect(rail, Mathf.Min(y1, y2), w, Mathf.Abs(y2 - y1) + w), color);
-        Widgets.DrawBoxSolid(new Rect(Mathf.Min(rail, x2), y2, Mathf.Abs(x2 - rail) + w, w), color);
+        float x1 = Snap(segment.Start.x), x2 = Snap(segment.End.x);
+        float y1 = Snap(segment.Start.y), y2 = Snap(segment.End.y), w = thickness / scale;
+        Widgets.DrawBoxSolid(new Rect(Mathf.Min(x1, x2), Mathf.Min(y1, y2),
+            Mathf.Abs(x2 - x1) + w, Mathf.Abs(y2 - y1) + w), color);
     }
 
     private static void Connection(Vector2 a, Vector2 bendA, Vector2 bendB, Vector2 b, Color color, bool lit)
