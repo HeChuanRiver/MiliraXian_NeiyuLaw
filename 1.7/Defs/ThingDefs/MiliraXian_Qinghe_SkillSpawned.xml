@@ -32,8 +32,8 @@
              去掉夏的毒素与腐蚀；速率 20 → 12，让位给荷雨的 30/秒。 -->
         <bleedAccumulationPerSecond>12</bleedAccumulationPerSecond>
         <electricLeakAccumulationPerSecond>12</electricLeakAccumulationPerSecond>
-        <fieldMoteDef>Mote_QH_SpringFlowField</fieldMoteDef>
-        <ambientSplashFleckDef>MX_QH_GroundWaterSplash_Pink</ambientSplashFleckDef>
+        <!-- 水面、水花与边界光幕现已统一交由 MX_Vfx_SpringFlow（SpringFlowEmitter）绘制，
+             不再挂载原版圆形 PsycastCast Mote 与粉染 GroundSplash 凑数。 -->
       </li>
     </comps>
   </ThingDef>

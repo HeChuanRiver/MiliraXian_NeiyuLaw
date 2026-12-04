@@ -8,6 +8,7 @@ using RimWorld;
 using UnityEngine;
 using MiliraXian.Characters.Common.AbnormalSystem;
 using MiliraXian.Characters.Common.AbnormalSystem.Effects;
+using MiliraXian.Characters.Common.Vfx;
 using MiliraXian.Characters.Common.Vfx.Emitter;
 using MiliraXian.Characters.QingHe;
 
@@ -49,6 +50,24 @@ namespace MiliraXian.Characters.QingHe.Things
         
         public CompProperties_SpringFlowField Props => (CompProperties_SpringFlowField)props;
         public float CurrentRadius => Props.radius;
+        public float AgeSeconds
+        {
+            get
+            {
+                TickManager tm = Find.TickManager;
+                float sub = tm != null ? VisualClock.TicksSince(tm.TicksGame) : 0f;
+                return Mathf.Max(0f, (ageTicks + sub) / 60f);
+            }
+        }
+        public float RemainingSeconds
+        {
+            get
+            {
+                TickManager tm = Find.TickManager;
+                float sub = tm != null ? VisualClock.TicksSince(tm.TicksGame) : 0f;
+                return Mathf.Max(0f, (lifetimeTicks - sub) / 60f);
+            }
+        }
         public float VisualAlpha
         {
             get
@@ -62,12 +81,12 @@ namespace MiliraXian.Characters.QingHe.Things
         public override void PostDraw()
         {
             base.PostDraw();
-            // The boundary is drawn by the emitter system, not here.
+            // The field visual is drawn by the emitter system, not here.
         }
 
         /// <summary>
-        /// Keeps the boundary alive: one <c>Maintain</c> per tick is the only lifetime signal the
-        /// emitter needs, and the two numbers it reads are written as channels.
+        /// Keeps the spring visual emitter alive while the field exists. SpringFlowEmitter reads
+        /// radius and sub-tick age/remaining clocks directly from this comp.
         /// </summary>
         private void MaintainVisual()
         {
@@ -81,7 +100,7 @@ namespace MiliraXian.Characters.QingHe.Things
             {
                 visual = host.Spawn(
                     VfxDefOf.MX_Vfx_SpringFlow,
-                    VfxAnchor.Attached(parent));
+                    VfxAnchor.Attached(this));
             }
             if (visual.IsNone)
             {
@@ -89,8 +108,6 @@ namespace MiliraXian.Characters.QingHe.Things
             }
 
             host.Maintain(visual);
-            host.SetChannel(visual, VfxChannels.Radius, CurrentRadius);
-            host.SetChannel(visual, VfxChannels.Strength, VisualAlpha);
         }
 
         public override void CompTick()
@@ -174,7 +191,7 @@ namespace MiliraXian.Characters.QingHe.Things
 
         public override bool DontDrawParent()
         {
-            return Props.fieldMoteDef != null;
+            return true;
         }
         
         private void AttachEffect()
@@ -247,12 +264,12 @@ namespace MiliraXian.Characters.QingHe.Things
 
         private void PlayAmbientVisual()
         {
-            if (parent?.Map == null || Props.ambientVisualFlecksPerBurst <= 0 || VisualAlpha <= 0.05f)
+            if (parent?.Map == null || Props.ambientSplashFleckDef == null || Props.ambientVisualFlecksPerBurst <= 0 || VisualAlpha <= 0.05f)
             {
                 return;
             }
 
-            FleckDef splash = Props.ambientSplashFleckDef ?? MX_QHDefOf.GroundWaterSplash;
+            FleckDef splash = Props.ambientSplashFleckDef;
             if (splash == null)
             {
                 return;

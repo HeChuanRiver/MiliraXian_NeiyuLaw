@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-  <!-- 春泉边界的实例化版本：一块共享四边形 + 逐实例数据，N 个春泉一次提交。 -->
-
+  <!-- 春泉边界的实例化版本（保留兼容）。 -->
   <ShaderDef>
     <defName>MX_QH_SpringFlowInstanced</defName>
     <shaderProgram>
@@ -12,6 +11,99 @@
       <depthWrite>false</depthWrite>
       <cullMode>None</cullMode>
       <renderQueue>3191</renderQueue>
+    </shaderProgram>
+  </ShaderDef>
+
+  <!-- 春泉地面湿润压暗 + 中圈断续柔粉水彩暗纹弧：预乘混合，排在 3151 抓屏前。 -->
+  <ShaderDef>
+    <defName>MX_QH_SpringFlowGround</defName>
+    <shaderProgram>
+      <vertexShaderFileName>MX_QH_SakuraTrail.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>MX_QH_SpringFlowGround.frag.glsl</fragmentShaderFileName>
+      <flipTextureST>false</flipTextureST>
+      <transparent>true</transparent>
+      <blendMode>Custom</blendMode>
+      <blendSrcFactor>One</blendSrcFactor>
+      <blendDstFactor>OneMinusSrcAlpha</blendDstFactor>
+      <depthWrite>false</depthWrite>
+      <cullMode>None</cullMode>
+      <renderQueue>3100</renderQueue>
+    </shaderProgram>
+  </ShaderDef>
+
+  <!-- 春泉水底沉瓣（预乘透明，queue 3104，抓屏前绘制以接受水面折射）。 -->
+  <ShaderDef>
+    <defName>MX_QH_SpringFlowUnderwaterAlpha</defName>
+    <shaderProgram>
+      <vertexShaderFileName>MX_QH_SakuraTrail.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>MX_QH_SakuraTrail.frag.glsl</fragmentShaderFileName>
+      <flipTextureST>false</flipTextureST>
+      <transparent>true</transparent>
+      <blendMode>Custom</blendMode>
+      <blendSrcFactor>One</blendSrcFactor>
+      <blendDstFactor>OneMinusSrcAlpha</blendDstFactor>
+      <depthWrite>false</depthWrite>
+      <cullMode>None</cullMode>
+      <renderQueue>3104</renderQueue>
+      <textureWrapOverrides>
+        <li>
+          <key>_MainTex</key>
+          <value>Clamp</value>
+        </li>
+      </textureWrapOverrides>
+    </shaderProgram>
+  </ShaderDef>
+
+  <!-- 春泉水底发光手绘五瓣花与暗纹星点（加法，queue 3105，抓屏前绘制以接受水面发光折射与折后泛光）。 -->
+  <ShaderDef>
+    <defName>MX_QH_SpringFlowUnderwaterAdd</defName>
+    <shaderProgram>
+      <vertexShaderFileName>MX_QH_SakuraTrail.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>MX_QH_SakuraTrail.frag.glsl</fragmentShaderFileName>
+      <flipTextureST>false</flipTextureST>
+      <blendMode>Additive</blendMode>
+      <depthWrite>false</depthWrite>
+      <cullMode>None</cullMode>
+      <renderQueue>3105</renderQueue>
+      <textureWrapOverrides>
+        <li>
+          <key>_MainTex</key>
+          <value>Clamp</value>
+        </li>
+      </textureWrapOverrides>
+    </shaderProgram>
+  </ShaderDef>
+
+  <!-- 春泉柔润卡通水彩活水面（queue 3151，沿用原版 DistortionBackground 抓屏点；
+       同时支持 _BloomOnly=1 折后泛光笔，零额外抓屏）。 -->
+  <ShaderDef>
+    <defName>MX_QH_SpringFlowWater</defName>
+    <shaderProgram>
+      <vertexShaderFileName>MX_QH_SakuraTrail.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>MX_QH_SpringFlowWater.frag.glsl</fragmentShaderFileName>
+      <flipTextureST>false</flipTextureST>
+      <transparent>true</transparent>
+      <depthWrite>false</depthWrite>
+      <cullMode>None</cullMode>
+      <renderQueue>3151</renderQueue>
+      <sceneGrab>
+        <name>DistortionBackground</name>
+        <queue>3151</queue>
+      </sceneGrab>
+    </shaderProgram>
+  </ShaderDef>
+
+  <!-- 春泉动态周向丝带阶梯光幕（queue 3153，加法进泛光）。 -->
+  <ShaderDef>
+    <defName>MX_QH_SpringFlowCurtain</defName>
+    <shaderProgram>
+      <vertexShaderFileName>MX_QH_SakuraTrail.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>MX_QH_SpringFlowCurtain.frag.glsl</fragmentShaderFileName>
+      <flipTextureST>false</flipTextureST>
+      <blendMode>Additive</blendMode>
+      <depthWrite>false</depthWrite>
+      <cullMode>None</cullMode>
+      <renderQueue>3153</renderQueue>
     </shaderProgram>
   </ShaderDef>
 
