@@ -201,7 +201,7 @@
     </modExtensions>
     <label>镜花水月</label>
     <description>令地面变为水镜幻象，自身隐入其中。幻影最多可以维持5秒，期间受到任何攻击后，清荷的真身会立即发动一次反击。反击击中任意敌对目标时，可以获得一层剑压。\n\n——镜花水月，如梦似幻。触之即碎，可望而不可即。</description>
-    <iconPath>MiliraXianNeiyu/UI/MX_Neiyu_ThunderMarkedStorm</iconPath>
+    <iconPath>MiliraXianQinghe/UI/Icons/kyoka_suigetsu</iconPath>
     <category>MX_QH_Category_QingheSkill</category>
     <displayOrder>225</displayOrder>
     <cooldownTicksRange>1800</cooldownTicksRange>
@@ -301,7 +301,7 @@
     </modExtensions>
     <label>斩铁剑【红莲】</label>
     <description>清荷的剑舞绝招。向目标位置高速冲刺，对沿途的敌人造成钝击伤害；随后眩晕目标点附近的所有敌人并借势跃入空中，消耗全部剑压向下发动凌厉的连续斩击，对范围内所有敌人造成多次伤害。发动时需要至少一层剑压，消耗的剑压越多伤害越高。\n\n该技能具有可习得的连段：\n\n燕回返【月华】\n习得后，在下落斩击结束后，将追加一段回返斩击，对范围内的敌人造成一次追加高额伤害。会略微延长震击造成的眩晕时长。\n\n——与霓羽交手无数次后领悟的绝技。等等……你是说……这招很虾头？</description>
-    <iconPath>MiliraXianQinghe/UI/Icons/ascend_slash</iconPath>
+    <iconPath>MiliraXianQinghe/UI/Icons/zantetsuken_guren</iconPath>
     <category>MX_QH_Category_QingheSkill</category>
     <displayOrder>235</displayOrder>
     <cooldownTicksRange>1800</cooldownTicksRange>
