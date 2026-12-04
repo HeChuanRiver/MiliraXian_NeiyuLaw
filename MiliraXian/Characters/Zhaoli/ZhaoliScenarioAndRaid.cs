@@ -390,7 +390,6 @@ namespace MiliraXian.Characters.Zhaoli
                 worldPawnFactionDoesntMatter: false);
 
             Pawn pawn = PawnGenerator.GeneratePawn(request);
-            EnsureDefaultLoadout(pawn);
             MarkForLoadoutStabilization(pawn);
             return pawn;
         }
@@ -435,20 +434,8 @@ namespace MiliraXian.Characters.Zhaoli
             PendingLoadoutStabilizationPawnIds.Add(pawn.thingIDNumber);
         }
 
-        public static bool ShouldFinalizeLoadout(Pawn pawn)
-        {
-            return pawn != null && PendingLoadoutStabilizationPawnIds.Contains(pawn.thingIDNumber);
-        }
-
-        public static void ClearLoadoutStabilization(Pawn pawn)
-        {
-            if (pawn == null)
-            {
-                return;
-            }
-
-            PendingLoadoutStabilizationPawnIds.Remove(pawn.thingIDNumber);
-        }
+        internal static bool TakeLoadoutStabilization(Pawn pawn) =>
+            pawn != null && PendingLoadoutStabilizationPawnIds.Remove(pawn.thingIDNumber);
 
         public static Pawn GenerateLinkedRelativePawn(Pawn colonist, Map map)
         {
@@ -552,12 +539,12 @@ namespace MiliraXian.Characters.Zhaoli
 
         public static void EnsureDefaultClothing(Pawn pawn)
         {
-            EnsureDefaultApparel(pawn, DefaultClothingDefName, "Default clothing");
+            if (ZhaoliKarmaUtility.IsZhaoli(pawn)) CharacterApparelUtility.EnsureDefaultApparel(pawn, DefaultClothingDefName);
         }
 
         public static void EnsureDefaultHood(Pawn pawn)
         {
-            EnsureDefaultApparel(pawn, DefaultHoodDefName, "Default hood");
+            if (ZhaoliKarmaUtility.IsZhaoli(pawn)) CharacterApparelUtility.EnsureDefaultApparel(pawn, DefaultHoodDefName);
         }
 
         private static void RemoveWrongDefaultApparel(Pawn pawn)
@@ -573,7 +560,7 @@ namespace MiliraXian.Characters.Zhaoli
 
         private static void RemoveWornApparel(Pawn pawn, string defName)
         {
-            Apparel wrongApparel = FindWornApparel(pawn, defName);
+            Apparel wrongApparel = CharacterApparelUtility.FindWornApparel(pawn, defName);
             if (wrongApparel == null)
             {
                 return;
@@ -586,108 +573,6 @@ namespace MiliraXian.Characters.Zhaoli
             }
         }
 
-        public static bool HasInitialLoadoutEquipped(Pawn pawn)
-        {
-            return pawn?.equipment?.Primary?.def == MXZL_ZhaoliDefOf.MX_Zhaoli_DuanzhanBlade
-                   && HasWornApparel(pawn, DefaultClothingDefName)
-                   && HasWornApparel(pawn, DefaultHoodDefName)
-                   && !HasWornApparel(pawn, WrongNeiyuEarringDefName);
-        }
-
-        private static void EnsureDefaultApparel(Pawn pawn, string defName, string missingLabel)
-        {
-            if (!ZhaoliKarmaUtility.IsZhaoli(pawn) || pawn?.apparel == null)
-            {
-                return;
-            }
-
-            Apparel existing = FindWornApparel(pawn, defName);
-            if (existing != null)
-            {
-                EnsureForcedApparel(pawn, existing);
-                return;
-            }
-
-            ThingDef apparelDef = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
-            if (apparelDef == null)
-            {
-                Log.Error("[MiliraXian.Characters.Zhaoli] Missing ThingDef: " + defName);
-                return;
-            }
-
-            Apparel apparel = FindDroppedApparelOnMap(pawn, apparelDef) ?? ThingMaker.MakeThing(apparelDef) as Apparel;
-            if (apparel == null)
-            {
-                Log.Error("[MiliraXian.Characters.Zhaoli] " + missingLabel + " is not Apparel: " + defName);
-                return;
-            }
-
-            PawnGenerator.PostProcessGeneratedGear(apparel, pawn);
-            pawn.apparel.Wear(apparel, dropReplacedApparel: true);
-            EnsureForcedApparel(pawn, apparel);
-        }
-
-        private static Apparel FindWornApparel(Pawn pawn, string defName)
-        {
-            if (pawn?.apparel == null)
-            {
-                return null;
-            }
-
-            for (int index = 0; index < pawn.apparel.WornApparel.Count; index++)
-            {
-                Apparel apparel = pawn.apparel.WornApparel[index];
-                if (apparel?.def?.defName == defName)
-                {
-                    return apparel;
-                }
-            }
-
-            return null;
-        }
-
-        private static bool HasWornApparel(Pawn pawn, string defName)
-        {
-            return FindWornApparel(pawn, defName) != null;
-        }
-
-        private static Apparel FindDroppedApparelOnMap(Pawn pawn, ThingDef apparelDef)
-        {
-            if (pawn?.MapHeld == null)
-            {
-                return null;
-            }
-
-            List<Thing> things = pawn.MapHeld.listerThings.ThingsOfDef(apparelDef);
-            for (int index = 0; index < things.Count; index++)
-            {
-                Apparel apparel = things[index] as Apparel;
-                if (apparel != null && apparel.def == apparelDef && apparel.Wearer == null)
-                {
-                    return apparel;
-                }
-            }
-
-            return null;
-        }
-
-        private static void EnsureForcedApparel(Pawn pawn, Apparel apparel)
-        {
-            if (pawn?.apparel == null || apparel == null)
-            {
-                return;
-            }
-
-            if (pawn.apparel.IsLocked(apparel))
-            {
-                pawn.apparel.Unlock(apparel);
-            }
-
-            if (pawn.outfits?.forcedHandler != null)
-            {
-                pawn.outfits.forcedHandler.SetForced(apparel, forced: true);
-            }
-        }
 
         public static bool TryConsumeHerbalMedicine(Map map, int requiredCount)
         {
@@ -887,7 +772,6 @@ namespace MiliraXian.Characters.Zhaoli
             }
 
             ZhaoliScenarioUtility.MarkForLoadoutStabilization(__result);
-            ZhaoliScenarioUtility.EnsureDefaultLoadout(__result);
         }
     }
 
@@ -912,17 +796,8 @@ namespace MiliraXian.Characters.Zhaoli
         [HarmonyPriority(Priority.Last)]
         public static void Postfix(Pawn __instance)
         {
-            if (!ZhaoliScenarioUtility.ShouldFinalizeLoadout(__instance))
-            {
-                return;
-            }
-
-            ZhaoliScenarioUtility.EnsureDefaultLoadout(__instance);
-            Current.Game?.GetComponent<GameComponent_ZhaoliScenario>()?.RegisterPendingLoadout(__instance);
-            if (ZhaoliScenarioUtility.HasInitialLoadoutEquipped(__instance))
-            {
-                ZhaoliScenarioUtility.ClearLoadoutStabilization(__instance);
-            }
+            if (ZhaoliScenarioUtility.TakeLoadoutStabilization(__instance))
+                ZhaoliScenarioUtility.EnsureDefaultLoadout(__instance);
         }
     }
 
@@ -1184,8 +1059,6 @@ namespace MiliraXian.Characters.Zhaoli
     public class GameComponent_ZhaoliScenario : GameComponent
     {
         private const int TickCheckInterval = 250;
-        private const int LoadoutCheckInterval = 30;
-        private const int LoadoutFinalizeDurationTicks = 600;
 
         private bool scenarioCompleted;
         private bool murmurOffered;
@@ -1202,41 +1075,12 @@ namespace MiliraXian.Characters.Zhaoli
         private bool cachedMurmurQuestExists;
         private bool cachedReturnQuestExists;
         private bool cachedMurmurQuestWasNeverAccepted;
-        private readonly List<PendingLoadoutFinalize> pendingLoadoutFinalizations = new();
 
-        private class PendingLoadoutFinalize
-        {
-            public Pawn pawn;
-            public int expireTick;
-        }
 
         public GameComponent_ZhaoliScenario(Game game)
         {
         }
 
-        public void RegisterPendingLoadout(Pawn pawn)
-        {
-            if (!ZhaoliKarmaUtility.IsZhaoli(pawn) || Find.TickManager == null)
-            {
-                return;
-            }
-
-            int expireTick = Find.TickManager.TicksGame + LoadoutFinalizeDurationTicks;
-            for (int index = 0; index < pendingLoadoutFinalizations.Count; index++)
-            {
-                if (pendingLoadoutFinalizations[index].pawn == pawn)
-                {
-                    pendingLoadoutFinalizations[index].expireTick = expireTick;
-                    return;
-                }
-            }
-
-            pendingLoadoutFinalizations.Add(new PendingLoadoutFinalize
-            {
-                pawn = pawn,
-                expireTick = expireTick
-            });
-        }
 
         public bool CanOfferMurmur(Map map)
         {
@@ -1306,7 +1150,6 @@ namespace MiliraXian.Characters.Zhaoli
                 return;
             }
 
-            ProcessPendingLoadoutFinalizations();
 
             if (activeHideoutSite != null && activeHideoutSite.Destroyed)
             {
@@ -1435,36 +1278,6 @@ namespace MiliraXian.Characters.Zhaoli
             activeHideoutSite = null;
         }
 
-        private void ProcessPendingLoadoutFinalizations()
-        {
-            if (Find.TickManager == null || Find.TickManager.TicksGame % LoadoutCheckInterval != 0 || pendingLoadoutFinalizations.Count == 0)
-            {
-                return;
-            }
-
-            for (int index = pendingLoadoutFinalizations.Count - 1; index >= 0; index--)
-            {
-                PendingLoadoutFinalize pending = pendingLoadoutFinalizations[index];
-                Pawn pawn = pending.pawn;
-                if (pawn == null || pawn.DestroyedOrNull() || pawn.Dead)
-                {
-                    ZhaoliScenarioUtility.ClearLoadoutStabilization(pawn);
-                    pendingLoadoutFinalizations.RemoveAt(index);
-                    continue;
-                }
-
-                if (pawn.Spawned)
-                {
-                    ZhaoliScenarioUtility.EnsureDefaultLoadout(pawn);
-                }
-
-                if (ZhaoliScenarioUtility.HasInitialLoadoutEquipped(pawn) || Find.TickManager.TicksGame >= pending.expireTick)
-                {
-                    ZhaoliScenarioUtility.ClearLoadoutStabilization(pawn);
-                    pendingLoadoutFinalizations.RemoveAt(index);
-                }
-            }
-        }
 
         public void NotifyQualifyingPawnDeath(Pawn pawn)
         {

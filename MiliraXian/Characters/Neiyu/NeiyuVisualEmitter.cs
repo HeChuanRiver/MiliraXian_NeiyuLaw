@@ -21,6 +21,20 @@ public static class NeiyuVisualDefOf
     public static VfxDef MX_NY_ThunderWarmup;
     public static VfxDef MX_NY_SwordFlashes;
     public static VfxDef MX_NY_WarpFeather;
+    public static VfxDef MX_NY_FlowerArrayWarmup;
+    public static VfxDef MX_NY_FlowerArrayRecipient;
+    public static VfxDef MX_NY_PrayerBloom;
+    public static VfxDef MX_NY_ToxinBloom;
+    public static VfxDef MX_NY_SkyfallGround;
+    public static VfxDef MX_NY_SkyfallFlight;
+    public static VfxDef MX_NY_SkyfallImpact;
+    public static VfxDef MX_NY_BarrageCharge;
+    public static VfxDef MX_NY_BarrageRelease;
+    public static VfxDef MX_NY_BarrageFlight;
+    public static VfxDef MX_NY_BarrageImpact;
+    public static VfxDef MX_NY_BeheadingWarmup;
+    public static VfxDef MX_NY_BeheadingDash;
+    public static VfxDef MX_NY_BeheadingImpact;
 
     static NeiyuVisualDefOf() => DefOfHelper.EnsureInitializedInCtor(typeof(NeiyuVisualDefOf));
 }

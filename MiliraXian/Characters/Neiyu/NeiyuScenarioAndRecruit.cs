@@ -291,7 +291,6 @@ namespace MiliraXian.Characters.Neiyu
             }
 
             NeiyuEquipmentUtility.MarkForLoadoutStabilization(__result);
-            NeiyuEquipmentUtility.EnsureDefaultLoadout(__result);
         }
     }
 
@@ -314,16 +313,8 @@ namespace MiliraXian.Characters.Neiyu
     {
         public static void Postfix(Pawn __instance)
         {
-            if (!NeiyuEquipmentUtility.ShouldFinalizeLoadout(__instance))
-            {
-                return;
-            }
-
-            NeiyuEquipmentUtility.EnsureDefaultLoadout(__instance);
-            NeiyuEquipmentUtility.CleanupDroppedEarringsOnMap(__instance);
-            Current.Game?.GetComponent<GameComponent_NeiyuProjectionRecruit>()?.RegisterPendingLoadout(__instance);
-
-            NeiyuSpecialPawnIntegration.TryRegister(__instance);
+            if (NeiyuEquipmentUtility.TakeLoadoutStabilization(__instance))
+                NeiyuEquipmentUtility.EnsureDefaultLoadout(__instance);
         }
     }
 
@@ -427,21 +418,13 @@ namespace MiliraXian.Characters.Neiyu
         private const string RecruitQuestDefName = "MXNL_NeiyuProjectionRecruitQuest";
         private const int GuaranteedTick = 8 * GenDate.TicksPerDay;
         private const int TickCheckInterval = 250;
-        private const int LoadoutCheckInterval = 30;
-        private const int LoadoutFinalizeDurationTicks = 600;
 
         private bool eventTriggered;
         private bool initialTriggerCheckDone;
         private bool scenarioStateChecked;
-        private readonly List<PendingLoadoutFinalize> pendingLoadoutFinalizations = new();
 
         public bool EventAlreadyTriggered => eventTriggered;
 
-        private class PendingLoadoutFinalize
-        {
-            public Pawn pawn;
-            public int expireTick;
-        }
 
         public GameComponent_NeiyuProjectionRecruit(Game game)
         {
@@ -451,11 +434,9 @@ namespace MiliraXian.Characters.Neiyu
         {
             if (Current.ProgramState != ProgramState.Playing || Find.TickManager == null)
             {
-                ProcessPendingLoadoutFinalizations();
                 return;
             }
 
-            ProcessPendingLoadoutFinalizations();
 
             // This runtime-only check also runs on old saves whose event was already offered.
             if (!scenarioStateChecked)
@@ -521,29 +502,6 @@ namespace MiliraXian.Characters.Neiyu
             eventTriggered = true;
         }
 
-        public void RegisterPendingLoadout(Pawn pawn)
-        {
-            if (!NeiyuEquipmentUtility.IsNeiyu(pawn) || Find.TickManager == null)
-            {
-                return;
-            }
-
-            int expireTick = Find.TickManager.TicksGame + LoadoutFinalizeDurationTicks;
-            for (int index = 0; index < pendingLoadoutFinalizations.Count; index++)
-            {
-                if (pendingLoadoutFinalizations[index].pawn == pawn)
-                {
-                    pendingLoadoutFinalizations[index].expireTick = expireTick;
-                    return;
-                }
-            }
-
-            pendingLoadoutFinalizations.Add(new PendingLoadoutFinalize
-            {
-                pawn = pawn,
-                expireTick = expireTick
-            });
-        }
 
         public bool IsBlockedByScenario()
         {
@@ -590,44 +548,6 @@ namespace MiliraXian.Characters.Neiyu
             Scribe_Values.Look(ref initialTriggerCheckDone, "initialTriggerCheckDone", defaultValue: false);
         }
 
-        private void ProcessPendingLoadoutFinalizations()
-        {
-            if (Find.TickManager == null || Find.TickManager.TicksGame % LoadoutCheckInterval != 0 || pendingLoadoutFinalizations.Count == 0)
-            {
-                return;
-            }
-
-            for (int index = pendingLoadoutFinalizations.Count - 1; index >= 0; index--)
-            {
-                PendingLoadoutFinalize pending = pendingLoadoutFinalizations[index];
-                Pawn pawn = pending.pawn;
-                if (pawn == null || pawn.DestroyedOrNull() || pawn.Dead)
-                {
-                    NeiyuEquipmentUtility.ClearLoadoutStabilization(pawn);
-                    pendingLoadoutFinalizations.RemoveAt(index);
-                    continue;
-                }
-
-                if (pawn.Spawned)
-                {
-                    NeiyuEquipmentUtility.EnsureDefaultLoadout(pawn);
-                    NeiyuEquipmentUtility.CleanupDroppedEarringsOnMap(pawn);
-                    NeiyuSpecialPawnIntegration.TryRegister(pawn);
-                }
-
-                if (NeiyuEquipmentUtility.HasInitialLoadoutEquipped(pawn) || Find.TickManager.TicksGame >= pending.expireTick)
-                {
-                    NeiyuEquipmentUtility.ClearLoadoutStabilization(pawn);
-                    pendingLoadoutFinalizations.RemoveAt(index);
-                }
-            }
-        }
-
-        private void EnsureAllSpawnedNeiyuLoadouts()
-        {
-
-
-        }
     }
 
     internal static class NeiyuEquipmentUtility
@@ -667,20 +587,8 @@ namespace MiliraXian.Characters.Neiyu
             PendingLoadoutStabilizationPawnIds.Add(pawn.thingIDNumber);
         }
 
-        public static bool ShouldFinalizeLoadout(Pawn pawn)
-        {
-            return pawn != null && PendingLoadoutStabilizationPawnIds.Contains(pawn.thingIDNumber);
-        }
-
-        public static void ClearLoadoutStabilization(Pawn pawn)
-        {
-            if (pawn == null)
-            {
-                return;
-            }
-
-            PendingLoadoutStabilizationPawnIds.Remove(pawn.thingIDNumber);
-        }
+        internal static bool TakeLoadoutStabilization(Pawn pawn) =>
+            pawn != null && PendingLoadoutStabilizationPawnIds.Remove(pawn.thingIDNumber);
 
         public static void EnsureDefaultWeapon(Pawn pawn)
         {
@@ -722,213 +630,17 @@ namespace MiliraXian.Characters.Neiyu
 
         public static void EnsureDefaultEarrings(Pawn pawn)
         {
-            if (!IsNeiyu(pawn) || pawn.apparel == null)
-            {
-                return;
-            }
-
-            Apparel existing = FindWornApparel(pawn, DefaultEarringDefName);
-            if (existing != null)
-            {
-                EnsureForcedApparel(pawn, existing);
-                return;
-            }
-
-            ThingDef apparelDef = DefDatabase<ThingDef>.GetNamedSilentFail(DefaultEarringDefName);
-            if (apparelDef == null)
-            {
-                Log.Error("[MiliraXian.Characters.Neiyu] Missing ThingDef: " + DefaultEarringDefName);
-                return;
-            }
-
-            Apparel earrings = FindDroppedEarringsOnMap(pawn, apparelDef) ?? ThingMaker.MakeThing(apparelDef) as Apparel;
-            if (earrings == null)
-            {
-                Log.Error("[MiliraXian.Characters.Neiyu] Default earrings are not Apparel: " + DefaultEarringDefName);
-                return;
-            }
-
-            PawnGenerator.PostProcessGeneratedGear(earrings, pawn);
-            pawn.apparel.Wear(earrings, dropReplacedApparel: true);
-            EnsureForcedApparel(pawn, earrings);
-            CleanupDroppedEarringsOnMap(pawn);
+            if (IsNeiyu(pawn)) CharacterApparelUtility.EnsureDefaultApparel(pawn, DefaultEarringDefName);
         }
 
         public static void EnsureDefaultClothing(Pawn pawn)
         {
-            if (!IsNeiyu(pawn) || pawn.apparel == null)
-            {
-                return;
-            }
-
-            Apparel existing = FindWornApparel(pawn, DefaultClothingDefName);
-            if (existing != null)
-            {
-                EnsureForcedApparel(pawn, existing);
-                return;
-            }
-
-            ThingDef apparelDef = DefDatabase<ThingDef>.GetNamedSilentFail(DefaultClothingDefName);
-            if (apparelDef == null)
-            {
-                Log.Error("[MiliraXian.Characters.Neiyu] Missing ThingDef: " + DefaultClothingDefName);
-                return;
-            }
-
-            Apparel clothing = FindDroppedApparelOnMap(pawn, apparelDef) ?? ThingMaker.MakeThing(apparelDef) as Apparel;
-            if (clothing == null)
-            {
-                Log.Error("[MiliraXian.Characters.Neiyu] Default clothing is not Apparel: " + DefaultClothingDefName);
-                return;
-            }
-
-            PawnGenerator.PostProcessGeneratedGear(clothing, pawn);
-            pawn.apparel.Wear(clothing, dropReplacedApparel: true);
-            EnsureForcedApparel(pawn, clothing);
+            if (IsNeiyu(pawn)) CharacterApparelUtility.EnsureDefaultApparel(pawn, DefaultClothingDefName);
         }
 
         public static void EnsureDefaultInnerClothing(Pawn pawn)
         {
-            if (!IsNeiyu(pawn) || pawn.apparel == null)
-            {
-                return;
-            }
-
-            Apparel existing = FindWornApparel(pawn, DefaultInnerClothingDefName);
-            if (existing != null)
-            {
-                EnsureForcedApparel(pawn, existing);
-                return;
-            }
-
-            ThingDef apparelDef = DefDatabase<ThingDef>.GetNamedSilentFail(DefaultInnerClothingDefName);
-            if (apparelDef == null)
-            {
-                Log.Error("[MiliraXian.Characters.Neiyu] Missing ThingDef: " + DefaultInnerClothingDefName);
-                return;
-            }
-
-            Apparel innerClothing = FindDroppedApparelOnMap(pawn, apparelDef) ?? ThingMaker.MakeThing(apparelDef) as Apparel;
-            if (innerClothing == null)
-            {
-                Log.Error("[MiliraXian.Characters.Neiyu] Default inner clothing is not Apparel: " + DefaultInnerClothingDefName);
-                return;
-            }
-
-            PawnGenerator.PostProcessGeneratedGear(innerClothing, pawn);
-            pawn.apparel.Wear(innerClothing, dropReplacedApparel: true);
-            EnsureForcedApparel(pawn, innerClothing);
-        }
-
-        public static bool HasDefaultEarringsEquipped(Pawn pawn)
-        {
-            return pawn?.apparel != null && pawn.apparel.WornApparel.Any(apparel => apparel?.def?.defName == DefaultEarringDefName);
-        }
-
-        public static bool HasDefaultClothingEquipped(Pawn pawn)
-        {
-            return pawn?.apparel != null && pawn.apparel.WornApparel.Any(apparel => apparel?.def?.defName == DefaultClothingDefName);
-        }
-
-        public static bool HasDefaultInnerClothingEquipped(Pawn pawn)
-        {
-            return pawn?.apparel != null && pawn.apparel.WornApparel.Any(apparel => apparel?.def?.defName == DefaultInnerClothingDefName);
-        }
-
-        public static bool HasInitialLoadoutEquipped(Pawn pawn)
-        {
-            return pawn?.equipment?.Primary != null
-                && HasDefaultInnerClothingEquipped(pawn)
-                && HasDefaultClothingEquipped(pawn)
-                && HasDefaultEarringsEquipped(pawn);
-        }
-
-        public static void CleanupDroppedEarringsOnMap(Pawn pawn)
-        {
-            if (!IsNeiyu(pawn) || pawn.MapHeld == null)
-            {
-                return;
-            }
-
-            ThingDef apparelDef = DefDatabase<ThingDef>.GetNamedSilentFail(DefaultEarringDefName);
-            if (apparelDef == null)
-            {
-                return;
-            }
-
-            List<Thing> things = new(pawn.MapHeld.listerThings.ThingsOfDef(apparelDef));
-            for (int index = things.Count - 1; index >= 0; index--)
-            {
-                Apparel apparel = things[index] as Apparel;
-                if (apparel == null || apparel.Destroyed || apparel.Wearer != null)
-                {
-                    continue;
-                }
-
-                apparel.Destroy();
-            }
-        }
-
-        private static Apparel FindDroppedApparelOnMap(Pawn pawn, ThingDef apparelDef)
-        {
-            if (pawn?.MapHeld == null)
-            {
-                return null;
-            }
-
-            List<Thing> things = pawn.MapHeld.listerThings.ThingsOfDef(apparelDef);
-            for (int index = 0; index < things.Count; index++)
-            {
-                Apparel apparel = things[index] as Apparel;
-                if (apparel != null && apparel.def == apparelDef && apparel.Wearer == null)
-                {
-                    return apparel;
-                }
-            }
-
-            return null;
-        }
-
-        private static void EnsureForcedApparel(Pawn pawn, Apparel apparel)
-        {
-            if (pawn?.apparel == null || apparel == null)
-            {
-                return;
-            }
-
-            if (pawn.apparel.IsLocked(apparel))
-            {
-                pawn.apparel.Unlock(apparel);
-            }
-
-            if (pawn.outfits?.forcedHandler != null)
-            {
-                pawn.outfits.forcedHandler.SetForced(apparel, forced: true);
-            }
-        }
-
-        private static Apparel FindWornApparel(Pawn pawn, string defName)
-        {
-            if (pawn?.apparel == null)
-            {
-                return null;
-            }
-
-            for (int index = 0; index < pawn.apparel.WornApparel.Count; index++)
-            {
-                Apparel apparel = pawn.apparel.WornApparel[index];
-                if (apparel?.def?.defName == defName)
-                {
-                    return apparel;
-                }
-            }
-
-            return null;
-        }
-
-        private static Apparel FindDroppedEarringsOnMap(Pawn pawn, ThingDef apparelDef)
-        {
-            return FindDroppedApparelOnMap(pawn, apparelDef);
+            if (IsNeiyu(pawn)) CharacterApparelUtility.EnsureDefaultApparel(pawn, DefaultInnerClothingDefName);
         }
     }
 
@@ -1043,7 +755,6 @@ namespace MiliraXian.Characters.Neiyu
                 worldPawnFactionDoesntMatter: false);
 
             Pawn pawn = PawnGenerator.GeneratePawn(request);
-            NeiyuEquipmentUtility.EnsureDefaultLoadout(pawn);
             NeiyuEquipmentUtility.MarkForLoadoutStabilization(pawn);
             EnsureRecruitPawnPersisted(pawn);
             return pawn;

@@ -21,7 +21,7 @@ namespace MiliraXian.CharacterLib.Compat.FacialAnimationIntegration
                 return;
             }
 
-            new Harmony("MiliraXian.CharacterLib.FACompat").PatchAll();
+            new Harmony("MiliraXian.CharacterLib.FACompat").PatchAll(typeof(FACompatBootstrap).Assembly);
         }
     }
 

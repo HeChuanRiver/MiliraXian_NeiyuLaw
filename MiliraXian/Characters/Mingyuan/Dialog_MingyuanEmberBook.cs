@@ -25,7 +25,8 @@ public sealed class Dialog_MingyuanEmberBook : Window
     private string search = "", lastSearch = "", message;
     private int searchCursor;
     private (int tree, int seal, int insight, int ash, int tick) stateKey = (-1, -1, -1, -1, -1);
-    private readonly record struct NodeView(int Rank, bool CanLearn, string State, string Reason, PerkNodeVisual Visual);
+    private readonly record struct NodeView(int Rank, bool CanLearn, string State, string Reason, bool HasTrialReason,
+        PerkNodeVisual Visual);
 
     public override Vector2 InitialSize => new(Mathf.Min(1680, UI.screenWidth - 32), Mathf.Min(1000, UI.screenHeight - 32));
     protected override float Margin => 0;
@@ -36,10 +37,11 @@ public sealed class Dialog_MingyuanEmberBook : Window
         nodes = MingyuanEmberBook.Config.Nodes;
         categories = nodes.Where(n => n.effect != EmberEffect.Origin).Select(n => n.category).Distinct().ToList();
         canvas = new(nodes, n => n.position,
-            n => new PerkCanvasState(views[n].Rank, views[n].Rank > 0 && !MingyuanPowerBalance.Sealed,
-                n.LabelCap + "  " + views[n].Rank + "/" + n.maxLevel + " · " + views[n].State + "\n" + n.description
-                + (n.tradeoff.NullOrEmpty() ? "" : "\n" + n.tradeoff)),
-            (r, n, chosen, dim) => Node(r, Icon(n), views[n].Visual, chosen, dim), Ink, Muted, Rule, Gold);
+            n => new PerkCanvasState(views[n].Rank, views[n].Rank > 0 && !MingyuanPowerBalance.Sealed),
+            n => n.LabelCap + "  " + views[n].Rank + "/" + n.maxLevel + " · " + views[n].State + "\n" + n.description
+                + (n.tradeoff.NullOrEmpty() ? "" : "\n" + n.tradeoff),
+            (r, n, chosen, dim, pointer) => Theme.Node(r, Icon(n), views[n].Visual, chosen, dim, pointer),
+            Ink, Muted, Rule, Gold, focusColor: Highlight);
         Select(nodes.FirstOrDefault(n => n.effect == EmberEffect.CombatMove) ?? nodes.FirstOrDefault());
         forcePause = true;
         absorbInputAroundWindow = true;
@@ -90,38 +92,56 @@ public sealed class Dialog_MingyuanEmberBook : Window
         {
             int rank = book.Tree.GetNodeLevel(node);
             bool can = book.Handler.CanUnlock(node, out string reason);
+            bool hasTrialReason = false;
             string state;
             if (MingyuanPowerBalance.Sealed)
-            { state = T("SealedState", "已封印"); reason = T("SealedCard", "节点效果暂停，已学等级保留。"); }
+            { state = T("SealedState", "已封印"); reason = T("SealedCard", "解开封印后，已学节点会重新生效。"); }
             else if (rank >= node.maxLevel) { state = T("Full", "已满级"); reason = null; }
             else if (can) state = rank > 0 ? T("Upgradeable", "可升级") : T("Learnable", "可学习");
             else if (book.Handler.CanUnlock(node, out _, checkCosts: false))
             { state = T("ResourcesMissing", "资源不足"); reason = T("ResourcesMissingDetail", "焰识或灰烬不足。"); }
             else if (book.Spent(node.category) < node.branchInvestment) state = T("InvestmentMissing", "投入不足");
-            else if (!book.TrialComplete(node.trial))
+            else if (book.TrialUnlocked(node) && !book.TrialComplete(node))
             {
                 state = T("TrialPending", "待试炼");
-                reason = book.TrialDescription(node.trial) + "  " + book.TrialProgress(node.trial).ToString("0")
-                    + " / " + book.TrialTarget(node.trial).ToString("0");
+                var trial = Dialog_MingyuanEmberProgress.Card(book, node);
+                reason = book.TrialDescription(node.trial) + "\n" + trial.Primary.Value;
+                hasTrialReason = true;
             }
             else state = T("PrerequisiteMissing", "前置不足");
             PerkNodeVisual visual = MingyuanPowerBalance.Sealed ? PerkNodeVisual.Locked
                 : rank >= node.maxLevel ? PerkNodeVisual.Mastered : rank > 0 ? PerkNodeVisual.Learned
                 : can ? PerkNodeVisual.Available : PerkNodeVisual.Locked;
-            views[node] = new NodeView(rank, can, state, reason, visual);
+            views[node] = new NodeView(rank, can, state, reason, hasTrialReason, visual);
         }
     }
 
     private void DrawHeader(Rect rect)
     {
-        Label(new Rect(25, 13, 230, 36), MingyuanEmberBook.Config.LabelCap, Ink, GameFont.Medium);
-        Label(new Rect(27, 48, 200, 21), book.Pawn.LabelShortCap, Muted, GameFont.Tiny);
-        float x = rect.xMax - 366;
-        Label(new Rect(x, 21, 115, 30), T("Insight", "焰识") + "  " + book.Insight, Gold, anchor: TextAnchor.MiddleLeft);
-        Label(new Rect(x + 118, 21, 112, 30), T("Ash", "灰烬") + "  " + book.Ash, Ink, anchor: TextAnchor.MiddleLeft);
-        if (Button(new Rect(rect.xMax - 126, 19, 67, 34), T("TrialEntry", "试炼"), quiet: true))
+        bool compact = rect.width < 610;
+        Rect closeButton = new(rect.xMax - 47, rect.y + (compact ? 12 : 19), 29, 34);
+        float trialWidth = Mathf.Clamp(rect.width * .15f, 68, 104);
+        Rect trialButton = new(closeButton.x - trialWidth - 10, closeButton.y, trialWidth, closeButton.height);
+        float titleWidth = Mathf.Min(230, trialButton.x - rect.x - (compact ? 37 : 267));
+        Label(new Rect(rect.x + 25, rect.y + 13, titleWidth, 36), MingyuanEmberBook.Config.LabelCap, Ink, GameFont.Medium);
+        string insight = T("Insight", "焰识") + "  " + book.Insight;
+        string ash = T("Ash", "灰烬") + "  " + book.Ash;
+        if (compact)
+        {
+            float nameWidth = (rect.width - 54) * .36f;
+            Label(new Rect(rect.x + 27, rect.y + 48, nameWidth, 21), book.Pawn.LabelShortCap, Muted, GameFont.Tiny);
+            Label(new Rect(rect.x + 35 + nameWidth, rect.y + 48, rect.width - 62 - nameWidth, 21),
+                insight + "  ·  " + ash, Gold, GameFont.Tiny, TextAnchor.UpperRight);
+        }
+        else
+        {
+            Label(new Rect(rect.x + 27, rect.y + 48, titleWidth, 21), book.Pawn.LabelShortCap, Muted, GameFont.Tiny);
+            Label(new Rect(trialButton.x - 232, rect.y + 21, 110, 30), insight, Gold, anchor: TextAnchor.MiddleLeft);
+            Label(new Rect(trialButton.x - 114, rect.y + 21, 104, 30), ash, Ink, anchor: TextAnchor.MiddleLeft);
+        }
+        if (Button(trialButton, T("TrialEntry", "试炼"), quiet: true))
             Find.WindowStack.Add(new Dialog_MingyuanEmberProgress(book));
-        if (Button(new Rect(rect.xMax - 47, 19, 29, 34), "×", quiet: true)) Close();
+        if (Button(closeButton, "×", quiet: true)) Close();
         Widgets.DrawLine(new(20, rect.yMax), new(rect.xMax - 20, rect.yMax), Rule, 1);
     }
 
@@ -145,7 +165,7 @@ public sealed class Dialog_MingyuanEmberBook : Window
         int max = nodes.Where(n => n.AllowsReset).Sum(n => n.maxLevel);
         Widgets.DrawBoxSolid(new Rect(x + 9, y, width - 18, 3), Rule);
         Widgets.DrawBoxSolid(new Rect(x + 9, y, (width - 18) * ranks / Mathf.Max(1, max), 3), Gold);
-        if (Button(new Rect(x, rect.yMax - 61, width, 38), T("ResetAll", "重置构筑"), quiet: true)) ResetMenu();
+        if (Button(new Rect(x, rect.yMax - 61, width, 38), T("ResetAll", "重置技能树"), quiet: true)) ResetMenu();
     }
 
     private string Investment() => nodes.Where(n => n.AllowsReset).Sum(n => book.Tree.GetNodeLevel(n))
@@ -199,7 +219,17 @@ public sealed class Dialog_MingyuanEmberBook : Window
             canvas.Size = viewportSize;
             if (!fitted) { Fit(); fitted = true; }
             GUI.BeginGroup(viewport);
-            try { if (canvas.Draw(selected, Dim) is { } clicked) Select(clicked); }
+            try
+            {
+                var clicked = canvas.Draw(selected, Dim, out var devClicked);
+                if (devClicked != null)
+                {
+                    Select(devClicked);
+                    if (book.Handler.TryLearnForDev(devClicked)) RefreshStates();
+                    else message = "无法学习该节点。";
+                }
+                else if (clicked != null) Select(clicked);
+            }
             finally { GUI.EndGroup(); }
 
             float legendY = rect.height - 54;
@@ -220,7 +250,7 @@ public sealed class Dialog_MingyuanEmberBook : Window
         finally { GUI.EndGroup(); }
     }
 
-    private void Fit() => canvas.Fit(branch == null ? nodes : nodes.Where(n => n.category == branch));
+    private void Fit() => canvas.Fit(branch == null ? nodes : nodes.Where(n => n.category == branch || n.effect == EmberEffect.Origin));
     private void ZoomAt(float factor, Vector2 point) => canvas.ZoomAt(factor, point);
     private bool Matches(MingyuanEmberNodeDef node) => search.NullOrEmpty()
         || (node.label + " " + node.description).IndexOf(search.Trim(), StringComparison.OrdinalIgnoreCase) >= 0;
@@ -257,8 +287,9 @@ public sealed class Dialog_MingyuanEmberBook : Window
             TextBlock(content.width, ref y, selected.category.LabelCap, Muted, GameFont.Tiny);
             y += 10;
             float iconSize = content.width < 250 ? 48 : 58;
-            Texture(new Rect(0, y, iconSize, iconSize), Icon(selected), Color.white);
-            Ring(new(iconSize * .5f, y + iconSize * .5f), iconSize * .5f + 1, Rule);
+            Rect portrait = new(0, y, iconSize, iconSize);
+            Texture(portrait.ContractedBy(iconSize * .13f), Icon(selected), Color.white);
+            Theme.Ring(portrait, Rule);
             float titleWidth = content.width - iconSize - 14;
             float titleHeight = Height(selected.LabelCap, titleWidth, GameFont.Medium);
             Label(new Rect(iconSize + 14, y, titleWidth, titleHeight), selected.LabelCap, Ink, GameFont.Medium);
@@ -269,23 +300,33 @@ public sealed class Dialog_MingyuanEmberBook : Window
             Symbol(new Rect(1, y + 6, 14, 14), state.Visual, state.CanLearn ? Gold : Muted);
             Label(new Rect(23, y, content.width - 23, 26), state.State, state.CanLearn ? Gold : Ink);
             y += 34;
-            string reason = message ?? (!state.CanLearn && state.Rank < selected.maxLevel || MingyuanPowerBalance.Sealed ? state.Reason : null);
+            string reason = message ?? (!state.HasTrialReason && (!state.CanLearn && state.Rank < selected.maxLevel
+                || MingyuanPowerBalance.Sealed) ? state.Reason : null);
             if (!reason.NullOrEmpty()) TextBlock(content.width, ref y, reason, Muted, GameFont.Tiny);
             if (!state.Reason.NullOrEmpty()) TooltipHandler.TipRegion(statusRect, state.Reason);
+            if (selected.trial != EmberTrial.None)
+            {
+                TextBlock(content.width, ref y, T("TrialEntry", "试炼"), Muted, GameFont.Tiny);
+                y += Dialog_MingyuanEmberProgress.Card(book, selected)
+                    .Draw(Theme, new Rect(0, y, content.width, 0), Highlight);
+            }
             Divider(content.width, ref y);
             TextBlock(content.width, ref y, T("Effect", "节点效果"), Muted, GameFont.Tiny);
-            if (selected.maxLevel > 1 && selected.value != 0)
+            if (selected.maxLevel > 1 && selected.ranks != null)
             {
-                string value = ValueLabel(selected.value * state.Rank, selected);
-                if (state.Rank < selected.maxLevel) value += "  →  " + ValueLabel(selected.value * (state.Rank + 1), selected);
+                string value = ValueLabel(selected, state.Rank);
+                if (state.Rank < selected.maxLevel) value += "  →  " + ValueLabel(selected, state.Rank + 1);
                 TextBlock(content.width, ref y, value, Gold, GameFont.Medium);
             }
             TextBlock(content.width, ref y, selected.description, Ink);
             // Detailed rule qualifiers remain available on demand without crowding the card.
             if (!selected.tradeoff.NullOrEmpty())
                 TooltipHandler.TipRegion(new Rect(0, y - 40, content.width, 40), selected.tradeoff);
-            Divider(content.width, ref y);
-            TextBlock(content.width, ref y, selected.flavorText ?? T("FlavorFallback", "灰烬之下，仍有余温。"), Muted, GameFont.Tiny);
+            if (!selected.flavorText.NullOrEmpty())
+            {
+                Divider(content.width, ref y);
+                TextBlock(content.width, ref y, selected.flavorText, Muted, GameFont.Tiny);
+            }
             detailHeight = y + 12;
             float blank = scroll.height - y;
             if (blank > 105)
@@ -313,10 +354,19 @@ public sealed class Dialog_MingyuanEmberBook : Window
     {
         y += 9; Widgets.DrawLine(new(0, y), new(width, y), Rule, .7f); y += 20;
     }
-    private static string ValueLabel(float value, MingyuanEmberNodeDef node)
+    private static string ValueLabel(MingyuanEmberNodeDef node, int level)
     {
-        if (node.effect == EmberEffect.DecayDelay) return "+" + value.ToString("0.#") + " " + T("Seconds", "秒");
-        return (node.effect is EmberEffect.MeleeSpeed or EmberEffect.CastGuard ? "−" : "+") + (value * 100).ToString("0.#") + "%";
+        EmberRank rank = node.Rank(level);
+        string amount = rank.amount.ToString("0.##");
+        return node.effect switch
+        {
+            EmberEffect.AttackInterval => $"{rank.amount:P0} / {rank.limit:P0}",
+            EmberEffect.CastGuard => $"−{rank.amount:P0}",
+            EmberEffect.DecayDelay => "+" + amount + " 秒",
+            EmberEffect.SpreadRadius => "+" + amount + " 格",
+            EmberEffect.AttackLayers or EmberEffect.CastKindling => "+" + amount + " 层",
+            _ => "+" + amount
+        };
     }
     private void ResetMenu()
     {

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ShaderDef>
+    <defName>MX_NeiyuFlowerArray</defName>
+    <shaderProgram>
+      <vertexShaderFileName>Transparent.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>MX_NeiyuFlowerArray.frag.glsl</fragmentShaderFileName>
+      <transparent>true</transparent>
+      <depthWrite>false</depthWrite>
+      <cullMode>None</cullMode>
+      <renderQueue>2900</renderQueue>
+    </shaderProgram>
+  </ShaderDef>
+
+  <ShaderDef>
+    <defName>MX_NeiyuPrayerPetal</defName>
+    <shaderProgram>
+      <vertexShaderFileName>Transparent.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>MX_NeiyuPrayerPetal.frag.glsl</fragmentShaderFileName>
+      <transparent>true</transparent>
+      <depthWrite>false</depthWrite>
+      <cullMode>None</cullMode>
+      <renderQueue>2900</renderQueue>
+    </shaderProgram>
+  </ShaderDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef Name="MX_NY_FlowerArrayField" Abstract="True">
+    <emitterClass>MiliraXian.Characters.Neiyu.NeiyuFlowerArrayEmitter</emitterClass>
+    <fadeOutSeconds>0</fadeOutSeconds>
+    <passes>
+      <li>
+        <name>seal</name>
+        <renderer>Field</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_NeiyuFlowerArray</shaderDef>
+        <field>
+          <sizeFromRadius>true</sizeFromRadius>
+          <radiusPadding>1.4</radiusPadding>
+          <radiusChannel>radius</radiusChannel>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteLow</altitude>
+          <sizeUniform>_FieldSize</sizeUniform>
+          <bindings>
+            <li><uniform>_FlowerArray</uniform><vecChannel>flowerArray</vecChannel></li>
+            <li><uniform>_FlowerArrayPhase</uniform><channel>flowerArrayPhase</channel></li>
+          </bindings>
+        </field>
+      </li>
+    </passes>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_NY_FlowerArrayField">
+    <defName>MX_NY_FlowerArrayWarmup</defName>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_NY_FlowerArrayField">
+    <defName>MX_NY_PrayerBloom</defName>
+    <requireMaintain>false</requireMaintain>
+    <lifetimeSeconds>1.7</lifetimeSeconds>
+    <capacity>50</capacity>
+    <passes>
+      <li>
+        <name>petals</name>
+        <renderer>Sprite</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_NeiyuPrayerPetal</shaderDef>
+        <sprite>
+          <quadSize>(0.80, 1.2)</quadSize>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteOverheadLow</altitude>
+        </sprite>
+      </li>
+    </passes>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_NY_FlowerArrayField">
+    <defName>MX_NY_ToxinBloom</defName>
+    <requireMaintain>false</requireMaintain>
+    <lifetimeSeconds>1.85</lifetimeSeconds>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_NY_FlowerArrayField">
+    <defName>MX_NY_FlowerArrayRecipient</defName>
+    <requireMaintain>false</requireMaintain>
+    <lifetimeSeconds>1.05</lifetimeSeconds>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+</Defs>

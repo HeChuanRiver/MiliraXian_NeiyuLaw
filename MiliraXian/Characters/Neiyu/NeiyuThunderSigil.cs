@@ -281,7 +281,8 @@ public partial class NeiyuCombatMapComponent
         {
             int count = CollectThunderTargets(caster, center, props.radius, targets);
             if (count == 0) return 0;
-            int budget = CultivationService.AbilityValues(caster, DefDatabase<AbilityDef>.GetNamed("MX_Neiyu_ThunderMarkedStorm"))?.strikeBudget ?? props.strikeBudget;
+            var values = CultivationService.AbilityValues(caster, DefDatabase<AbilityDef>.GetNamed("MX_Neiyu_ThunderMarkedStorm"));
+            int budget = values?.strikeBudget ?? props.strikeBudget;
             int strikes = 1 + (budget - 1) / count;
             int now = Find.TickManager.TicksGame;
             foreach (Pawn target in targets)
@@ -289,12 +290,12 @@ public partial class NeiyuCombatMapComponent
                 ThunderTask task = new()
                 {
                     caster = caster, target = target, remainingStrikes = strikes,
-                    nextStrikeTick = now + Mathf.Max(1, props.firstDelayTicksRange.RandomInRange
-                        - Mathf.RoundToInt((CultivationService.State(caster)?.Bonus(CultivationEffect.ThunderHaste) ?? 0f) * 60f)),
-                    intervalMin = Mathf.Max(1, props.strikeIntervalTicksRange.min),
-                    intervalMax = Mathf.Max(1, props.strikeIntervalTicksRange.max),
-                    damageAmount = Mathf.Max(0, props.damageAmount), empDamageAmount = Mathf.Max(0, props.empDamageAmount),
-                    fireSize = Mathf.Max(0f, props.fireSize), markerHediff = props.markerHediff,
+                    nextStrikeTick = now + props.firstDelayTicksRange.RandomInRange,
+                    intervalMin = values?.strikeInterval.min ?? props.strikeIntervalTicksRange.min,
+                    intervalMax = values?.strikeInterval.max ?? props.strikeIntervalTicksRange.max,
+                    damageAmount = values?.strikeDamage ?? props.damageAmount,
+                    empDamageAmount = values?.empDamage ?? props.empDamageAmount,
+                    fireSize = values?.ignite == true ? props.fireSize : 0f, markerHediff = props.markerHediff,
                     appliedTick = now, seed = unchecked(now * 397 ^ target.thingIDNumber ^ caster.thingIDNumber * 31)
                 };
                 task.intervalMax = Mathf.Max(task.intervalMin, task.intervalMax);

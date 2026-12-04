@@ -9,7 +9,7 @@
   <MX_Power_Zhaoli_Original>昭离的完整能力与默认战斗数值。</MX_Power_Zhaoli_Original>
   <MX_Power_Mingyuan_Original>明渊的完整能力与默认战斗数值。</MX_Power_Mingyuan_Original>
   <MX_Power_Zhaoli_Decorative>以陪伴、外观和剧情为主。主动技能、成长、因果收益、链接替死与自动复活停用；装备提供基础战斗能力。已有力场和附魔会结束。</MX_Power_Zhaoli_Decorative>
-  <MX_Power_Mingyuan_Decorative>以陪伴、外观和剧情为主。主动技能与战斗被动停用，长虹发射普通单箭。已有持续效果会结束，已开始的重生流程会完成。</MX_Power_Mingyuan_Decorative>
+  <MX_Power_Mingyuan_Decorative>封印主动技能和战斗被动。长虹改为发射普通单箭，持续中的战斗效果结束，进行中的重生照常完成。</MX_Power_Mingyuan_Decorative>
   <MX_Power_Zhaoli_Duanzhan>挥出圆形斩击，并沿前方直线追加更强的追斩，优先命中躯干。武器附有冥火时，斩击会追加火焰伤害。</MX_Power_Zhaoli_Duanzhan>
   <MX_Power_Zhaoli_DeathField>建立半径9格、持续9秒的告死流场。范围内除自身外的非免疫单位减速20%，每秒受割伤并积累1点告死。积累达到9点时处决；成功处决后获得1因果和5层讳亡计数。离场后积累快速衰减。冷却48秒。
 霓羽、清荷、昭离和明渊免疫告死的积累、减速、割伤及处决。</MX_Power_Zhaoli_DeathField>
@@ -21,7 +21,7 @@
   <MX_Power_Mingyuan_Bow>聚焦：射程50格，需要视线，蓄力3秒。消耗目标全部生命燃烧，造成34点无视护甲伤害，每层额外造成0.51点，单次伤害上限187点。
 散射：向前方10格、108°扇形区域散射，每1.5秒最多发射一次。对敌人造成0.85点燃烧伤害，并附加45层生命燃烧，额外层数为其引爆阈值的3.6%，最多附加108层。过燃时附加层数进一步提高。</MX_Power_Mingyuan_Bow>
   <MX_Power_Mingyuan_Sword>明渊的余烬长剑，剑身流淌着灼热的赤焰。攻击可与自燃、过燃和生命燃烧联动，并提高持有者的近战闪避与武器伤害。</MX_Power_Mingyuan_Sword>
-  <MX_Power_Mingyuan_AscendantFlameDash>化为火焰，沿3格宽路径冲刺至多35格，无需视线。沿途敌人受到8.5点基础燃烧伤害、27层生命燃烧、击退和1秒眩晕。灼痕持续5秒，每秒附加5.4层生命燃烧。冷却9.6秒。</MX_Power_Mingyuan_AscendantFlameDash>
+  <MX_Power_Mingyuan_AscendantFlameDash>化为火焰，沿3格宽路径冲刺至多35格，无需视线。沿途敌人受到8.5点基础燃烧伤害、27层生命燃烧、击退和1秒眩晕。余火持续5秒，每秒附加5.4层生命燃烧。冷却9.6秒。</MX_Power_Mingyuan_AscendantFlameDash>
   <MX_Power_Mingyuan_InstantCombustion>对半径12格内敌人的大脑和眼睛分别造成0.85点基础燃烧伤害，并眩晕3秒。已有生命燃烧翻倍，没有层数的目标会被点燃。蓄力3秒，冷却144秒。</MX_Power_Mingyuan_InstantCombustion>
   <MX_Power_Mingyuan_BurningPillar>蓄力3秒，在40格内放置燃烧核心。核心3秒内扩大至半径10格，随后可控制移动，持续30秒。每秒对敌人造成合计12.75点基础燃烧与切割伤害，并附加生命燃烧。对敌方及无阵营建筑，每秒造成其最大生命值5.1%的基础伤害。冷却288秒。</MX_Power_Mingyuan_BurningPillar>
   <MX_Power_Mingyuan_TimeBurn>蓄力3.6秒，在20秒内燃尽目标的生物年龄并将其处决。机械体分解为钢铁和塑钢，建筑分解为原料。冷却360秒。</MX_Power_Mingyuan_TimeBurn>

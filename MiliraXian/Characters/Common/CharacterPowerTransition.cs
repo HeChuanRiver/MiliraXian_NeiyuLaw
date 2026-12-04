@@ -15,6 +15,16 @@ namespace MiliraXian.Characters.Common
     {
         private static readonly AccessTools.FieldRef<Ability, int> CooldownDuration =
             AccessTools.FieldRefAccess<Ability, int>("cooldownDuration");
+        internal static void ShortenCooldown(Ability ability, int ticks)
+        {
+            int total = ability.CooldownTicksTotal;
+            int charges = ability.RemainingCharges;
+            // Zero remaining lets vanilla complete the charge on its next cooldown tick.
+            ability.StartCooldown(Math.Max(0, ability.CooldownTicksRemaining - ticks));
+            ability.RemainingCharges = charges;
+            CooldownDuration(ability) = total;
+        }
+
         private int neiyuRevision = -1, zhaoliRevision = -1, mingyuanRevision = -1;
         private bool lastNeiyu, lastZhaoli, lastMingyuan;
         private bool legacyNeiyu, legacyZhaoli, legacyMingyuan;

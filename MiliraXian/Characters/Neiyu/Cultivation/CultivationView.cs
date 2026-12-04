@@ -26,9 +26,10 @@ internal sealed class CultivationView
             GUI.color = Color.white; Text.Font = GameFont.Small; Text.Anchor = TextAnchor.UpperLeft; Text.WordWrap = true;
             if (model.State == null) { Theme.Label(rect.ContractedBy(30), "MX_Cultivation_NotReady".Translate().ToString(), Ink); return false; }
             canvas ??= new(model.Nodes, n => model.Positions[n],
-                n => new PerkCanvasState(model.States[n].Rank, model.State.Tree.EffectiveNodeLevel(n) > 0,
-                    n.LabelCap + "  " + model.States[n].Rank + "/" + n.maxLevel + " · " + model.States[n].Status + "\n" + n.EffectText(Math.Max(1, model.States[n].Rank))),
-                (r, n, chosen, dim) => Theme.Node(r, Icon(n), model.States[n].Visual, chosen, dim), Ink, Muted, Rule, Accent, horizontal: true);
+                n => new PerkCanvasState(model.States[n].Rank, model.State.Tree.EffectiveNodeLevel(n) > 0),
+                n => n.LabelCap + "  " + model.States[n].Rank + "/" + n.maxLevel + " · " + model.States[n].Status + "\n" + n.EffectText(Math.Max(1, model.States[n].Rank)),
+                (r, n, chosen, dim, pointer) => Theme.Node(r, Icon(n), model.States[n].Visual, chosen, dim, pointer),
+                Ink, Muted, Rule, Accent, horizontal: true, focusColor: Pink);
             if (lastSelected != model.Selected?.defName)
             { lastSelected = model.Selected?.defName; detailsScroll = Vector2.zero; canvas.Select(model.Selected); }
             GUI.DrawTexture(rect, TreeBackdrop, ScaleMode.ScaleAndCrop);
@@ -56,21 +57,25 @@ internal sealed class CultivationView
     }
     private bool Header(Rect rect, CultivationViewModel model)
     {
+        Rect closeButton = new(rect.xMax - 47, rect.y + 22, 28, 32);
+        float trialWidth = Mathf.Clamp(rect.width * .15f, 68, 104);
+        Rect trialButton = new(closeButton.x - trialWidth - 10, closeButton.y, trialWidth, closeButton.height);
         Theme.Texture(new Rect(rect.x + 22, rect.y + 15, 42, 42), Emblem, Color.white);
-        Theme.Label(new Rect(rect.x + 76, rect.y + 13, 220, 32), "MX_Cultivation_BookTitle".Translate().ToString(), Ink, GameFont.Medium);
-        Theme.Label(new Rect(rect.x + 78, rect.y + 46, 220, 22), model.Pawn.LabelShortCap, Muted, GameFont.Tiny);
+        float titleWidth = Mathf.Min(220, trialButton.x - rect.x - 88);
+        Theme.Label(new Rect(rect.x + 76, rect.y + 13, titleWidth, 32), "MX_Cultivation_BookTitle".Translate().ToString(), Ink, GameFont.Medium);
+        Theme.Label(new Rect(rect.x + 78, rect.y + 46, titleWidth, 22), model.Pawn.LabelShortCap, Muted, GameFont.Tiny);
         if (rect.width > 840)
         {
             string[] names = { "Milira_Feather", "Jade", "ComponentSpacer" };
             for (int i = 0; i < names.Length; i++)
             {
                 var def = DefDatabase<ThingDef>.GetNamed(names[i]);
-                Theme.Label(new Rect(rect.xMax - 500 + i * 118, rect.y + 25, 116, 25), def.LabelCap + "  " + model.InventoryText(model.Available(def)), i == 0 ? Accent : Muted, GameFont.Tiny);
+                Theme.Label(new Rect(trialButton.x - 366 + i * 118, rect.y + 25, 116, 25), def.LabelCap + "  " + model.InventoryText(model.Available(def)), i == 0 ? Accent : Muted, GameFont.Tiny);
             }
         }
-        if (Theme.Button(new Rect(rect.xMax - 127, rect.y + 22, 68, 32), "MX_Cultivation_Trials".Translate().ToString(), quiet: true))
-            Find.WindowStack.Add(new Dialog_NeiyuCultivationTrials(model.State));
-        bool close = Theme.Button(new Rect(rect.xMax - 47, rect.y + 22, 28, 32), "×", quiet: true);
+        if (Theme.Button(trialButton, "MX_Cultivation_Trials".Translate().ToString(), quiet: true))
+            Find.WindowStack.Add(new Dialog_NeiyuCultivationTrials(model));
+        bool close = Theme.Button(closeButton, "×", quiet: true);
         Widgets.DrawLine(new(rect.x + 20, rect.yMax), new(rect.xMax - 20, rect.yMax), Rule, .8f);
         return close;
     }
@@ -130,8 +135,10 @@ internal sealed class CultivationView
             GUI.BeginGroup(viewport);
             try
             {
-                var clicked = canvas.Draw(model.Selected, n => !model.InBranch(n) || !Matches(n) && !canvas.SelectedPath.Contains(n), model.Shown);
-                if (clicked != null) { model.Select(clicked); if (narrow) detailOnly = true; }
+                var clicked = canvas.Draw(model.Selected, n => !model.InBranch(n) || !Matches(n) && !canvas.SelectedPath.Contains(n),
+                    out var devClicked, model.Shown);
+                if (devClicked != null) model.LearnForDev(devClicked);
+                else if (clicked != null) { model.Select(clicked); if (narrow) detailOnly = true; }
             }
             finally { GUI.EndGroup(); }
             string[] labels =
@@ -162,7 +169,7 @@ internal sealed class CultivationView
         try
         {
             float y = 0, width = content.width;
-            Theme.TextBlock(width, ref y, node.IsExtension ? node.category.LabelCap.ToString() : "MX_Cultivation_FoundationCategory".Translate(node.category.LabelCap).ToString(), Muted, GameFont.Tiny);
+            Theme.TextBlock(width, ref y, node.OnMainTree ? node.category.LabelCap.ToString() : "MX_Cultivation_FoundationCategory".Translate(node.category.LabelCap).ToString(), Muted, GameFont.Tiny);
             y += 5;
             Theme.Texture(new Rect(0, y, 48, 48), Icon(node), Color.white);
             float titleHeight = Theme.Height(node.LabelCap, width - 60, GameFont.Medium);
@@ -172,7 +179,12 @@ internal sealed class CultivationView
             Theme.Symbol(new Rect(0, y + 5, 14, 14), state.Visual, state.CanLearn ? Accent : Pink);
             Theme.Label(new Rect(23, y, width - 23, 26), state.Status, state.CanLearn ? Accent : Ink); y += 32;
             if (!string.IsNullOrEmpty(model.Result)) Theme.TextBlock(width, ref y, model.Result, Accent, GameFont.Tiny);
-            else if (!state.CanLearn && state.Rank < node.maxLevel && !string.IsNullOrEmpty(state.Reason)) Theme.TextBlock(width, ref y, state.Reason, Muted, GameFont.Tiny);
+            else if (!state.HasTrialReason && !state.CanLearn && state.Rank < node.maxLevel && !string.IsNullOrEmpty(state.Reason))
+                Theme.TextBlock(width, ref y, state.Reason, Muted, GameFont.Tiny);
+            if (node.trial != CultivationTrial.None)
+            {
+                y += Dialog_NeiyuCultivationTrials.Card(model.State, node).Draw(Theme, new Rect(0, y, width, 0), Pink);
+            }
             Divider(width, ref y);
             Theme.TextBlock(width, ref y, "MX_Cultivation_Effects".Translate().ToString(), Muted, GameFont.Tiny);
             if (node.IsExtension)
@@ -190,11 +202,6 @@ internal sealed class CultivationView
                 foreach (var effect in model.FoundationEffects)
                     Theme.TextBlock(width, ref y, effect.Heading || effect.Before == null ? effect.Label : effect.Label + "  " + effect.Before + " → " + effect.After,
                         effect.Heading ? Muted : Accent, GameFont.Tiny);
-            }
-            if (node.trial != CultivationTrial.None)
-            {
-                Divider(width, ref y);
-                Theme.TextBlock(width, ref y, CultivationTrials.Label(node.trial) + "  " + model.State.Progress(node.trial) + " / " + node.trialTarget, Muted, GameFont.Tiny);
             }
             if (state.Rank < node.maxLevel && node.CostsAt(state.Rank) is { Count: > 0 } costs)
             {

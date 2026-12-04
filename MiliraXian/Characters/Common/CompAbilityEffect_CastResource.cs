@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HarmonyLib;
 using MiliraXian.Characters.Common.Abilities;
 using RimWorld;
 using Verse;
@@ -9,6 +10,7 @@ namespace MiliraXian.Characters.Common
     {
         public List<ResourceRequirementEntry> requirements;
         public List<ResourceTransactionEntry> onCast;
+        public ResourceRequirementEntry activationCost;
 
         public CompProperties_CastResource()
         {
@@ -26,6 +28,8 @@ namespace MiliraXian.Characters.Common
         /// </summary>
         public float RequiredAmount(HediffDef resourceDef)
         {
+            if (resourceDef != null && Props.activationCost?.resourceDef == resourceDef)
+                return Props.activationCost.minAmount;
             if (resourceDef == null || Props.requirements == null)
             {
                 return 0f;
@@ -89,6 +93,8 @@ namespace MiliraXian.Characters.Common
 
         private bool CanAffordCast()
         {
+            if (Props.activationCost is { } cost)
+                return ResourceTransactionUtility.HasEnough(parent.pawn, cost.resourceDef, NeededAmount(cost));
             if (RequirementSpeaks || Props.requirements == null)
             {
                 return true;
@@ -135,6 +141,13 @@ namespace MiliraXian.Characters.Common
 
         public override bool GizmoDisabled(out string reason)
         {
+            if (Props.activationCost is { } cost)
+            {
+                float available = ResourceTransactionUtility.GetCurrent(parent.pawn, cost.resourceDef)
+                    - CommittedAmountFor(parent.pawn, cost.resourceDef, parent);
+                reason = available < cost.minAmount ? MissingReason(cost, cost.minAmount, available) : null;
+                return reason != null;
+            }
             if (RequirementSpeaks)
             {
                 reason = null;
@@ -165,8 +178,7 @@ namespace MiliraXian.Characters.Common
 
         public override void Apply(LocalTargetInfo target, LocalTargetInfo dest)
         {
-            // Pay only when the requirement still holds: the effect comps of this ability run after
-            // this one, and paying nothing must not let them act as if the cast were paid for.
+            if (Props.activationCost != null) return;
             if (!CanPayNow())
             {
                 ResourceRequirementEntry unmet = FirstUnmet();
@@ -184,6 +196,19 @@ namespace MiliraXian.Characters.Common
             {
                 ResourceTransactionUtility.ApplyTransaction(parent.pawn, entry);
             }
+        }
+
+        internal bool TryPayActivation(ResourceRequirementEntry cost)
+        {
+            float available = ResourceTransactionUtility.GetCurrent(parent.pawn, cost.resourceDef);
+            if (available >= cost.minAmount
+                && PawnSpecialResourceUtility.TryConsumeResource(parent.pawn, cost.resourceDef, cost.minAmount))
+                return true;
+
+            if (parent.pawn.Faction == Faction.OfPlayer)
+                Messages.Message(MissingReason(cost, cost.minAmount, available), parent.pawn,
+                    MessageTypeDefOf.RejectInput, historical: false);
+            return false;
         }
 
         private ResourceRequirementEntry FirstUnmet()
@@ -218,6 +243,19 @@ namespace MiliraXian.Characters.Common
             }
 
             return key.Translate(cost.ToString("0.#"), available.ToString("0.#")).ToString();
+        }
+    }
+
+    [HarmonyPatch(typeof(Ability), nameof(Ability.Activate), new[] { typeof(LocalTargetInfo), typeof(LocalTargetInfo) })]
+    internal static class Patch_Ability_PayActivationCost
+    {
+        [HarmonyPriority(Priority.Last)]
+        private static bool Prefix(Ability __instance, LocalTargetInfo target)
+        {
+            // Older resource comps still use Apply. Only a declared activation cost is paid here.
+            var payment = __instance.CompOfType<CompAbilityEffect_CastResource>();
+            return payment?.Props.activationCost is not { } cost
+                || (__instance.CanApplyOn(target) && payment.TryPayActivation(cost));
         }
     }
 }

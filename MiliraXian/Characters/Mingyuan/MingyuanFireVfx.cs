@@ -100,7 +100,7 @@ internal static class MingyuanFireVfx
         Sparks(layers, pawn, rotation, 3.6f, time, 1f, fade, feathers);
     }
 
-    internal static void BuildScorch(Mesh mesh, Dictionary<IntVec3, CompMingyuanAscendantFlameScorch.ScorchedCell> cells)
+    internal static void BuildScorch(Mesh mesh, Dictionary<IntVec3, CompMingyuanAscendantFlameScorch.ScorchedCell> cells, int defaultDuration)
     {
         ScorchVertices.Clear();
         ScorchUv.Clear();
@@ -111,8 +111,10 @@ internal static class MingyuanFireVfx
             int mask = 0;
             for (int i = 0; i < Edges.Length; i++)
                 if (!cells.ContainsKey(cell + Edges[i])) mask |= 1 << i;
-            state.RenderedExpiry = state.EffectiveExpiry;
-            Vector4 data = new(mask, state.RenderedExpiry, 0f, 0f);
+            int bonus = state.DurationBonus;
+            state.RenderedExpiry = state.Expires + bonus;
+            int duration = state.Duration > 0 ? state.Duration : defaultDuration;
+            Vector4 data = new(mask, state.RenderedExpiry, duration + bonus, 0f);
             AddQuad(ScorchVertices, ScorchUv, ScorchCellData, ScorchTriangles,
                 cell.ToVector3ShiftedWithAltitude(GroundAltitude), data);
         }

@@ -27,6 +27,7 @@
     <hediffClass>Verse.HediffWithComps</hediffClass>
     <defaultLabelColor>(0.72, 0.06, 0.12)</defaultLabelColor>
     <isBad>false</isBad>
+    <keepOnBodyPartRestoration>true</keepOnBodyPartRestoration>
     <scenarioCanAdd>false</scenarioCanAdd>
     <initialSeverity>1</initialSeverity>
     <minSeverity>1</minSeverity>

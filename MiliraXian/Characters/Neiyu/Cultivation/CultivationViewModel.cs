@@ -16,7 +16,8 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
         private const float InventoryRefreshInterval = 2f;
         private const string InventoryPendingKey = "MX_Cultivation_CountingMaterials";
 
-        internal readonly record struct NodeState(int Rank, bool CanLearn, string Status, string Reason, Common.UI.PerkNodeVisual Visual);
+        internal readonly record struct NodeState(int Rank, bool CanLearn, string Status, string Reason,
+            bool HasTrialReason, Common.UI.PerkNodeVisual Visual);
         private enum MaterialStatus { Ready, Pending, Missing }
 
         private sealed class InventoryScan(ThingDef def)
@@ -47,26 +48,19 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
         {
             Pawn = pawn;
             State = CultivationService.State(pawn);
-            Nodes = CultivationService.Nodes.Where(n => State?.Tree.IsRelevantNode(n) == true).ToList();
+            Nodes = CultivationService.Nodes.Where(n => !n.displayOnly && State?.Tree.IsRelevantNode(n) == true).ToList();
             Categories = Nodes.Where(n => n.IsExtension && n.effect != CultivationEffect.Origin).Select(n => n.category).Distinct().OrderBy(c => c.displayOrder).ToList();
-            Foundations = Nodes.Where(n => !n.IsExtension).Select(n => n.category).Distinct().OrderBy(c => c.displayOrder).ToList();
-            foreach (var node in Nodes.Where(n => n.IsExtension)) Positions[node] = node.position;
-            foreach (var category in Foundations)
-            {
-                int row = 0;
-                foreach (var group in Nodes.Where(n => !n.IsExtension && n.category == category).GroupBy(n => n.ability))
-                {
-                    foreach (var node in group) Positions[node] = new Vector2(180 + (node.rank - 1) * 240, 150 + row * 200);
-                    row++;
-                }
-            }
+            Foundations = Nodes.Where(n => !n.OnMainTree).Select(n => n.category).Distinct().OrderBy(c => c.displayOrder).ToList();
+            foreach (var node in Nodes.Where(n => n.OnMainTree)) Positions[node] = node.position;
+            foreach (var node in Nodes.Where(n => !n.OnMainTree))
+                Positions[node] = new Vector2(180 + (node.rank - 1) * 240, 150);
             foreach (var def in Nodes.Where(n => n.costs != null).SelectMany(n => n.costs).Select(c => c.thingDef).Distinct())
                 byMaterial.Add(def, new InventoryScan(def));
-            Selected = Nodes.FirstOrDefault(n => n.effect == CultivationEffect.SwordDamage) ?? Nodes.FirstOrDefault();
+            Selected = Nodes.FirstOrDefault(n => n.effect == CultivationEffect.SwordFocus) ?? Nodes.FirstOrDefault();
             inventoryMap = pawn?.Map;
             RefreshStates(inventoryChanged: true);
         }
-        internal bool Shown(NeiyuCultivationNodeDef node) => Foundation ? !node.IsExtension && node.category == Category : node.IsExtension;
+        internal bool Shown(NeiyuCultivationNodeDef node) => Foundation ? !node.OnMainTree && node.category == Category : node.OnMainTree;
         internal bool InBranch(NeiyuCultivationNodeDef node) => Shown(node) && (Foundation || Category == null || node.category == Category || node.effect == CultivationEffect.Origin);
         internal void Choose(CharacterPerkCategoryDef category, bool foundation = false)
         {
@@ -171,13 +165,14 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
             {
                 int rank = State.Tree.GetNodeLevel(node);
                 bool eligible = State.Events.CanUnlock(node, out string reason, checkCosts: false);
+                bool hasTrialReason = !eligible && eligibility == null && State.HasMissingTrial(node);
                 MaterialStatus materials = eligible ? CheckMaterials(node, rank) : MaterialStatus.Ready;
                 bool can = eligible && materials == MaterialStatus.Ready;
                 string statusKey = rank >= node.maxLevel ? "MX_Cultivation_Mastered"
                     : !can ? "MX_Cultivation_RequirementsUnmet"
                     : rank > 0 ? "MX_Cultivation_UpgradeAvailable" : "MX_Cultivation_Available";
                 if (!eligible && rank < node.maxLevel && node.IsExtension)
-                    statusKey = node.trial != CultivationTrial.None && State.Progress(node.trial) < node.trialTarget
+                    statusKey = hasTrialReason
                         ? "MX_Cultivation_TrialRequired"
                         : node.prerequisites?.Any(p => State.Tree.GetNodeLevel(p.node) < p.minLevel) == true
                             ? "MX_Cultivation_PrerequisiteRequired" : "MX_Cultivation_CannotLearnYet";
@@ -199,7 +194,7 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
                 var visual = NeiyuPowerBalance.PassivesDisabled ? Common.UI.PerkNodeVisual.Locked
                     : rank >= node.maxLevel ? Common.UI.PerkNodeVisual.Mastered : rank > 0 ? Common.UI.PerkNodeVisual.Learned
                     : can ? Common.UI.PerkNodeVisual.Available : Common.UI.PerkNodeVisual.Locked;
-                States[node] = new(rank, can, statusKey.Translate(), reason, visual);
+                States[node] = new(rank, can, statusKey.Translate(), reason, hasTrialReason, visual);
             }
         }
 
@@ -216,6 +211,13 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
                 else if (count.Value < cost.count) return MaterialStatus.Missing;
             }
             return status;
+        }
+
+        internal void LearnForDev(NeiyuCultivationNodeDef node)
+        {
+            Select(node);
+            if (State.Events.TryLearnForDev(node)) RefreshStates(inventoryChanged: false);
+            else Result = "无法学习该节点。";
         }
 
         internal void ConfirmLearn()

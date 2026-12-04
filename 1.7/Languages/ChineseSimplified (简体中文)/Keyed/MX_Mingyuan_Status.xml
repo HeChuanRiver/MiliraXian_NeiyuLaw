@@ -25,9 +25,9 @@
 - 非征召且未过燃：每 {3} tick -{4}，白焰征兆期间最低 1 层
 - 下次变化：{6} tick</MX_Mingyuan_SelfBurn_TipRhythm>
   <MX_Mingyuan_Shield_TipStatus>修复储备：{0}/{1}</MX_Mingyuan_Shield_TipStatus>
-  <MX_Mingyuan_Shield_TipRepair>每 {1} 秒最多修复 3 个部位，优先恢复缺失部位。每处消耗 1 点储备。下次检查：{0} 秒后。</MX_Mingyuan_Shield_TipRepair>
-  <MX_Mingyuan_Shield_TipRefill>自燃补盾检查：{0} 秒后。比例：{1} 自我燃烧 = 1 储备；每次最多消耗 {2}。补充冷却：{3} 秒。当前允许：{4}</MX_Mingyuan_Shield_TipRefill>
-  <MX_Mingyuan_Shield_TipOverburnDrain>过燃流失：{0}。过燃时每 5 秒失去 {1} 储备。下次流失：{2} 秒后。</MX_Mingyuan_Shield_TipOverburnDrain>
+  <MX_Mingyuan_Shield_TipRepair>每{1}秒最多修复3个部位，优先恢复缺失部位，每处消耗1点护焰。{0}秒后检查伤势。</MX_Mingyuan_Shield_TipRepair>
+  <MX_Mingyuan_Shield_TipRefill>每{1}层自我燃烧可换1点护焰，一次最多用{2}层。{0}秒后检查层数，冷却还剩{3}秒。当前转化状态 {4}。</MX_Mingyuan_Shield_TipRefill>
+  <MX_Mingyuan_Shield_TipOverburnDrain>过燃时每5秒消耗{1}点护焰。当前{0}，计时剩余{2}秒。</MX_Mingyuan_Shield_TipOverburnDrain>
   <MX_Mingyuan_BurningPillar_Inspect>半径：{0}&#10;核心稳定：{1}/{2}&#10;剩余：{3}秒&#10;控制：{4}&#10;建筑基础伤害：每次脉冲为最大生命值的{5}%</MX_Mingyuan_BurningPillar_Inspect>
   <MX_Mingyuan_BurningPillar_ControlLocked>未解锁</MX_Mingyuan_BurningPillar_ControlLocked>
   <MX_Mingyuan_BurningPillar_ControlStopped>停止</MX_Mingyuan_BurningPillar_ControlStopped>
@@ -36,11 +36,11 @@
   <MX_Mingyuan_BurningPillar_MoveDesc>选择目的地。燃烧核心直线移动，遇到不可通行地形或建筑会停止。</MX_Mingyuan_BurningPillar_MoveDesc>
   <MX_Mingyuan_BurningPillar_StopLabel>停止</MX_Mingyuan_BurningPillar_StopLabel>
   <MX_Mingyuan_BurningPillar_StopDesc>让燃烧核心停在当前位置。</MX_Mingyuan_BurningPillar_StopDesc>
-  <MX_Mingyuan_BurningPillar_InvalidDestination>燃烧之柱目的地无效。</MX_Mingyuan_BurningPillar_InvalidDestination>
+  <MX_Mingyuan_BurningPillar_InvalidDestination>请选择燃烧之柱能到达的位置。</MX_Mingyuan_BurningPillar_InvalidDestination>
   <MX_Mingyuan_BurningPillar_NoValidCell>燃烧之柱没有可用放置格。</MX_Mingyuan_BurningPillar_NoValidCell>
-  <MX_Mingyuan_AshesOfSelf_InsufficientCost>明渊当前无法安全承受额外 15% 失血。</MX_Mingyuan_AshesOfSelf_InsufficientCost>
+  <MX_Mingyuan_AshesOfSelf_InsufficientCost>明渊失血过多，暂时无法施放焚我余烬。</MX_Mingyuan_AshesOfSelf_InsufficientCost>
   <MX_Mingyuan_AshesField_Inspect>余烬领域：半径 {0}，灼伤 {1}，生命燃烧 +{2}，剩余 {3} 秒</MX_Mingyuan_AshesField_Inspect>
-  <MX_Mingyuan_Bow_InvalidFocusTarget>聚焦形态只能选择视线内、可被生命燃烧影响的敌对单位。</MX_Mingyuan_Bow_InvalidFocusTarget>
-  <MX_Mingyuan_SelfBurn_TipRelease>增益每满 10 层结算。过燃时每 10 秒消耗超出 300 的全部层数，在自身半径 5 格内爆炸，每层造成 1 点伤害。可伤及友军，不伤及明渊自身。距离下次释放：{0} 秒。</MX_Mingyuan_SelfBurn_TipRelease>
+  <MX_Mingyuan_Bow_InvalidFocusTarget>请选择视线内会受到生命燃烧影响的敌人。</MX_Mingyuan_Bow_InvalidFocusTarget>
+  <MX_Mingyuan_SelfBurn_TipRelease>过燃每持续10秒，用超过300层的部分引发半径5格的爆炸，每层造成1点伤害。爆炸也会伤到友军和建筑。距下次爆炸还有{0}秒。</MX_Mingyuan_SelfBurn_TipRelease>
   <MX_Mingyuan_Rebirth_Countdown>距离重生：{0} 秒。</MX_Mingyuan_Rebirth_Countdown>
 </LanguageData>

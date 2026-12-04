@@ -173,7 +173,7 @@ public class CompMingyuanBurningPillarTornado : ThingComp
         {
             foreach (var (thing, contact) in contacts)
                 if (contact.DamageTicks > 0 && thing is Building && thing.Spawned && thing.Map == parent.Map
-                    && thing.Faction != Faction.OfPlayer)
+                    && CanBurnBuilding(thing))
                     AffectBuilding(thing, contact, contact.DamageTicks);
         }
         if (parent.Spawned) MaintainSound(LoopVolume);
@@ -238,7 +238,7 @@ public class CompMingyuanBurningPillarTornado : ThingComp
                         Pull(pawn, contact, point, elapsed);
                     if (AdvancePulse(contact, elapsed)) AffectPawn(pawn);
                 }
-                else if (thing is Building && thing.def.destroyable && thing.def.useHitPoints && thing.Faction != Faction.OfPlayer)
+                else if (CanBurnBuilding(thing))
                 {
                     Contact contact = Track(thing, now);
                     if (AdvancePulse(contact, elapsed)) AffectBuilding(thing, contact, 60);
@@ -260,13 +260,15 @@ public class CompMingyuanBurningPillarTornado : ThingComp
             {
                 Contact contact = contacts[thing];
                 contacts.Remove(thing);
-                if (contact.DamageTicks > 0 && thing is Building && thing.Spawned && thing.Map == map
-                    && thing.Faction != Faction.OfPlayer && Active)
+                if (contact.DamageTicks > 0 && thing.Spawned && thing.Map == map && Active && CanBurnBuilding(thing))
                     AffectBuilding(thing, contact, contact.DamageTicks);
             }
             seen.Clear();
         }
     }
+
+    private bool CanBurnBuilding(Thing thing) => thing is Building && thing.def.destroyable && thing.def.useHitPoints
+        && (caster.Faction == null || thing.Faction != caster.Faction);
 
     private static bool InContact(Thing thing, Vector3 center, float radiusSquared)
     {
@@ -321,8 +323,7 @@ public class CompMingyuanBurningPillarTornado : ThingComp
 
     private void AffectBuilding(Thing thing, Contact contact, int ticks)
     {
-        float accrued = thing.MaxHitPoints * Props.buildingMaxHealthDamagePerSecond * (ticks / 60f)
-            * MingyuanUtility.GetEmberSkillDamageFactor(caster) + contact.StructuralRemainder;
+        float accrued = thing.MaxHitPoints * Props.buildingMaxHealthDamagePerSecond * (ticks / 60f) + contact.StructuralRemainder;
         int damage = Mathf.FloorToInt(accrued);
         contact.StructuralRemainder = accrued - damage;
         if (damage <= 0) return;

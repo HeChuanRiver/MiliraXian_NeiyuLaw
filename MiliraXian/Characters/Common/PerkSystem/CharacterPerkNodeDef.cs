@@ -99,6 +99,8 @@ namespace MiliraXian.Characters.Common.PerkSystem
     {
         public CharacterPerkNodeDef node;
         public int minLevel = 1;
+        // 横向树的可选折点：x 为入口分叉线，y 为留给这条前置的行间中线。
+        public Vector2? rowPassage;
     }
 
     public class CharacterPerkUnlockLetter

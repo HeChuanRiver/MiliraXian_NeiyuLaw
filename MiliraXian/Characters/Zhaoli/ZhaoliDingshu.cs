@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MiliraXian.Characters.Common;
 using HarmonyLib;
 using RimWorld;
 using UnityEngine;
@@ -51,7 +52,7 @@ namespace MiliraXian.Characters.Zhaoli
         public static bool CanLinkRevivedPawn(Pawn caster, Pawn target, HediffComp_ZhaoliKarmaLinks linkComp, out string failureReason)
         {
             failureReason = null;
-            if (caster == null || target == null || target.health == null || linkComp == null)
+            if (caster == null || target == null || target.health == null)
             {
                 failureReason = "MX_ZL_LinkTargetInvalid".Translate().ToString();
                 return false;
@@ -60,6 +61,13 @@ namespace MiliraXian.Characters.Zhaoli
             if (target == caster)
             {
                 failureReason = "MX_ZL_DingshuCannotTargetSelf".Translate().ToString();
+                return false;
+            }
+
+            if (!ZhaoliKarmaUtility.CanCarryKarmaLink(target)) return true;
+            if (linkComp == null)
+            {
+                failureReason = "MX_ZL_LinkTargetInvalid".Translate().ToString();
                 return false;
             }
 
@@ -87,7 +95,14 @@ namespace MiliraXian.Characters.Zhaoli
         public static bool TryFinalizeRevivalLink(Pawn caster, Pawn target, HediffComp_ZhaoliKarmaLinks linkComp, out string failureReason)
         {
             failureReason = null;
-            if (caster == null || target == null || linkComp == null)
+            if (caster == null || target == null)
+            {
+                failureReason = "MX_ZL_LinkTargetInvalid".Translate().ToString();
+                return false;
+            }
+
+            if (!ZhaoliKarmaUtility.CanCarryKarmaLink(target)) return true;
+            if (linkComp == null)
             {
                 failureReason = "MX_ZL_LinkTargetInvalid".Translate().ToString();
                 return false;
@@ -119,18 +134,7 @@ namespace MiliraXian.Characters.Zhaoli
                 return;
             }
 
-            List<Hediff_MissingPart> missingParts = pawn.health.hediffSet.GetMissingPartsCommonAncestors();
-            for (int i = 0; i < missingParts.Count; i++)
-            {
-                Hediff_MissingPart missingPart = missingParts[i];
-                if (missingPart?.Part == null)
-                {
-                    continue;
-                }
-
-                pawn.health.RestorePart(missingPart.Part);
-                restoredParts++;
-            }
+            restoredParts = CharacterHealthUtility.RestoreMissingParts(pawn);
 
             List<Hediff> hediffsToRemove = new();
             for (int i = 0; i < pawn.health.hediffSet.hediffs.Count; i++)
@@ -296,11 +300,8 @@ namespace MiliraXian.Characters.Zhaoli
                 return false;
             }
 
-            HediffComp_ZhaoliKarmaLinks linkComp = ZhaoliKarmaUtility.EnsureLinkComp(caster);
-            if (linkComp == null)
-            {
-                return false;
-            }
+            HediffComp_ZhaoliKarmaLinks linkComp = ZhaoliKarmaUtility.CanCarryKarmaLink(targetPawn)
+                ? ZhaoliKarmaUtility.EnsureLinkComp(caster) : null;
 
             if (!ZhaoliDingshuUtility.CanLinkRevivedPawn(caster, targetPawn, linkComp, out string failureReason))
             {
@@ -328,11 +329,8 @@ namespace MiliraXian.Characters.Zhaoli
                 return;
             }
 
-            HediffComp_ZhaoliKarmaLinks linkComp = ZhaoliKarmaUtility.EnsureLinkComp(caster);
-            if (linkComp == null)
-            {
-                return;
-            }
+            HediffComp_ZhaoliKarmaLinks linkComp = ZhaoliKarmaUtility.CanCarryKarmaLink(targetPawn)
+                ? ZhaoliKarmaUtility.EnsureLinkComp(caster) : null;
 
             if (!ZhaoliDingshuUtility.CanLinkRevivedPawn(caster, targetPawn, linkComp, out _))
             {

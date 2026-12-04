@@ -7,16 +7,17 @@ using UnityEngine;
 // Authoring is separate from ArcaneCircle: rebuilding launch resources never rewrites the chant.
 public static class ArcaneLaunchAutomation
 {
-    private const string ModRoot = @"E:\SteamLibrary\steamapps\common\RimWorld\Mods\MiliraXian_NeiyuLaw";
+    private static string ModRoot => MiliraXianExportPaths.ModRoot;
     private const string Root = "Assets/ArcaneLaunch";
     private const string BundleName = "miliraxian_arcane_launch";
 
     [MenuItem("Tools/MiliraXian/Build ArcaneLaunch Bundle")]
     public static void BuildFromCommandLine()
     {
+        string modRoot = ModRoot;
         Directory.CreateDirectory(Root + "/Art");
         Directory.CreateDirectory(Root + "/Prefabs");
-        File.Copy(Path.Combine(ModRoot, @"Content\ShaderSources\WorldArcaneStrike\ArcaneEnergy.shader"), Root + "/ArcaneEnergy.shader", true);
+        File.Copy(Path.Combine(modRoot, "Content/ShaderSources/WorldArcaneStrike/ArcaneEnergy.shader"), Root + "/ArcaneEnergy.shader", true);
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(Root + "/ArcaneEnergy.shader");
         if (shader == null) throw new InvalidOperationException("ArcaneEnergy shader was not imported.");

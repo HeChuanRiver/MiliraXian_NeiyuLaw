@@ -28,11 +28,9 @@ public sealed class SweepDamageWorker_MingyuanCombustion : SweepDamageWorker
     protected override DamageWorker.DamageResult ApplyDamage(SweepDamageSource source, Thing target, DamageInfo dinfo)
     {
         var fireball = def as MingyuanCombustionFireballDef;
-        float factor = MingyuanUtility.GetEmberSkillDamageFactor(source.caster);
         if (fireball?.emberEffect == EmberEffect.CombustionFocus && target is Pawn burning
             && MingyuanUtility.GetLifeBurnLayers(burning) > 0f)
-            factor *= 1f + MingyuanEmberBook.Value(source.caster, EmberEffect.CombustionFocus);
-        dinfo.SetAmount(dinfo.Amount * factor);
+            dinfo.SetAmount(dinfo.Amount * (1f + MingyuanEmberBook.Value(source.caster, EmberEffect.CombustionFocus)));
         DamageWorker.DamageResult result;
         bool previous = MingyuanUtility.SuppressOnHitLifeBurn;
         try

@@ -53,7 +53,7 @@
     <AbilityDef>
         <defName>MX_Neiyu_ThunderMarkedStorm</defName>
         <label>雷锁印域</label>
-        <description>使用【灵能法则】的能力，经过一段时间的吟唱后，无视视野可在30格半径内选定一定范围的非同派系单位。对其增加标记。&#10;对于拥有标记的目标，将会受到雷击。雷击总量固定，标记越多则对单个目标的雷击次数越少。&#10;雷击间隔0.75~1.25秒。雷击单次会造成25点无视护甲的伤害与造成EMP效果。对于可点燃目标则会点燃目标。&#10;&#10;雷霆是大自然的伟力，也可净化邪祟。霓羽小时候最畏惧打雷，现在则对于此招格外钟爱。</description>
+        <description>使用【灵能法则】的能力，经过一段时间的吟唱后，无视视野可在30格半径内选定一定范围的非同派系单位。对其增加标记。&#10;每个被标记的目标受到的雷击次数等于雷击预算除以目标数，向上取整。&#10;每击造成无视护甲伤害和 EMP 伤害。二级起可点燃目标。&#10;&#10;雷霆是大自然的伟力，也可净化邪祟。霓羽小时候最畏惧打雷，现在则对于此招格外钟爱。</description>
         <iconPath>MiliraXianNeiyu/UI/MX_Neiyu_ThunderMarkedStorm</iconPath>
 
         <category>MX_NeiyuSkill</category>
@@ -94,7 +94,7 @@
             </li>
             <li Class="MiliraXian.Characters.Neiyu.Cultivation.CompProperties_AbilityNeiyuCultivationInfo" />
         </comps>
-        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Thunder1</perk></li></requirements></li></modExtensions>
+        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><checkAtActivation>true</checkAtActivation><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Thunder1</perk></li></requirements></li></modExtensions>
     </AbilityDef>
 
     <AbilityDef>
@@ -105,7 +105,7 @@
 
         <category>MX_NeiyuSkill</category>
         <displayOrder>130</displayOrder>
-        <cooldownTicksRange>7200</cooldownTicksRange>
+        <cooldownTicksRange>1920</cooldownTicksRange>
 
         <targetRequired>true</targetRequired>
         <hostile>true</hostile>
@@ -117,7 +117,7 @@
             <verbClass>Verb_CastAbility</verbClass>
             <targetable>true</targetable>
             <range>55</range>
-            <warmupTime>5.0</warmupTime>
+            <warmupTime>2</warmupTime>
             <targetParams>
                 <canTargetSelf>false</canTargetSelf>
                 <canTargetPawns>false</canTargetPawns>
@@ -132,14 +132,14 @@
                 <requiredWeapon>MX_Neiyu_Form_Bow</requiredWeapon>
                 <projectileDef>MX_Bullet_BarrageArrow</projectileDef>
                 <!-- 数值：此处为该技能的释放弹丸数量 -->
-                <shotCount>20</shotCount>
+                <shotCount>32</shotCount>
                 <shotIntervalTicks>2</shotIntervalTicks>
                 <maxDistance>55</maxDistance>
                 <lateralSpread>5</lateralSpread>
             </li>
             <li Class="MiliraXian.Characters.Neiyu.Cultivation.CompProperties_AbilityNeiyuCultivationInfo" />
         </comps>
-        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Barrage1</perk></li></requirements></li></modExtensions>
+        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><checkAtActivation>true</checkAtActivation><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Barrage1</perk></li></requirements></li></modExtensions>
     </AbilityDef>
 
     <AbilityDef>
@@ -180,13 +180,10 @@
                 <moodThought>MX_Neiyu_FlowerBlessedThought</moodThought>
                 <buffDurationTicks>1800</buffDurationTicks>
                 <includeCaster>true</includeCaster>
-                <areaEffecterDefName>MXNL_ForFeatherCastingCircle</areaEffecterDefName>
-                <areaFleckDefName>MXNL_ForFeatherCircle</areaFleckDefName>
-                <areaFleckScale>1.0</areaFleckScale>
             </li>
             <li Class="MiliraXian.Characters.Neiyu.Cultivation.CompProperties_AbilityNeiyuCultivationInfo" />
         </comps>
-        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Blessing1</perk></li></requirements></li></modExtensions>
+        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><checkAtActivation>true</checkAtActivation><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Blessing1</perk></li></requirements></li></modExtensions>
     </AbilityDef>
 
     <AbilityDef>
@@ -225,13 +222,10 @@
                 <radius>5</radius>
                 <severeFoodPoisoningSeverity>0.25</severeFoodPoisoningSeverity>
                 <berserkChance>0.10</berserkChance>
-                <areaEffecterDefName>MXNL_ForFeatherCastingCircle</areaEffecterDefName>
-                <areaFleckDefName>MXNL_ForFeatherCircle</areaFleckDefName>
-                <areaFleckScale>1.0</areaFleckScale>
             </li>
             <li Class="MiliraXian.Characters.Neiyu.Cultivation.CompProperties_AbilityNeiyuCultivationInfo" />
         </comps>
-        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Toxin1</perk></li></requirements></li></modExtensions>
+        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><checkAtActivation>true</checkAtActivation><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Toxin1</perk></li></requirements></li></modExtensions>
     </AbilityDef>
 
     <AbilityDef>
@@ -278,34 +272,20 @@
                 <ascendVisualTicks>8</ascendVisualTicks>
                 <warningDelayTicks>36</warningDelayTicks>
                 <descendVisualTicks>16</descendVisualTicks>
-                <warningPulseIntervalTicks>2</warningPulseIntervalTicks>
-                <warningEffectDefName>Skip_EntryNoDelay</warningEffectDefName>
-                <warningFleckDefName>PsycastAreaEffect</warningFleckDefName>
-                <warningFleckScale>1.45</warningFleckScale>
-                <effectBDefName>ImpactSmallDustCloud</effectBDefName>
-                <effectCDefName>Skip_ExitNoDelay</effectCDefName>
-                <launchFleckDefName>PsycastSkipFlashEntry</launchFleckDefName>
-                <landFleckDefName>ExplosionFlash</landFleckDefName>
-                <!-- TODO: weapon draw interface tuning -->
                 <launchWeaponScale>2.0</launchWeaponScale>
                 <landWeaponScale>2.6</landWeaponScale>
                 <launchWeaponAngle>90</launchWeaponAngle>
                 <landWeaponAngle>-90</landWeaponAngle>
-                <takeoffGroundEffectDefName>MXNL_Effecter_Skyfall_FlyBeginGround</takeoffGroundEffectDefName>
-                <ascentTrailFleckDefName>MXNL_Skyfall_FlyBegin_F</ascentTrailFleckDefName>
-                <ascentTrailFleckScale>1.15</ascentTrailFleckScale>
-                <ascentTrailOffsetX>0</ascentTrailOffsetX>
-                <ascentTrailOffsetZ>8</ascentTrailOffsetZ>
                 <impactSoundDefName>Thunder_OnMap</impactSoundDefName>
                 <landingScreenShake>0.16</landingScreenShake>
                 <landingScreenShakeTicks>20</landingScreenShakeTicks>
                 <landingDustBurstCount>16</landingDustBurstCount>
                 <landingDustRadius>2.8</landingDustRadius>
-                <landingDustScale>2.2</landingDustScale>
+                <landingDustScale>1.35</landingDustScale>
             </li>
             <li Class="MiliraXian.Characters.Neiyu.Cultivation.CompProperties_AbilityNeiyuCultivationInfo" />
         </comps>
-        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Skyfall1</perk></li></requirements></li></modExtensions>
+        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><checkAtActivation>true</checkAtActivation><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Skyfall1</perk></li></requirements></li></modExtensions>
     </AbilityDef>
 
     <AbilityDef>
@@ -344,12 +324,6 @@
                 <flyerDef>MX_Neiyu_SwordDashFlyer</flyerDef>
                 <backstepCells>2</backstepCells>
                 <dashDamage>75</dashDamage>
-                <!-- TODO: effect A/B/C placeholders -->
-                <effectADefName>Skip_EntryNoDelay</effectADefName>
-                <effectBDefName>ImpactSmallDustCloud</effectBDefName>
-                <effectCDefName>Skip_ExitNoDelay</effectCDefName>
-                <launchFleckDefName>PsycastSkipFlashEntry</launchFleckDefName>
-                <hitFleckDefName>ExplosionFlash</hitFleckDefName>
                 <!-- TODO: weapon draw interface tuning -->
                 <backstepWeaponScale>1.8</backstepWeaponScale>
                 <backstepWeaponAngle>180</backstepWeaponAngle>
@@ -360,7 +334,7 @@
             </li>
             <li Class="MiliraXian.Characters.Neiyu.Cultivation.CompProperties_AbilityNeiyuCultivationInfo" />
         </comps>
-        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Execution1</perk></li></requirements></li></modExtensions>
+        <modExtensions><li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension"><checkAtActivation>true</checkAtActivation><requirements><li Class="MiliraXian.Characters.Common.PerkSystem.AbilityRequirement_Perk"><perk>MX_Neiyu_Cultivation_Execution1</perk></li></requirements></li></modExtensions>
     </AbilityDef>
 
 </Defs>

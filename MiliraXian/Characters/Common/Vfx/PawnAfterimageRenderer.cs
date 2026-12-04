@@ -106,14 +106,11 @@ namespace MiliraXian.Characters.Common.Vfx
         public override void MapRemoved()
         {
             base.MapRemoved();
-            ReleaseAllAfterimages();
-            ReleaseMesh();
+            Dispose();
         }
 
         /// <summary>
-        /// Quitting to the main menu and loading another save go through <see cref="Verse.Map.Dispose"/>,
-        /// which never calls <see cref="Verse.MapComponent.MapRemoved"/>, so the mesh needs a second
-        /// hook. Both are idempotent.
+        /// Used by map removal and by full world cleanup before the game's map list is cleared.
         /// </summary>
         public void Dispose()
         {

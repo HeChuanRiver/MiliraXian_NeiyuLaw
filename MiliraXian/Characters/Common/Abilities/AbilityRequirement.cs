@@ -20,5 +20,6 @@ namespace MiliraXian.Characters.Common.Abilities
     public class AbilityRequirementExtension : DefModExtension
     {
         public List<AbilityRequirement> requirements;
+        public bool checkAtActivation;
     }
 }

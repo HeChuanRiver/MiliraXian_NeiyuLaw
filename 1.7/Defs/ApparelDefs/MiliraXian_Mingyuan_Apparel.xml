@@ -4,7 +4,7 @@
     <ThingDef ParentName="Milira_OnSkinBase_Neiyu">
         <defName>MX_Mingyuan_InfernoArmor</defName>
         <label>霞焰羽裳</label>
-        <description>明渊以淡色异界火与燃羽织成的常服，羽摆间流淌着如霞光般的金赤辉彩。看似轻薄，却能覆护身体与羽翼，抵御常见伤害，提供极强的冷热隔绝，并提升承载、移速与闪避。装备时使普通承伤倍率降低25个百分点，且永不损坏。</description>
+        <description>保护身体和翅膀，隔绝高温和严寒。&#10;穿上后负重上限增加100千克，移动速度增加1格/秒，近战闪避提高20个百分点，承伤系数降低25个百分点。&#10;衣装永不损坏。</description>
         <recipeMaker Inherit="False" IsNull="True" />
 
         <graphicData>
@@ -59,7 +59,7 @@
     <ThingDef ParentName="Milira_OverheadBase">
         <defName>MX_Mingyuan_BurningFeatherCrown</defName>
         <label>燃浊羽冠</label>
-        <description>以白金羽片与赤色燃羽织成的冠饰。它稳定明渊的视线，加快远程攻击，提升闪避，并使普通承伤倍率降低 10 个百分点。永不损坏。</description>
+        <description>戴上后，瞄准时间和远程攻击的冷却系数各降低50个百分点。近战闪避提高20个百分点，承伤系数降低10个百分点。&#10;羽冠永不损坏。</description>
         <smeltable>false</smeltable>
         <burnableByRecipe>false</burnableByRecipe>
         <recipeMaker Inherit="False" IsNull="True" />

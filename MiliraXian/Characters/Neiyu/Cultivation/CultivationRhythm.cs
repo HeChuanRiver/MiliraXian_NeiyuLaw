@@ -10,82 +10,119 @@ namespace MiliraXian.Characters.Neiyu.Cultivation;
 
 internal static class CultivationTrials
 {
+    internal static string ProgressText(CultivationTrial trial, int current, int target) => trial == CultivationTrial.ColonyTime
+        ? $"{Math.Floor(current / 600d) / 100:0.00} / {target / 60000d:0.##} 天"
+        : $"{current} / {target}";
+
     internal static string Label(CultivationTrial trial) => trial switch
     {
         CultivationTrial.Attack => "MX_Cultivation_TrialAttack".Translate().ToString(), CultivationTrial.Switch => "MX_Cultivation_TrialSwitch".Translate().ToString(),
         CultivationTrial.Block => "MX_Cultivation_TrialBlock".Translate().ToString(), CultivationTrial.Dodge => "MX_Cultivation_TrialDodge".Translate().ToString(),
         CultivationTrial.Kills => "MX_Cultivation_TrialKills".Translate().ToString(), CultivationTrial.Skill => "MX_Cultivation_TrialSkill".Translate().ToString(),
-        CultivationTrial.Heal => "MX_Cultivation_TrialHeal".Translate().ToString(), _ => "MX_Cultivation_TrialNone".Translate().ToString()
+        CultivationTrial.ColonyTime => "在殖民地居住", CultivationTrial.SwordHit => "剑形态普攻命中目标",
+        CultivationTrial.ShieldAbsorb => "护身抵消攻击", CultivationTrial.BowHit => "弓形态普攻命中敌人", _ => "MX_Cultivation_TrialNone".Translate().ToString()
     };
 }
 
-// Progress and trigger clocks belong to the existing cultivation carrier, alongside the shared tree.
 public sealed partial class Hediff_NeiyuCultivation
 {
     private readonly Dictionary<CultivationEffect, float> bonuses = new();
-    private Dictionary<CultivationTrial, int> trials = new();
     private Dictionary<CultivationEffect, int> readyAt = new(), activeUntil = new();
-    private int combatUntil, combatMap = -1, spellForms, lastAttack = -1, lastDodge = -1, lastBlock = -1, lastHeal = -1;
-    private int lastSwitchCount = -1000, lastCastCount = -1, tempoHit = -1, nextQuietRecovery;
-    private bool flowerSwordPending, battleBroken;
-    private int nextEffectExpiry = int.MaxValue;
-    private readonly List<CultivationEffect> expiredEffects = new();
-    internal int ProgressRevision { get; private set; }
+    private HashSet<int> struckEnemies = new();
+    private int combatUntil, combatMap = -1, spellForms;
+    private int lastSwitchCount = -1000, lastCastCount = -1, nextQuietRecovery, lastDamage = -300;
+    private int focusedTarget = -1, bowHasteUntil;
+    [Flags] private enum FocusBuff { None, Damage = 1, Penetration = 2 }
+    private FocusBuff focusBuff;
+    private bool counterReady;
     internal static int Now => Find.TickManager?.TicksGame ?? 0;
     internal bool InCombat => pawn.Spawned && combatMap == pawn.Map.uniqueID && combatUntil > Now;
     internal float Bonus(CultivationEffect effect) => NeiyuPowerBalance.PassivesDisabled ? 0f : bonuses.GetValueOrDefault(effect);
     internal bool Has(CultivationEffect effect) => !NeiyuPowerBalance.PassivesDisabled && bonuses.ContainsKey(effect);
     internal static NeiyuCultivationNodeDef Definition(CultivationEffect effect) => CultivationService.ExtensionNodes[effect];
-    public int Progress(CultivationTrial trial) => trials.GetValueOrDefault(trial);
-    private void Count(CultivationTrial trial)
-    { trials[trial] = Math.Min(int.MaxValue - 1, Progress(trial)) + 1; ProgressRevision++; }
-    private bool ValidEnemy(Thing target) => pawn.Spawned && !pawn.Dead && target is Pawn enemy
-        && enemy != pawn && enemy.MapHeld == pawn.Map && enemy.HostileTo(pawn);
-    internal void Combat()
-    {
-        if (!pawn.Spawned || pawn.Dead) return;
-        if (!InCombat) { spellForms = 0; flowerSwordPending = false; battleBroken = false; }
-        combatMap = pawn.Map.uniqueID;
-        combatUntil = Now + 600;
-    }
-    private bool Active(CultivationEffect effect) => Has(effect) && activeUntil.GetValueOrDefault(effect) > Now;
-    private bool Trigger(CultivationEffect effect, bool switchEffect = false)
+    internal bool Active(CultivationEffect effect) => Has(effect) && activeUntil.GetValueOrDefault(effect) > Now;
+    internal bool Trigger(CultivationEffect effect)
     {
         if (!Has(effect) || readyAt.GetValueOrDefault(effect) > Now) return false;
         var node = Definition(effect);
-        readyAt[effect] = Now + Mathf.RoundToInt(node.cooldownTicks * (switchEffect ? 1f - Bonus(CultivationEffect.SwitchRhythm) : 1f));
+        if (node.cooldownTicks > 0) readyAt[effect] = Now + node.cooldownTicks;
         if (node.durationTicks > 0)
-        { activeUntil[effect] = Now + node.durationTicks; nextEffectExpiry = Math.Min(nextEffectExpiry, activeUntil[effect]); Events.RefreshEffects(); }
+        {
+            activeUntil[effect] = Now + node.durationTicks;
+            nextExpiry = Math.Min(nextExpiry, activeUntil[effect]);
+            RefreshRhythmStats();
+        }
         return true;
     }
-    internal void NotifySwitch(ThingDef before, ThingDef after)
+
+    internal bool ValidEnemy(Thing target) => pawn.Spawned && !pawn.Dead && target is Pawn enemy
+        && enemy.MapHeld == pawn.Map && enemy.HostileTo(pawn);
+    private void Combat()
     {
-        if (!InCombat || before == after || pawn.equipment?.Primary?.def != after) return;
-        if (Now - lastSwitchCount >= 120) { Count(CultivationTrial.Switch); lastSwitchCount = Now; }
-        if (Has(CultivationEffect.SwitchTempo))
-        { activeUntil[CultivationEffect.SwitchTempo] = Now + Definition(CultivationEffect.SwitchTempo).durationTicks;
-            nextEffectExpiry = Math.Min(nextEffectExpiry, activeUntil[CultivationEffect.SwitchTempo]); }
-        flowerSwordPending = before.defName == "MX_Neiyu_Form_Flower" && after.defName == "MX_Neiyu_Form_Weapon";
-        if (spellForms == 7 && Trigger(CultivationEffect.Finale, true)) spellForms = 0;
+        if (!pawn.Spawned || pawn.Dead) return;
+        if (!InCombat) spellForms = 0;
+        combatMap = pawn.Map.uniqueID;
+        combatUntil = Now + 600;
     }
+
+    private ThingDef removedWeapon;
+    private int removedWeaponId = -1;
+    internal void RemoveWeapon(ThingWithComps weapon)
+    {
+        ResetWeaponFocus();
+        removedWeapon = weapon.def;
+        removedWeaponId = weapon.thingIDNumber;
+    }
+
+    internal void EquipWeapon(ThingWithComps weapon)
+    {
+        var before = removedWeapon;
+        int previousId = removedWeaponId;
+        removedWeapon = null;
+        removedWeaponId = -1;
+        if (before == null || previousId == weapon.thingIDNumber || !pawn.Spawned || pawn.Dead) return;
+        if (MXNeiyuShieldUtility.TryGetShieldComp(pawn, out var shield) && shield.Stage == 2
+            && Trigger(CultivationEffect.SwitchShield))
+            shield.RestoreCultivationCharges((int)Bonus(CultivationEffect.SwitchShield));
+
+        var after = weapon.def;
+        if (before == after || !IsForm(before) || !IsForm(after)) return;
+        if (InCombat && Now - lastSwitchCount >= 120)
+        {
+            Count(CultivationTrial.Switch);
+            lastSwitchCount = Now;
+        }
+        if (before.defName == "MX_Neiyu_Form_Flower" && after.defName == "MX_Neiyu_Form_Weapon"
+            && Has(CultivationEffect.FlowerSword))
+            pawn.abilities?.GetAbility(CultivationDefOf.MX_Neiyu_Flower_BlessingField)?
+                .CompOfType<CompAbilityEffect_NeiyuFlowerBless>()?.BlessCaster();
+        if (Trigger(CultivationEffect.SwitchCooldown) && pawn.abilities != null)
+        {
+            int reduction = (int)Bonus(CultivationEffect.SwitchCooldown);
+            foreach (var ability in pawn.abilities.AllAbilitiesForReading)
+                if (ability.def.category == CultivationDefOf.MX_NeiyuSkill && ability.CooldownTicksRemaining > 0)
+                    Common.GameComponent_CharacterPowerTransition.ShortenCooldown(ability, reduction);
+        }
+        if (InCombat && spellForms == 7 && Trigger(CultivationEffect.Finale)) spellForms = 0;
+    }
+
+    private static bool IsForm(ThingDef weapon) =>
+        weapon.defName is "MX_Neiyu_Form_Flower" or "MX_Neiyu_Form_Weapon" or "MX_Neiyu_Form_Bow";
+
     internal void NotifyDodge(Pawn attacker)
     {
-        if (!ValidEnemy(attacker) || NeiyuPowerBalance.PassivesDisabled || lastDodge == Now) return;
-        lastDodge = Now; Combat(); Count(CultivationTrial.Dodge);
-        Trigger(CultivationEffect.DodgeStep);
-        Trigger(CultivationEffect.DodgeCounter);
-    }
-    internal bool NotifyShield(DamageInfo damage, bool broke)
-    {
-        if (!ValidEnemy(damage.Instigator) || NeiyuPowerBalance.PassivesDisabled || damage.Amount <= 0f) return false;
+        if (!ValidEnemy(attacker)) return;
         Combat();
-        if (lastBlock != Now) { Count(CultivationTrial.Block); lastBlock = Now; }
-        if (broke)
-        {
-            Trigger(CultivationEffect.BreakStep);
-            if (!battleBroken) { battleBroken = true; Trigger(CultivationEffect.LastFeather); }
-        }
-        return Trigger(CultivationEffect.ShieldMemory);
+        Count(CultivationTrial.Dodge);
+        Trigger(CultivationEffect.DodgeStep);
+    }
+    internal void NotifyParry() => counterReady = Has(CultivationEffect.ParryCounter);
+    internal void NotifyShield(DamageInfo damage)
+    {
+        Count(CultivationTrial.ShieldAbsorb);
+        if (damage.Instigator == null || !damage.Instigator.HostileTo(pawn)) return;
+        Combat();
+        Count(CultivationTrial.Block);
     }
     internal void NotifyCast(Ability ability, LocalTargetInfo? target)
     {
@@ -95,48 +132,19 @@ public sealed partial class Hediff_NeiyuCultivation
                 && p.Position.DistanceToSquared(pawn.Position) <= 1600)) return;
         Combat();
         if (lastCastCount != Now) { Count(CultivationTrial.Skill); lastCastCount = Now; }
-        string name = ability.def.defName;
-        if (name is "MX_Neiyu_Flower_BlessingField" or "MX_Neiyu_Flower_ToxinGarden") spellForms |= 1;
-        else if (name is "MX_Neiyu_Sword_Skyfall" or "MX_Neiyu_Sword_ExecuteHead") spellForms |= 2;
-        else if (name is "MX_Neiyu_Bow_ArrowBarrage" or "MX_Neiyu_ThunderMarkedStorm") spellForms |= 4;
-    }
-    internal void NotifyHealing(float healed)
-    {
-        if (healed > .001f && InCombat && lastHeal != Now)
-        { lastHeal = Now; Count(CultivationTrial.Heal); }
+        switch (ability.def.defName)
+        {
+            case "MX_Neiyu_Flower_BlessingField": case "MX_Neiyu_Flower_ToxinGarden": spellForms |= 1; break;
+            case "MX_Neiyu_Sword_Skyfall": case "MX_Neiyu_Sword_ExecuteHead": spellForms |= 2; break;
+            case "MX_Neiyu_Bow_ArrowBarrage": case "MX_Neiyu_ThunderMarkedStorm": spellForms |= 4; break;
+        }
     }
     public override void Notify_PawnPostApplyDamage(DamageInfo dinfo, float totalDamageDealt)
     {
         base.Notify_PawnPostApplyDamage(dinfo, totalDamageDealt);
-        if (totalDamageDealt > 0 && ValidEnemy(dinfo.Instigator)) Combat();
-    }
-    public override void Notify_PawnDamagedThing(Thing thing, DamageInfo dinfo, DamageWorker.DamageResult result)
-    {
-        base.Notify_PawnDamagedThing(thing, dinfo, result);
-        if (!ValidEnemy(thing) || result?.totalDamageDealt is not > 0f) return;
-        Combat();
-        if (dinfo.Weapon?.defName is not ("MX_Neiyu_Form_Weapon" or "MX_Neiyu_Form_Flower" or "MX_Neiyu_Form_Bow")) return;
-        Projectile projectile = Patch_CombatBlockProjectile.Current;
-        if (projectile != null && projectile is not (Projectile_HomingShard or Projectile_BigArrowSplit)) return;
-        if (lastAttack == Now) return;
-        lastAttack = Now; Count(CultivationTrial.Attack);
-        if (Active(CultivationEffect.SwitchTempo) && Trigger(CultivationEffect.SwitchTempo, true))
-        {
-            activeUntil.Remove(CultivationEffect.SwitchTempo);
-            // Melee applies damage before its cooldown is installed; arrows arrive after launch.
-            if (projectile == null) tempoHit = Now;
-            else if (pawn.stances?.curStance is Stance_Cooldown { verb: not Verb_CastAbility } cooldown
-                && cooldown.verb?.EquipmentSource?.def == dinfo.Weapon)
-                cooldown.ticksLeft = Mathf.Max(1, cooldown.ticksLeft - Mathf.RoundToInt(Bonus(CultivationEffect.SwitchTempo) * 60f));
-        }
-        if (dinfo.Weapon.defName == "MX_Neiyu_Form_Weapon")
-        {
-            activeUntil.Remove(CultivationEffect.DodgeCounter);
-            if (flowerSwordPending && Trigger(CultivationEffect.FlowerSword, true)
-                && MXNeiyuShieldUtility.TryGetShieldComp(pawn, out var shield))
-                shield.RestoreCultivationCharges(Mathf.RoundToInt(Bonus(CultivationEffect.FlowerSword)));
-            flowerSwordPending = false;
-        }
+        if (totalDamageDealt <= 0) return;
+        lastDamage = Now;
+        if (ValidEnemy(dinfo.Instigator)) Combat();
     }
     public override void Notify_KilledPawn(Pawn victim, DamageInfo? dinfo)
     {
@@ -144,66 +152,178 @@ public sealed partial class Hediff_NeiyuCultivation
         if (pawn.Spawned && victim != pawn && victim.HostileTo(pawn) && dinfo?.Instigator == pawn)
         { Combat(); Count(CultivationTrial.Kills); }
     }
-    internal float AttackFactor(ThingDef weapon)
+    private void ResetWeaponFocus()
     {
-        if (weapon == null) return 1f;
-        string name = weapon.defName;
-        bool sword = name == "MX_Neiyu_Form_Weapon", bow = name == "MX_Neiyu_Form_Bow";
-        if (!sword && !bow && name != "MX_Neiyu_Form_Flower") return 1f;
-        float factor = (1f + Bonus(CultivationEffect.FormDamage))
-            * (1f + (sword ? Bonus(CultivationEffect.SwordDamage) : bow ? Bonus(CultivationEffect.BowDamage) : 0f))
-            * (1f + (sword || bow ? Bonus(CultivationEffect.FinalDamage) : 0f));
-        factor = Mathf.Min(1f + Definition(CultivationEffect.FinalDamage).secondary, factor);
-        return factor * (sword && Active(CultivationEffect.DodgeCounter) ? 1f + Bonus(CultivationEffect.DodgeCounter) : 1f);
+        focusBuff = FocusBuff.None;
+        focusedTarget = -1;
     }
-    internal float AttackCooldown(Verb verb, float seconds)
+    internal void AimAt(Thing target)
     {
-        if (verb is Verb_CastAbility || verb?.EquipmentSource?.def is not { } weapon) return seconds;
-        if (weapon.defName == "MX_Neiyu_Form_Bow") seconds *= 1f - Bonus(CultivationEffect.BowCooldown);
-        if (tempoHit == Now) seconds = Mathf.Max(.05f, seconds - Bonus(CultivationEffect.SwitchTempo));
-        return seconds;
+        if (target?.thingIDNumber != focusedTarget) ResetWeaponFocus();
+    }
+
+    internal enum NormalHit { None, Other, Sword, Bow }
+    internal static NormalHit HitForm(DamageInfo damage)
+    {
+        if (Patch_CombatBlockProjectile.Current is Projectile projectile)
+        {
+            if (projectile.Launcher != damage.Instigator || damage.Def != projectile.DamageDef) return NormalHit.None;
+            if (projectile is Projectile_HomingShard or Projectile_BigArrowSplit) return NormalHit.Bow;
+            return damage.Weapon?.IsRangedWeapon == true && projectile is not Projectile_NeiyuBarrageArrow ? NormalHit.Other : NormalHit.None;
+        }
+        if (damage.Tool == null || damage.Instigator is not Pawn p || p.jobs?.curDriver is IPostureExecutionDriver) return NormalHit.None;
+        return damage.Weapon?.defName switch
+        {
+            "MX_Neiyu_Form_Weapon" => NormalHit.Sword, _ => NormalHit.Other
+        };
+    }
+    private bool Equipped(NormalHit form) => pawn.equipment?.Primary?.def.defName == (form == NormalHit.Sword ? "MX_Neiyu_Form_Weapon" : "MX_Neiyu_Form_Bow");
+    internal float BeginDamage(Pawn enemy, NormalHit form, out bool first, out bool counter)
+    {
+        // Reserve one-shot bonuses before the damage worker can produce another damage packet.
+        first = Has(CultivationEffect.FirstStrike) && struckEnemies.Add(enemy.thingIDNumber);
+        counter = counterReady && Has(CultivationEffect.ParryCounter);
+        float factor = first ? Bonus(CultivationEffect.FirstStrike) : 1f;
+        if (counter)
+        {
+            counterReady = false;
+            factor *= 1f + Bonus(CultivationEffect.ParryCounter);
+        }
+        if ((form == NormalHit.Sword || form == NormalHit.Bow) && Equipped(form))
+        {
+            AimAt(enemy);
+            if ((focusBuff & FocusBuff.Damage) != 0)
+                factor *= 1f + Bonus(form == NormalHit.Sword ? CultivationEffect.SwordFocus : CultivationEffect.BowFocus);
+        }
+        return factor;
+    }
+    internal void CancelDamage(Pawn enemy, bool first, bool counter)
+    {
+        if (first) struckEnemies.Remove(enemy.thingIDNumber);
+        if (counter) counterReady = true;
+    }
+
+    internal void LandedHit(NormalHit form, bool hostile)
+    {
+        if (form == NormalHit.None) return;
+        if (hostile)
+        {
+            Combat();
+            Count(CultivationTrial.Attack);
+        }
+        if (form == NormalHit.Other) return;
+        Count(form == NormalHit.Sword ? CultivationTrial.SwordHit : CultivationTrial.BowHit);
+        if (form == NormalHit.Sword && Has(CultivationEffect.SwordResonance)
+            && MXNeiyuShieldUtility.TryGetShieldComp(pawn, out var shield) && shield.Stage == 2)
+        {
+            var meter = SwordMeter;
+            meter?.AddValue(1);
+            SettleSwordMeter(meter, shield);
+        }
+    }
+
+    internal void ConfirmDamage(Pawn enemy, NormalHit form)
+    {
+        if (form == NormalHit.None) Combat();
+        if (form is not (NormalHit.Sword or NormalHit.Bow) || !Equipped(form)) return;
+        AimAt(enemy);
+        focusedTarget = enemy.thingIDNumber;
+        if (Has(form == NormalHit.Sword ? CultivationEffect.SwordFocus : CultivationEffect.BowFocus))
+            focusBuff |= FocusBuff.Damage;
+        if (form == NormalHit.Sword && Has(CultivationEffect.ArmorFocus))
+            focusBuff |= FocusBuff.Penetration;
+        if (form == NormalHit.Bow && Has(CultivationEffect.BowCooldown))
+        {
+            if (bowHasteUntil <= Now && pawn.stances?.curStance is Stance_Cooldown { verb: not Verb_CastAbility } cooldown
+                && cooldown.verb?.EquipmentSource?.def.defName == "MX_Neiyu_Form_Bow")
+                cooldown.ticksLeft = Mathf.Max(1, Mathf.RoundToInt(cooldown.ticksLeft * (1f - Bonus(CultivationEffect.BowCooldown))));
+            bowHasteUntil = Now + Definition(CultivationEffect.BowCooldown).durationTicks;
+        }
+    }
+
+    internal float SwordPenetration(Verb verb) => verb is Verb_MeleeAttack && pawn.jobs?.curDriver is not IPostureExecutionDriver
+        && verb.EquipmentSource?.def.defName == "MX_Neiyu_Form_Weapon"
+        && (focusBuff & FocusBuff.Penetration) != 0 && verb.CurrentTarget.Thing?.thingIDNumber == focusedTarget ? Bonus(CultivationEffect.ArmorFocus) : 0f;
+    internal float AttackCooldown(Verb verb, float seconds) => verb is not Verb_CastAbility
+        && verb?.EquipmentSource?.def.defName == "MX_Neiyu_Form_Bow" && bowHasteUntil > Now
+            ? seconds * (1f - Bonus(CultivationEffect.BowCooldown)) : seconds;
+
+    private HediffComp_SwordResonance SwordMeter => GetComp<HediffComp_SwordResonance>();
+    private void SettleSwordMeter(Common.HediffComp_PawnSpecialResource meter, HediffComp_MXNeiyuCountShield shield)
+    {
+        if (meter != null && meter.CurrentValue >= meter.MaxValue && Trigger(CultivationEffect.SwordResonance))
+        {
+            meter.SetValue(0);
+            shield.RestoreCultivationCharges((int)Bonus(CultivationEffect.SwordResonance));
+        }
     }
     private void AddRhythmStats(Dictionary<StatDef, float> offsets, Dictionary<StatDef, float> factors)
     {
-        void Add(StatDef stat, float value) { if (value != 0) offsets[stat] = offsets.GetValueOrDefault(stat) + value; }
-        void Multiply(StatDef stat, float value) { if (value != 1) factors[stat] = factors.GetValueOrDefault(stat, 1f) * value; }
-        Add(StatDefOf.MoveSpeed, Bonus(CultivationEffect.MoveSpeed));
-        float movement = 0;
-        foreach (var effect in new[] { CultivationEffect.DodgeStep, CultivationEffect.BreakStep, CultivationEffect.Finale })
-            if (Active(effect)) movement = Mathf.Max(movement, Bonus(effect));
-        Multiply(StatDefOf.MoveSpeed, 1f + movement);
-        Multiply(StatDefOf.IncomingDamageFactor, (1f - Bonus(CultivationEffect.DamageReduction))
-            * (Active(CultivationEffect.LastFeather) ? 1f - Bonus(CultivationEffect.LastFeather) : 1f));
+        float speed = Bonus(CultivationEffect.MoveSpeed);
+        if (Active(CultivationEffect.DodgeStep)) speed += Bonus(CultivationEffect.DodgeStep);
+        if (Active(CultivationEffect.BreakStep)) speed += Bonus(CultivationEffect.BreakStep);
+        if (Active(CultivationEffect.ShieldOverload)) speed -= .2f;
+        if (speed != 0f) offsets[StatDefOf.MoveSpeed] = offsets.GetValueOrDefault(StatDefOf.MoveSpeed) + speed;
+        if (Active(CultivationEffect.Finale)) factors[StatDefOf.MoveSpeed] = factors.GetValueOrDefault(StatDefOf.MoveSpeed, 1f) * (1f + Bonus(CultivationEffect.Finale));
+        if (Has(CultivationEffect.ApparelProtection) && WearingNeiyuApparel)
+            factors[StatDefOf.IncomingDamageFactor] = factors.GetValueOrDefault(StatDefOf.IncomingDamageFactor, 1f) * (1f - Bonus(CultivationEffect.ApparelProtection));
     }
+    private bool WearingNeiyuApparel => pawn.apparel?.WornApparel.Any(a => a.def == CultivationDefOf.MiliraXian_NeiyuNormal) == true;
     public override void TickInterval(int delta)
     {
         base.TickInterval(delta);
-        if (pawn.Dead || !pawn.Spawned) return;
-        if (nextEffectExpiry <= Now)
+        if (pawn.Dead) return;
+        if (nextExpiry <= Now) ExpireEffects();
+        if (!pawn.Spawned) return;
+        if (pawn.Map.IsPlayerHome && pawn.IsFreeColonist) Count(CultivationTrial.ColonyTime, delta);
+        if (!Has(CultivationEffect.SwordResonance) && !Has(CultivationEffect.QuietShield)) return;
+        if (!pawn.IsHashIntervalTick(60, delta)) return;
+        if (!MXNeiyuShieldUtility.TryGetShieldComp(pawn, out var shield) || shield.Stage != 2) return;
+        if (Has(CultivationEffect.SwordResonance)) SettleSwordMeter(SwordMeter, shield);
+        if (!pawn.Drafted && Has(CultivationEffect.QuietShield) && Now - lastDamage >= 300 && Now >= nextQuietRecovery)
         {
-            expiredEffects.Clear(); nextEffectExpiry = int.MaxValue;
-            foreach (var pair in activeUntil)
-                if (pair.Value <= Now) expiredEffects.Add(pair.Key);
-                else nextEffectExpiry = Math.Min(nextEffectExpiry, pair.Value);
-            foreach (var effect in expiredEffects) activeUntil.Remove(effect);
-            if (expiredEffects.Count > 0) Events.RefreshEffects();
+            var recovery = Definition(CultivationEffect.QuietShield);
+            nextQuietRecovery = Now + recovery.cooldownTicks;
+            shield.RestoreCultivationCharges((int)recovery.value, Mathf.FloorToInt(shield.Phase2MaxCharges * recovery.secondary));
         }
-        if (InCombat || !Has(CultivationEffect.QuietShield)) { nextQuietRecovery = Now + Definition(CultivationEffect.QuietShield).cooldownTicks; return; }
-        if (Now < nextQuietRecovery) return;
-        nextQuietRecovery = Now + Definition(CultivationEffect.QuietShield).cooldownTicks;
-        if (MXNeiyuShieldUtility.TryGetShieldComp(pawn, out var shield))
-            shield.RestoreCultivationCharges(1, Mathf.FloorToInt(shield.Phase2MaxCharges * Definition(CultivationEffect.QuietShield).secondary));
+    }
+    private int nextExpiry = int.MaxValue;
+    private void ExpireEffects()
+    {
+        foreach (var effect in activeUntil.Where(pair => pair.Value <= Now).Select(pair => pair.Key).ToArray())
+            activeUntil.Remove(effect);
+        nextExpiry = activeUntil.Values.DefaultIfEmpty(int.MaxValue).Min();
+        RefreshRhythmStats();
+    }
+    private void RefreshRhythmStats()
+    {
+        base.Notify_PerkTreeChanged(pawn, Tree);
+        StatDefOf.MoveSpeed.Worker.ClearCacheForThing(pawn);
+        pawn.health.Notify_HediffChanged(this);
+        pawn.needs?.mood?.thoughts?.situational?.Notify_SituationalThoughtsDirty();
     }
     private void ExposeRhythm()
     {
-        Scribe_Collections.Look(ref trials, "featherTrials", LookMode.Value, LookMode.Value);
-        Scribe_Collections.Look(ref readyAt, "featherReadyAt", LookMode.Value, LookMode.Value);
-        Scribe_Collections.Look(ref activeUntil, "featherActiveUntil", LookMode.Value, LookMode.Value);
+        ExposeTrials();
+        // Redesigned effects have different durations and trigger conditions than the retired clocks.
+        Scribe_Collections.Look(ref readyAt, "rhythmReadyAt", LookMode.Value, LookMode.Value);
+        Scribe_Collections.Look(ref activeUntil, "rhythmActiveUntil", LookMode.Value, LookMode.Value);
+        Scribe_Collections.Look(ref struckEnemies, "rhythmStruckEnemies", LookMode.Value);
+        Scribe_Defs.Look(ref removedWeapon, "rhythmRemovedWeapon");
+        Scribe_Values.Look(ref removedWeaponId, "rhythmRemovedWeaponId", -1);
+        Scribe_Values.Look(ref counterReady, "rhythmCounter");
+        Scribe_Values.Look(ref focusBuff, "rhythmFocusBuff");
+        Scribe_Values.Look(ref focusedTarget, "rhythmFocus", -1);
+        Scribe_Values.Look(ref bowHasteUntil, "rhythmBowHaste");
         Scribe_Values.Look(ref combatUntil, "featherCombatUntil"); Scribe_Values.Look(ref combatMap, "featherCombatMap", -1);
-        Scribe_Values.Look(ref spellForms, "featherSpellForms"); Scribe_Values.Look(ref flowerSwordPending, "featherFlowerSwordPending");
-        Scribe_Values.Look(ref battleBroken, "featherBattleBroken"); Scribe_Values.Look(ref lastSwitchCount, "featherLastSwitch", -1000);
-        Scribe_Values.Look(ref nextQuietRecovery, "featherQuietRecovery");
-        if (Scribe.mode == LoadSaveMode.PostLoadInit)
-        { trials ??= new(); readyAt ??= new(); activeUntil ??= new(); nextEffectExpiry = activeUntil.Values.DefaultIfEmpty(int.MaxValue).Min(); }
+        Scribe_Values.Look(ref spellForms, "featherSpellForms");
+        Scribe_Values.Look(ref lastSwitchCount, "featherLastSwitch", -1000);
+        Scribe_Values.Look(ref nextQuietRecovery, "rhythmQuietRecovery");
+        Scribe_Values.Look(ref lastDamage, "rhythmLastDamage", -300);
+        if (Scribe.mode == LoadSaveMode.LoadingVars || Scribe.mode == LoadSaveMode.PostLoadInit)
+        {
+            readyAt ??= new(); activeUntil ??= new(); struckEnemies ??= new();
+            nextExpiry = activeUntil.Values.DefaultIfEmpty(int.MaxValue).Min();
+        }
     }
 }

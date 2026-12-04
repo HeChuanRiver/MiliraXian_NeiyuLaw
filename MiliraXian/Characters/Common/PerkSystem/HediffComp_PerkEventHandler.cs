@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using RimWorld;
 using Verse;
@@ -58,6 +59,49 @@ namespace MiliraXian.Characters.Common.PerkSystem
             return true;
         }
 
+        internal bool TryLearnForDev(CharacterPerkNodeDef node)
+        {
+            if (!Prefs.DevMode || Pawn is not { Dead: false, Destroyed: false }
+                || Tree is not { } tree || node == null) return false;
+
+            List<CharacterPerkNodeDef> plan = new();
+            HashSet<CharacterPerkNodeDef> visiting = new();
+            if (!Plan(node, tree.GetNodeLevel(node) + 1)) return false;
+
+            foreach (var grant in plan) Commit(grant, null, notify: false, broadcast: false);
+            RefreshEffects();
+            return true;
+
+            int PlannedLevel(CharacterPerkNodeDef candidate) =>
+                tree.GetNodeLevel(candidate) + plan.Count(grant => grant == candidate);
+
+            bool Plan(CharacterPerkNodeDef candidate, int level)
+            {
+                if (candidate.displayOnly || !tree.IsRelevantNode(candidate) || level > candidate.maxLevel) return false;
+                int current = PlannedLevel(candidate);
+                if (current >= level) return true;
+                if (!visiting.Add(candidate)) return false;
+
+                int start = plan.Count;
+                var prerequisites = candidate.prerequisites;
+                bool met = prerequisites.NullOrEmpty() || (candidate.anyPrerequisite
+                    ? prerequisites.Any(p => p?.node != null && PlannedLevel(p.node) >= p.minLevel)
+                        || prerequisites.Any(PlanPrerequisite)
+                    : prerequisites.All(PlanPrerequisite));
+                visiting.Remove(candidate);
+                if (!met)
+                {
+                    plan.RemoveRange(start, plan.Count - start);
+                    return false;
+                }
+                for (int rank = current; rank < level; rank++) plan.Add(candidate);
+                return true;
+            }
+
+            bool PlanPrerequisite(CharacterPerkNodeRef prerequisite) =>
+                prerequisite?.node != null && Plan(prerequisite.node, prerequisite.minLevel);
+        }
+
         private void Commit(CharacterPerkNodeDef node, IPerkCostTransaction payment, bool notify, bool broadcast)
         {
             Tree.SetNodeLevel(node, Tree.GetNodeLevel(node) + 1);
@@ -71,7 +115,7 @@ namespace MiliraXian.Characters.Common.PerkSystem
             if (broadcast) RefreshEffects();
         }
 
-        private bool PrerequisitesMet(CharacterPerkNodeDef node, out string reason)
+        internal bool PrerequisitesMet(CharacterPerkNodeDef node, out string reason)
         {
             StringBuilder missing = new();
             if (node.prerequisites != null)

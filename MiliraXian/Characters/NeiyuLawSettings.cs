@@ -113,10 +113,13 @@ namespace MiliraXian.Characters
             Rect viewRect = new(0f, 0f, inRect.width - 20f, settingsHeight);
             Widgets.BeginScrollView(inRect, ref settingsScroll, viewRect);
             listing.Begin(viewRect);
+            bool scmWasEnabled = Settings.EnableAriandelSpecialPawnIntegration;
             listing.CheckboxLabeled(
                 "MX_NL_EnableSpecialPawnIntegrationLabel".Translate().ToString(),
                 ref Settings.EnableAriandelSpecialPawnIntegration,
                 "MX_NL_EnableSpecialPawnIntegrationDesc".Translate().ToString());
+            if (!scmWasEnabled && Settings.EnableAriandelSpecialPawnIntegration)
+                NeiyuSpecialPawnIntegration.RegisterExistingPlayerPawns();
             listing.Gap();
             listing.Label("世界奥术打击／瞬时燃烧：特效质量");
             if (listing.RadioButton("低", Settings.ArcaneVisualQuality == ArcaneVfxQuality.Low))

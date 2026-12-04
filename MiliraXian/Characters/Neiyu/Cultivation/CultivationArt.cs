@@ -20,7 +20,7 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
         internal static readonly Color Ink = new(.89f, .94f, .98f), Muted = new(.66f, .77f, .83f),
             Accent = new(.72f, .88f, .99f), Pink = new(.94f, .72f, .85f), Rule = new(.32f, .43f, .52f);
         internal static readonly CharacterPerkArt Theme = new(Panel, Ink, Muted, Accent, Rule,
-            new Color(.11f, .17f, .23f), Color.white, new Color(.64f, .74f, .94f, .12f));
+            new Color(.11f, .17f, .23f), Color.white, Pink, Button, ButtonActive);
         private static readonly Dictionary<NeiyuCultivationNodeDef, Texture2D> NodeIcons = LoadNodeIcons();
         private static Dictionary<NeiyuCultivationNodeDef, Texture2D> LoadNodeIcons()
         {

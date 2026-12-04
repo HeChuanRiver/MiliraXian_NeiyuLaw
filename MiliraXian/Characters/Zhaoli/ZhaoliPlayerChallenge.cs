@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -179,6 +180,13 @@ namespace MiliraXian.Characters.Zhaoli
             Scribe_Values.Look(ref challengeFood, "challengeFood", -1f);
             Scribe_Values.Look(ref challengeMedicalCare, "challengeMedicalCare", MedicalCareCategory.Best);
             Scribe_Deep.Look(ref challengeWorkSettings, "challengeWorkSettings", Pawn);
+            // HediffSet binds the pawn during cross-reference resolution. The saved
+            // tracker needs that owner before vanilla validates priorities in PostLoadInit.
+            if (Scribe.mode == LoadSaveMode.ResolvingCrossRefs && challengeWorkSettings != null)
+                WorkSettingsOwner(challengeWorkSettings) = Pawn;
         }
+
+        [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "pawn")]
+        private static extern ref Pawn WorkSettingsOwner(Pawn_WorkSettings settings);
     }
 }

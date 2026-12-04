@@ -139,6 +139,7 @@ internal static class Patch_CombatBlockOrder
     private static bool ResolveNativeSwing(Verb_MeleeAttack verb, LocalTargetInfo target)
     {
         NeiyuSwordCombat.NotifySwordSwing(verb);
+        Mingyuan.MingyuanEmberBook.For(verb.CasterPawn)?.Combat.NotifyAttack();
         return CombatBlock.RollHit(verb, target);
     }
 

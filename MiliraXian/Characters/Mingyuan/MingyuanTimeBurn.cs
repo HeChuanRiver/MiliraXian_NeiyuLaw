@@ -36,7 +36,7 @@ public class CompAbilityEffect_MingyuanTimeBurn : CompAbilityEffect_MingyuanPowe
         Pawn caster = parent.pawn;
         if (MingyuanTimeBurnUtility.IsTarget(target.Pawn, caster, caster.Map)) return true;
         if (throwMessages && target.HasThing)
-            Messages.Message("时间燃烧只能以可衰老的敌对生物为目标，机械体免疫。", target.Thing, MessageTypeDefOf.RejectInput, false);
+            Messages.Message("请选择一个会衰老的敌对生物。", target.Thing, MessageTypeDefOf.RejectInput, false);
         return false;
     }
 
@@ -201,10 +201,10 @@ public class Projectile_MingyuanTimeBurnWave : Projectile
                 Pawn pawn = contact.Pawn;
                 if (!MingyuanTimeBurnUtility.IsTarget(pawn, caster, map)) continue;
                 attemptedIds.Add(pawn.thingIDNumber);
-                DamageInfo hit = new(DamageDef, DamageAmount * MingyuanUtility.GetEmberSkillDamageFactor(caster), ArmorPenetration, direction.AngleFlat(),
+                DamageInfo hit = new(DamageDef, DamageAmount, ArmorPenetration, direction.AngleFlat(),
                     caster, intendedTarget: intendedTarget.Thing);
                 DamageWorker.DamageResult result = MingyuanUtility.ApplyDamageWithoutLifeBurn(pawn, hit);
-                if (result != null && !result.deflected)
+                if (result is { deflected: false, totalDamageDealt: > 0f })
                 {
                     hits++;
                     if (MingyuanTimeBurnUtility.CanAge(pawn))

@@ -10,6 +10,8 @@ using Verse;
 using Verse.AI;
 using Verse.Sound;
 using MiliraXian.Characters.Common;
+using MiliraXian.Characters.Common.Vfx;
+using MiliraXian.Characters.Common.Vfx.Emitter;
 
 namespace MiliraXian.Characters.Neiyu
 {
@@ -318,7 +320,7 @@ namespace MiliraXian.Characters.Neiyu
             float t = 1f;
             if (state.stageEndTick > state.stageStartTick)
             {
-                t = Mathf.Clamp01((now - state.stageStartTick) / (float)(state.stageEndTick - state.stageStartTick));
+                t = Mathf.Clamp01(VisualClock.TicksSince(state.stageStartTick) / (state.stageEndTick - state.stageStartTick));
             }
 
             var h = state.stage switch
@@ -367,9 +369,6 @@ namespace MiliraXian.Characters.Neiyu
         public ThoughtDef moodThought;
         public int buffDurationTicks = 18000;
         public bool includeCaster = true;
-        public string areaEffecterDefName = "MXNL_ForFeatherCastingCircle";
-        public string areaFleckDefName = "MXNL_ForFeatherCircle";
-        public float areaFleckScale = 1f;
 
         public CompProperties_AbilityNeiyuFlowerBless()
         {
@@ -377,11 +376,13 @@ namespace MiliraXian.Characters.Neiyu
         }
     }
 
-    public class CompAbilityEffect_NeiyuFlowerBless : CompAbilityEffect
+    public class CompAbilityEffect_NeiyuFlowerBless : CompAbilityEffect_NeiyuFlowerArray
     {
         private new CompProperties_AbilityNeiyuFlowerBless Props => (CompProperties_AbilityNeiyuFlowerBless)props;
 
-        private float Radius => CultivationService.AbilityValues(parent.pawn, parent.def)?.radius is >= 0f and var value ? value : Props.radius;
+        private protected override float BaseRadius => Props.radius;
+        private protected override Color PreviewColor => new(0.58f, 0.88f, 1f);
+        private protected override NeiyuFlowerArrayPhase WarmupPhase => NeiyuFlowerArrayPhase.PrayerWarmup;
         private int Duration => CultivationService.AbilityValues(parent.pawn, parent.def)?.durationTicks is >= 0 and var value ? value : Props.buffDurationTicks;
 
         public override bool ShouldHideGizmo
@@ -414,6 +415,8 @@ namespace MiliraXian.Characters.Neiyu
 
         public override void Apply(LocalTargetInfo target, LocalTargetInfo dest)
         {
+            int? warmupStart = WarmupStartTick;
+            EndWarmupVisual();
             if (NeiyuPowerBalance.AbilitiesDisabled)
             {
                 return;
@@ -429,20 +432,13 @@ namespace MiliraXian.Characters.Neiyu
             }
 
             IntVec3 center = target.Cell;
-            bool usingUnityVfx = MiliraXian.Characters.Common.CharacterUnityVfxRuntime.TryPlayWorld(
-                MiliraXian.Characters.Common.CharacterUnityVfxKind.NeiyuFlowerCircle,
-                map,
-                center,
-                Mathf.Max(0.1f, Props.areaFleckScale),
-                66);
-            if (!usingUnityVfx)
-            {
-                NeiyuFlowerSwordSkillUtility.PlayEffecterAt(map, center, Props.areaEffecterDefName, 1f);
-                NeiyuFlowerSwordSkillUtility.PlayFleckAt(map, center, Props.areaFleckDefName, Props.areaFleckScale);
-            }
-
+            float radius = Radius;
+            int now = Find.TickManager.TicksGame;
+            int seed = caster.thingIDNumber ^ (warmupStart ?? now);
+            NeiyuFlowerArrayEmitter.Play(map, NeiyuVisualDefOf.MX_NY_PrayerBloom, VfxAnchor.At(center),
+                NeiyuFlowerArrayPhase.PrayerBloom, radius, seed, now);
             int affected = 0;
-            HashSet<Pawn> pawns = NeiyuFlowerSwordSkillUtility.CollectPawnsInRadius(map, center, Radius);
+            HashSet<Pawn> pawns = NeiyuFlowerSwordSkillUtility.CollectPawnsInRadius(map, center, radius);
             foreach (Pawn pawn in pawns)
             {
                 if (!Props.includeCaster && pawn == caster)
@@ -468,18 +464,9 @@ namespace MiliraXian.Characters.Neiyu
             {
                 Messages.Message("MX_NL_NoValidAllyInRange".Translate(), caster, MessageTypeDefOf.RejectInput);
             }
-            map.GetComponent<NeiyuCombatMapComponent>().AddCultivationField(caster, center, Radius, healing: true);
         }
 
-        public override void DrawEffectPreview(LocalTargetInfo target)
-        {
-            if (!target.IsValid)
-            {
-                return;
-            }
-
-            GenDraw.DrawRadiusRing(target.Cell, Radius, Color.green);
-        }
+        internal void BlessCaster() => ApplyBlessToPawn(parent.pawn, parent.pawn, Duration);
 
         private void ApplyBlessToPawn(Pawn caster, Pawn pawn, int durationTicks)
         {
@@ -507,14 +494,15 @@ namespace MiliraXian.Characters.Neiyu
 
             if (!NeiyuPowerBalance.AbilitiesDisabled)
             {
-                float healed = NeiyuFlowerSwordSkillUtility.HealAllInjuries(pawn);
-                CultivationService.State(caster)?.NotifyHealing(healed);
+                NeiyuFlowerSwordSkillUtility.HealAllInjuries(pawn);
             }
 
             if (Props.moodThought != null && pawn.needs != null && pawn.needs.mood != null)
             {
                 pawn.needs.mood.thoughts.memories.TryGainMemoryFast(Props.moodThought);
             }
+            NeiyuFlowerArrayEmitter.PlayRecipient(pawn, NeiyuFlowerArrayPhase.Blessed,
+                caster.thingIDNumber, Find.TickManager.TicksGame);
         }
 
         private static bool IsMechanoid(Pawn pawn)
@@ -529,9 +517,6 @@ namespace MiliraXian.Characters.Neiyu
         public float radius = 10f;
         public float severeFoodPoisoningSeverity = 0.25f;
         public float berserkChance = 0.10f;
-        public string areaEffecterDefName = "MXNL_ForFeatherCastingCircle";
-        public string areaFleckDefName = "MXNL_ForFeatherCircle";
-        public float areaFleckScale = 1f;
 
         public CompProperties_AbilityNeiyuFlowerToxinField()
         {
@@ -539,11 +524,13 @@ namespace MiliraXian.Characters.Neiyu
         }
     }
 
-    public class CompAbilityEffect_NeiyuFlowerToxinField : CompAbilityEffect
+    public class CompAbilityEffect_NeiyuFlowerToxinField : CompAbilityEffect_NeiyuFlowerArray
     {
         private new CompProperties_AbilityNeiyuFlowerToxinField Props => (CompProperties_AbilityNeiyuFlowerToxinField)props;
 
-        private float Radius => CultivationService.AbilityValues(parent.pawn, parent.def)?.radius is >= 0f and var value ? value : Props.radius;
+        private protected override float BaseRadius => Props.radius;
+        private protected override Color PreviewColor => new(0.77f, 0.58f, 1f);
+        private protected override NeiyuFlowerArrayPhase WarmupPhase => NeiyuFlowerArrayPhase.ToxinWarmup;
 
         public override bool ShouldHideGizmo
         {
@@ -575,6 +562,8 @@ namespace MiliraXian.Characters.Neiyu
 
         public override void Apply(LocalTargetInfo target, LocalTargetInfo dest)
         {
+            int? warmupStart = WarmupStartTick;
+            EndWarmupVisual();
             if (NeiyuPowerBalance.AbilitiesDisabled)
             {
                 return;
@@ -590,20 +579,12 @@ namespace MiliraXian.Characters.Neiyu
             }
 
             IntVec3 center = target.Cell;
-            bool usingUnityVfx = MiliraXian.Characters.Common.CharacterUnityVfxRuntime.TryPlayWorld(
-                MiliraXian.Characters.Common.CharacterUnityVfxKind.NeiyuFlowerCircle,
-                map,
-                center,
-                Mathf.Max(0.1f, Props.areaFleckScale),
-                66);
-            if (!usingUnityVfx)
-            {
-                NeiyuFlowerSwordSkillUtility.PlayEffecterAt(map, center, Props.areaEffecterDefName, 1f);
-                NeiyuFlowerSwordSkillUtility.PlayFleckAt(map, center, Props.areaFleckDefName, Props.areaFleckScale);
-            }
-
+            float radius = Radius;
+            int now = Find.TickManager.TicksGame;
+            NeiyuFlowerArrayEmitter.Play(map, NeiyuVisualDefOf.MX_NY_ToxinBloom, VfxAnchor.At(center),
+                NeiyuFlowerArrayPhase.ToxinBloom, radius, caster.thingIDNumber ^ (warmupStart ?? now), now);
             int affected = 0;
-            HashSet<Pawn> pawns = NeiyuFlowerSwordSkillUtility.CollectPawnsInRadius(map, center, Radius);
+            HashSet<Pawn> pawns = NeiyuFlowerSwordSkillUtility.CollectPawnsInRadius(map, center, radius);
             foreach (Pawn pawn in pawns)
             {
                 if (!NeiyuFlowerSwordSkillUtility.IsHostile(caster, pawn))
@@ -611,7 +592,9 @@ namespace MiliraXian.Characters.Neiyu
                     continue;
                 }
 
-                ApplyToxin(pawn, Props.severeFoodPoisoningSeverity, Props.berserkChance);
+                bool berserk = ApplyToxin(pawn, Props.severeFoodPoisoningSeverity, Props.berserkChance);
+                NeiyuFlowerArrayPhase phase = berserk ? NeiyuFlowerArrayPhase.Berserk : NeiyuFlowerArrayPhase.Poisoned;
+                NeiyuFlowerArrayEmitter.PlayRecipient(pawn, phase, caster.thingIDNumber, now);
 
                 affected++;
             }
@@ -620,25 +603,13 @@ namespace MiliraXian.Characters.Neiyu
             {
                 Messages.Message("MX_NL_NoHostileInRange".Translate(), caster, MessageTypeDefOf.RejectInput);
             }
-            map.GetComponent<NeiyuCombatMapComponent>().AddCultivationField(caster, center, Radius, false,
-                pawns.Where(p => p.HostileTo(caster)), Props.severeFoodPoisoningSeverity, Props.berserkChance);
         }
 
-        public override void DrawEffectPreview(LocalTargetInfo target)
-        {
-            if (!target.IsValid)
-            {
-                return;
-            }
-
-            GenDraw.DrawRadiusRing(target.Cell, Radius, Color.magenta);
-        }
-
-        internal static void ApplyToxin(Pawn pawn, float targetSeverity, float berserkChance)
+        private static bool ApplyToxin(Pawn pawn, float targetSeverity, float berserkChance)
         {
             ApplyFoodPoisoningSevere(pawn, targetSeverity);
-            if (pawn.mindState?.mentalStateHandler != null && Rand.Chance(berserkChance))
-                pawn.mindState.mentalStateHandler.TryStartMentalState(MentalStateDefOf.Berserk,
+            return pawn.mindState?.mentalStateHandler is { } handler && Rand.Chance(berserkChance) &&
+                handler.TryStartMentalState(MentalStateDefOf.Berserk,
                     "MX_NL_FlowerToxinMentalStateReason".Translate().ToString(), false, false, false, null, false, false, false);
         }
 
@@ -678,25 +649,12 @@ namespace MiliraXian.Characters.Neiyu
         public int ascendVisualTicks = 8;
         public int descendVisualTicks = 16;
         public int ascentPulseIntervalTicks = 2;
-        public int warningPulseIntervalTicks = 3;
         public int descendPulseIntervalTicks = 2;
         public bool lockCasterDuringSkyfall = true;
-        public string warningEffectDefName = "Skip_EntryNoDelay";
-        public string warningFleckDefName = "PsycastAreaEffect";
-        public float warningFleckScale = 1.1f;
-        public string effectBDefName = "ImpactSmallDustCloud";
-        public string effectCDefName = "Skip_ExitNoDelay";
-        public string launchFleckDefName = "PsycastSkipFlashEntry";
-        public string landFleckDefName = "ExplosionFlash";
         public float launchWeaponScale = 2f;
         public float landWeaponScale = 2.6f;
         public float launchWeaponAngle = 90f;
         public float landWeaponAngle = -90f;
-        public string takeoffGroundEffectDefName = "MXNL_Effecter_Skyfall_FlyBeginGround";
-        public string ascentTrailFleckDefName = "MXNL_Skyfall_FlyBegin_F";
-        public float ascentTrailFleckScale = 3.2f;
-        public float ascentTrailOffsetX = 0f;
-        public float ascentTrailOffsetZ = 8f;
         public string impactSoundDefName = "Thunder_OnMap";
         public float landingScreenShake = 0.16f;
         public int landingScreenShakeTicks = 20;
@@ -712,6 +670,8 @@ namespace MiliraXian.Characters.Neiyu
 
     public class CompAbilityEffect_NeiyuSwordSkyfall : CompAbilityEffect
     {
+        public override bool CanCast => !NeiyuPowerBalance.AbilitiesDisabled && !ShouldHideGizmo;
+
         private enum SkyfallStage
         {
             None,
@@ -738,6 +698,10 @@ namespace MiliraXian.Characters.Neiyu
         private int stageStartTick = -1;
         private int stageEndTick = -1;
         private int lastPulseTick = -99999;
+        private Stance_Warmup visualStance;
+        private Map visualMap;
+        private VfxEmitterHandle groundVisual;
+        private VfxEmitterHandle flightVisual;
 
         public override bool ShouldHideGizmo
         {
@@ -821,6 +785,8 @@ namespace MiliraXian.Characters.Neiyu
             Scribe_Values.Look(ref stageEndTick, "mxnl_skyfall_stageEndTick", -1);
             Scribe_Values.Look(ref lastPulseTick, "mxnl_skyfall_lastPulseTick", -99999);
             stage = (SkyfallStage)stageInt;
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+                LongEventHandler.ExecuteWhenFinished(RestoreVisuals);
         }
 
         public override void Apply(LocalTargetInfo target, LocalTargetInfo dest)
@@ -851,7 +817,7 @@ namespace MiliraXian.Characters.Neiyu
 
             landingCell = FindLandingCell(map, targetCell, caster);
             BeginStage(SkyfallStage.Ascending, Props.ascendVisualTicks);
-            NeiyuSkyfallVisualTracker.BeginAscent(caster, stageStartTick, stageEndTick);
+            ShowStageVisuals(caster, map);
 
             if (Props.lockCasterDuringSkyfall && caster.stances != null && caster.stances.stunner != null)
             {
@@ -859,22 +825,6 @@ namespace MiliraXian.Characters.Neiyu
                 caster.stances.stunner.StunFor(lockTicks, caster, addBattleLog: false, showMote: false);
             }
 
-            bool usingUnityTakeoff = MiliraXian.Characters.Common.CharacterUnityVfxRuntime.TryPlayWorld(
-                MiliraXian.Characters.Common.CharacterUnityVfxKind.NeiyuSkyfallTakeoff,
-                map,
-                originCell,
-                1f,
-                Mathf.Max(16, Props.ascendVisualTicks + 12));
-            if (!usingUnityTakeoff)
-            {
-                NeiyuFlowerSwordSkillUtility.PlayEffecterAt(map, originCell, Props.takeoffGroundEffectDefName, 1f);
-                if (!Props.ascentTrailFleckDefName.NullOrEmpty())
-                {
-                    Vector3 originPos = originCell.ToVector3Shifted();
-                    Vector3 trailPos = originPos + new Vector3(Props.ascentTrailOffsetX, 0f, Props.ascentTrailOffsetZ);
-                    NeiyuFlowerSwordSkillUtility.PlayFleckAt(map, trailPos, Props.ascentTrailFleckDefName, Props.ascentTrailFleckScale);
-                }
-            }
             NeiyuWeaponVisualHooks.Notify(caster, "SwordSkyfall_TakeoffTipUp", originCell, Props.launchWeaponScale, Props.launchWeaponAngle);
         }
 
@@ -884,7 +834,7 @@ namespace MiliraXian.Characters.Neiyu
 
             if (NeiyuPowerBalance.AbilitiesDisabled)
             {
-                if (stage != SkyfallStage.None)
+                if (stage != SkyfallStage.None || visualStance != null)
                 {
                     ClearStage();
                 }
@@ -893,6 +843,7 @@ namespace MiliraXian.Characters.Neiyu
 
             if (stage == SkyfallStage.None)
             {
+                UpdateWarmupVisual();
                 return;
             }
 
@@ -905,6 +856,17 @@ namespace MiliraXian.Characters.Neiyu
             }
 
             int now = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            if (caster.Spawned)
+            {
+                if (visualMap != map)
+                    ShowStageVisuals(caster, map);
+                groundVisual.Host?.Maintain(groundVisual);
+                flightVisual.Host?.Maintain(flightVisual);
+            }
+            else if (visualMap != null)
+            {
+                ClearVisuals();
+            }
 
             switch (stage)
             {
@@ -930,6 +892,88 @@ namespace MiliraXian.Characters.Neiyu
             GenDraw.DrawRadiusRing(target.Cell, CurrentRadius, Color.red);
         }
 
+        private void RestoreVisuals()
+        {
+            Pawn caster = parent.pawn;
+            if (!caster.Spawned || NeiyuPowerBalance.AbilitiesDisabled)
+                return;
+
+            if (stage == SkyfallStage.None)
+                UpdateWarmupVisual();
+            else if (originCell.IsValid && landingCell.IsValid && Find.TickManager.TicksGame < stageEndTick)
+                ShowStageVisuals(caster, caster.Map);
+        }
+
+        private void UpdateWarmupVisual()
+        {
+            Pawn caster = parent.pawn;
+            if (!caster.Spawned || parent.verb.WarmupStance is not { } stance)
+            {
+                if (visualStance != null) ClearVisuals();
+                return;
+            }
+
+            if (visualStance != stance || visualMap != caster.Map)
+            {
+                ClearVisuals();
+                visualStance = stance;
+                visualMap = caster.Map;
+                groundVisual = NeiyuSkyfallEmitter.Play(visualMap, VfxAnchor.Follow(caster), NeiyuSkyfallEffect.Warmup, 1.25f,
+                    caster.thingIDNumber ^ stance.startedTick, stance.startedTick, Find.TickManager.TicksGame + stance.ticksLeft + 1);
+                if (caster.CurJob?.ability == parent)
+                    caster.jobs.curDriver?.AddFinishAction(_ =>
+                    {
+                        if (visualStance == stance) ClearVisuals();
+                    });
+            }
+            groundVisual.Host?.Maintain(groundVisual);
+        }
+
+        private void ShowStageVisuals(Pawn caster, Map map)
+        {
+            ClearVisuals();
+            if (!caster.Spawned)
+                return;
+
+            visualMap = map;
+            int seed = unchecked(caster.thingIDNumber * 397) ^ stageStartTick;
+            if (stage == SkyfallStage.Ascending)
+            {
+                NeiyuSkyfallVisualTracker.BeginAscent(caster, stageStartTick, stageEndTick);
+                groundVisual = NeiyuSkyfallEmitter.Play(map, VfxAnchor.At(originCell), NeiyuSkyfallEffect.Takeoff, 1.65f,
+                    seed, stageStartTick, stageEndTick);
+                flightVisual = NeiyuSkyfallEmitter.Play(map, VfxAnchor.Follow(caster), NeiyuSkyfallEffect.Ascent, 0f,
+                    seed, stageStartTick, stageEndTick);
+                return;
+            }
+
+            bool descending = stage == SkyfallStage.Descending;
+            int warningStart = descending ? stageStartTick - Mathf.Max(1, Props.warningDelayTicks) : stageStartTick;
+            int warningEnd = descending ? stageEndTick : stageEndTick + Mathf.Max(1, Props.descendVisualTicks);
+            groundVisual = NeiyuSkyfallEmitter.Play(map, VfxAnchor.At(landingCell), NeiyuSkyfallEffect.Warning, ImpactRadius,
+                unchecked(caster.thingIDNumber * 397) ^ warningStart, warningStart, warningEnd);
+            if (descending)
+            {
+                NeiyuSkyfallVisualTracker.BeginDescending(caster, stageStartTick, stageEndTick);
+                flightVisual = NeiyuSkyfallEmitter.Play(map, VfxAnchor.Follow(caster), NeiyuSkyfallEffect.Dive, 0f,
+                    seed, stageStartTick, stageEndTick);
+            }
+            else
+            {
+                NeiyuSkyfallVisualTracker.BeginWarning(caster, stageStartTick, stageEndTick);
+            }
+        }
+
+        private void ClearVisuals()
+        {
+            groundVisual.Host?.Destroy(groundVisual);
+            flightVisual.Host?.Destroy(flightVisual);
+            groundVisual = default;
+            flightVisual = default;
+            visualStance = null;
+            visualMap = null;
+        }
+
         private void TickAscending(Pawn caster, Map map, int now)
         {
             int interval = Mathf.Max(1, Props.ascentPulseIntervalTicks);
@@ -943,51 +987,16 @@ namespace MiliraXian.Characters.Neiyu
             if (now >= stageEndTick)
             {
                 BeginStage(SkyfallStage.Warning, Props.warningDelayTicks);
-                NeiyuSkyfallVisualTracker.BeginWarning(caster, stageStartTick, stageEndTick);
-                bool usingUnityWarning = MiliraXian.Characters.Common.CharacterUnityVfxRuntime.TryPlayWorld(
-                    MiliraXian.Characters.Common.CharacterUnityVfxKind.NeiyuSkyfallWarning,
-                    map,
-                    landingCell,
-                    Mathf.Max(0.1f, ImpactRadius / 3f),
-                    Mathf.Max(1, Props.warningDelayTicks));
-                if (!usingUnityWarning)
-                {
-                    NeiyuFlowerSwordSkillUtility.PlayEffecterAt(map, landingCell, Props.warningEffectDefName, 1f);
-                    NeiyuFlowerSwordSkillUtility.PlayFleckAt(map, landingCell, Props.warningFleckDefName, Props.warningFleckScale);
-                }
+                ShowStageVisuals(caster, map);
                 NeiyuWeaponVisualHooks.Notify(caster, "SwordSkyfall_TargetWarning", landingCell, Props.landWeaponScale, Props.landWeaponAngle);
             }
         }
 
         private void TickWarning(Pawn caster, Map map, int now)
         {
-            int interval = Mathf.Max(1, Props.warningPulseIntervalTicks);
-            if (now - lastPulseTick >= interval)
-            {
-                if (!MiliraXian.Characters.Common.CharacterUnityVfxRuntime.IsAvailable(
-                        MiliraXian.Characters.Common.CharacterUnityVfxKind.NeiyuSkyfallWarning))
-                {
-                    float pulse = 0.95f + 0.55f * Mathf.Abs(Mathf.Sin((now - stageStartTick) * 0.35f));
-                    NeiyuFlowerSwordSkillUtility.PlayFleckAt(map, landingCell, Props.warningFleckDefName, Props.warningFleckScale * pulse);
-                    if ((now - stageStartTick) % (interval * 2) == 0)
-                    {
-                        NeiyuFlowerSwordSkillUtility.PlayEffecterAt(map, landingCell, Props.warningEffectDefName, 1f);
-                    }
-                }
-                lastPulseTick = now;
-            }
-
             if (now >= stageEndTick)
             {
                 BeginStage(SkyfallStage.Descending, Props.descendVisualTicks);
-                NeiyuSkyfallVisualTracker.BeginDescending(caster, stageStartTick, stageEndTick);
-                MiliraXian.Characters.Common.CharacterUnityVfxRuntime.TryPlayWorld(
-                    MiliraXian.Characters.Common.CharacterUnityVfxKind.NeiyuSkyfallImpact,
-                    map,
-                    landingCell,
-                    Mathf.Max(0.1f, ImpactRadius / 3f),
-                    Mathf.Max(1, Props.descendVisualTicks + 30));
-
                 IntVec3 dropCell = FindLandingCell(map, landingCell, caster);
                 if (caster.Spawned && caster.MapHeld == map && dropCell.IsValid && dropCell.InBounds(map) && dropCell != caster.Position)
                 {
@@ -995,6 +1004,7 @@ namespace MiliraXian.Characters.Neiyu
                     caster.Notify_Teleported();
                 }
                 landingCell = dropCell;
+                ShowStageVisuals(caster, map);
             }
         }
 
@@ -1004,12 +1014,6 @@ namespace MiliraXian.Characters.Neiyu
             if (now - lastPulseTick >= interval)
             {
                 float progress = StageProgress(now);
-                if (!MiliraXian.Characters.Common.CharacterUnityVfxRuntime.IsAvailable(
-                        MiliraXian.Characters.Common.CharacterUnityVfxKind.NeiyuSkyfallImpact))
-                {
-                    float scale = Mathf.Lerp(1.6f, 0.95f, progress);
-                    NeiyuFlowerSwordSkillUtility.PlayFleckAt(map, landingCell, Props.landFleckDefName, scale);
-                }
                 NeiyuWeaponVisualHooks.Notify(caster, "SwordSkyfall_DescendLoop", landingCell, Mathf.Lerp(Props.landWeaponScale + 0.5f, Props.landWeaponScale, progress), Props.landWeaponAngle);
                 lastPulseTick = now;
             }
@@ -1043,6 +1047,7 @@ namespace MiliraXian.Characters.Neiyu
 
         private void ClearStage()
         {
+            ClearVisuals();
             Pawn caster = parent != null ? parent.pawn : null;
             if (caster != null)
             {
@@ -1088,9 +1093,9 @@ namespace MiliraXian.Characters.Neiyu
 
         private void DoImpact(Pawn caster, Map map, IntVec3 center)
         {
-            NeiyuFlowerSwordSkillUtility.PlayEffecterAt(map, center, Props.effectBDefName, 1f);
-            NeiyuFlowerSwordSkillUtility.PlayFleckAt(map, center, Props.landFleckDefName, 1.4f);
-            NeiyuFlowerSwordSkillUtility.PlayEffecterAt(map, center, Props.effectCDefName, 1f);
+            int now = Find.TickManager.TicksGame;
+            NeiyuSkyfallEmitter.Play(map, VfxAnchor.At(center), NeiyuSkyfallEffect.Impact, ImpactRadius,
+                unchecked(caster.thingIDNumber * 397) ^ now, now, now + 46);
             NeiyuWeaponVisualHooks.Notify(caster, "SwordSkyfall_LandTipDown", center, Props.landWeaponScale, Props.landWeaponAngle);
 
             if (!Props.impactSoundDefName.NullOrEmpty())
@@ -1152,12 +1157,6 @@ namespace MiliraXian.Characters.Neiyu
                     NeiyuFlowerSwordSkillUtility.TrySetHediffDuration(v, ImpactDuration);
                 }
             }
-            if (CultivationService.State(caster)?.Has(CultivationEffect.SkyfallEcho) == true)
-            {
-                var echo = Hediff_NeiyuCultivation.Definition(CultivationEffect.SkyfallEcho);
-                NeiyuCombatMapComponent.CultivationSplash(caster, map, center, echo.secondary,
-                    ImpactDamage * echo.value, damageDef, Props.impactArmorPen);
-            }
         }
     }
     public class CompProperties_AbilityNeiyuSwordExecution : CompProperties_AbilityEffect
@@ -1166,11 +1165,6 @@ namespace MiliraXian.Characters.Neiyu
         public ThingDef flyerDef;
         public int backstepCells = 2;
         public int dashDamage = 320;
-        public string effectADefName = "Skip_EntryNoDelay";
-        public string effectBDefName = "ImpactSmallDustCloud";
-        public string effectCDefName = "Skip_ExitNoDelay";
-        public string launchFleckDefName = "PsycastSkipFlashEntry";
-        public string hitFleckDefName = "ExplosionFlash";
         public float backstepWeaponScale = 1.8f;
         public float backstepWeaponAngle = 180f;
         public float dashWeaponScale = 2.4f;
@@ -1186,6 +1180,12 @@ namespace MiliraXian.Characters.Neiyu
 
     public class CompAbilityEffect_NeiyuSwordExecution : CompAbilityEffect
     {
+        public override bool CanCast => !NeiyuPowerBalance.AbilitiesDisabled && !ShouldHideGizmo;
+
+        private Stance_Warmup visualStance;
+        private VfxEmitterHandle warmupVisual;
+        private int warmupDurationTicks;
+
         private new CompProperties_AbilityNeiyuSwordExecution Props => (CompProperties_AbilityNeiyuSwordExecution)props;
 
         public override bool ShouldHideGizmo
@@ -1259,8 +1259,71 @@ namespace MiliraXian.Characters.Neiyu
             return base.Valid(target, throwMessages);
         }
 
+        public override void CompTick()
+        {
+            base.CompTick();
+            UpdateWarmupVisual();
+        }
+
+        public override void PostExposeData()
+        {
+            base.PostExposeData();
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+                LongEventHandler.ExecuteWhenFinished(UpdateWarmupVisual);
+        }
+
+        private void UpdateWarmupVisual()
+        {
+            Pawn caster = parent.pawn;
+            if (parent.verb.WarmupStance is not { } stance
+                || stance.focusTarg.Pawn is not { Spawned: true, Dead: false } victim
+                || caster.Map != victim.Map || NeiyuPowerBalance.AbilitiesDisabled
+                || !NeiyuFlowerSwordSkillUtility.HasRequiredWeapon(caster, Props.requiredWeapon))
+            {
+                if (visualStance != null)
+                    EndWarmupVisual();
+                return;
+            }
+
+            Map map = caster.Map;
+            Vector3 direction = AimDirection(caster, victim.DrawPos);
+            if (visualStance != stance || (warmupVisual.Host is { } host && host.Map != map))
+            {
+                EndWarmupVisual();
+                visualStance = stance;
+                // Stun stops ticksLeft. Read the same adjusted duration the verb used to create the stance.
+                int nominalTicks = (parent.verb.WarmupTime * caster.GetStatValue(StatDefOf.AimingDelayFactor)).SecondsToTicks();
+                warmupDurationTicks = Mathf.Max(1, Mathf.Max(nominalTicks, stance.ticksLeft));
+                warmupVisual = NeiyuBeheadingEmitter.Play(map, NeiyuVisualDefOf.MX_NY_BeheadingWarmup,
+                    VfxAnchor.Follow(caster), NeiyuBeheadingPhase.Warmup, direction, 1.65f, 1.05f,
+                    stance.startedTick, caster.thingIDNumber ^ stance.startedTick);
+                if (caster.CurJob?.ability == parent)
+                    caster.jobs.curDriver?.AddFinishAction(_ =>
+                    {
+                        if (visualStance == stance)
+                            EndWarmupVisual();
+                    });
+            }
+
+            if (warmupVisual.Host is { } visualHost
+                && visualHost.TryGetEmitter(warmupVisual, out NeiyuBeheadingEmitter visual))
+            {
+                visual.Direction = direction;
+                visual.WarmupProgress = Mathf.Clamp01(1f - (float)stance.ticksLeft / warmupDurationTicks);
+                visualHost.Maintain(warmupVisual);
+            }
+        }
+
+        private void EndWarmupVisual()
+        {
+            warmupVisual.Host?.Destroy(warmupVisual);
+            warmupVisual = default;
+            visualStance = null;
+        }
+
         public override void Apply(LocalTargetInfo target, LocalTargetInfo dest)
         {
+            EndWarmupVisual();
             if (NeiyuPowerBalance.AbilitiesDisabled)
             {
                 return;
@@ -1285,8 +1348,6 @@ namespace MiliraXian.Characters.Neiyu
                 caster.Notify_Teleported();
             }
 
-            NeiyuFlowerSwordSkillUtility.PlayEffecterAt(map, caster.Position, Props.effectADefName, 1f);
-            NeiyuFlowerSwordSkillUtility.PlayFleckAt(map, caster.Position, Props.launchFleckDefName, 1f);
             NeiyuWeaponVisualHooks.Notify(caster, "SwordExecute_BackstepTipAway", caster.Position, Props.backstepWeaponScale, Props.backstepWeaponAngle);
 
             ExecuteDash(caster, victim, map, target);
@@ -1302,11 +1363,14 @@ namespace MiliraXian.Characters.Neiyu
             IntVec3 landingCell = FindLandingCell(caster, victim, map);
             if (landingCell.IsValid && landingCell != caster.Position)
             {
-                for (int index = 1; index <= 3; index++)
-                {
-                    Vector3 trailPos = Vector3.Lerp(caster.DrawPos, landingCell.ToVector3Shifted(), index / 3f);
-                    NeiyuFlowerSwordSkillUtility.PlayFleckAt(map, trailPos, Props.launchFleckDefName, Mathf.Lerp(0.4f, 0.9f, index / 3f));
-                }
+                Vector3 start = caster.Position.ToVector3Shifted();
+                Vector3 end = landingCell.ToVector3Shifted();
+                Vector3 route = end - start;
+                float distance = route.magnitude;
+                int now = Find.TickManager.TicksGame;
+                NeiyuBeheadingEmitter.Play(map, NeiyuVisualDefOf.MX_NY_BeheadingDash, VfxAnchor.At((start + end) * 0.5f),
+                    NeiyuBeheadingPhase.Dash, route / distance, distance * 0.5f + 0.38f, 0.94f,
+                    now, caster.thingIDNumber ^ now);
 
                 caster.Position = landingCell;
                 caster.Notify_Teleported();
@@ -1326,45 +1390,73 @@ namespace MiliraXian.Characters.Neiyu
             }
 
             IntVec3 hitCell = victim.Position;
-            NeiyuFlowerSwordSkillUtility.PlayEffecterAt(map, hitCell, Props.effectBDefName, 1f);
-            NeiyuFlowerSwordSkillUtility.PlayFleckAt(map, hitCell, Props.hitFleckDefName, 1.2f);
             NeiyuWeaponVisualHooks.Notify(caster, "SwordExecute_DashTipForward", hitCell, Props.dashWeaponScale, Props.dashWeaponAngle);
 
+            bool drawImpact = caster.Spawned && victim.Spawned && victim.Map == map;
+            Vector3 impact = default;
+            Vector3 headOffset = default;
+            Vector3 forward = default;
             if (caster.Spawned && victim.Spawned)
             {
+                if (drawImpact)
+                {
+                    impact = victim.DrawPos;
+                    forward = AimDirection(caster, impact);
+                    if (victim.RaceProps.Humanlike && victim.story?.bodyType != null
+                        && victim.GetPosture() == PawnPosture.Standing && !victim.Crawling)
+                        headOffset = victim.Drawer.renderer.BaseHeadOffsetAt(victim.Rotation) * 0.72f;
+                }
                 caster.rotationTracker?.Face(victim.DrawPos);
                 caster.Drawer.Notify_MeleeAttackOn(victim);
             }
 
-            DecapitateTarget(caster, victim);
+            NeiyuBeheadingPhase? phase = DecapitateTarget(caster, victim);
+            if (drawImpact && phase is { } outcome)
+            {
+                if (outcome == NeiyuBeheadingPhase.HeadCut)
+                    impact += headOffset;
+                int now = Find.TickManager.TicksGame;
+                Vector3 across = new(-forward.z, 0f, forward.x);
+                NeiyuBeheadingEmitter.Play(map, NeiyuVisualDefOf.MX_NY_BeheadingImpact, VfxAnchor.At(impact),
+                    outcome, across, 2.75f, 2.40f, now, victim.thingIDNumber ^ caster.thingIDNumber ^ now);
+            }
 
-            NeiyuFlowerSwordSkillUtility.PlayEffecterAt(map, hitCell, Props.effectCDefName, 1f);
             NeiyuWeaponVisualHooks.Notify(caster, "SwordExecute_UppercutSlash", hitCell, Props.uppercutWeaponScale, Props.uppercutWeaponAngle);
         }
 
-        private void DecapitateTarget(Pawn caster, Pawn victim)
+        private static Vector3 AimDirection(Pawn caster, Vector3 point)
+        {
+            Vector3 direction = point - caster.DrawPos;
+            direction.y = 0f;
+            return direction.sqrMagnitude > 0.001f ? direction.normalized : caster.Rotation.FacingCell.ToVector3();
+        }
+
+        private NeiyuBeheadingPhase? DecapitateTarget(Pawn caster, Pawn victim)
         {
             if (victim == null || victim.health == null || victim.health.hediffSet == null)
             {
-                return;
+                return null;
             }
 
-            if (NeiyuPowerBalance.AbilitiesDisabled) return;
+            if (NeiyuPowerBalance.AbilitiesDisabled) return null;
 
-            bool headRemoved = false;
             BodyPartRecord head = victim.health.hediffSet.GetNotMissingParts().FirstOrDefault(p => p.def == BodyPartDefOf.Head);
             if (head != null)
             {
                 victim.health.AddHediff(HediffDefOf.MissingBodyPart, head);
-                headRemoved = true;
+                return NeiyuBeheadingPhase.HeadCut;
             }
 
-            if (!headRemoved && !victim.Dead && Props.dashDamage > 0)
+            if (!victim.Dead && Props.dashDamage > 0)
             {
-                // Headless bodies use the same unavoidable execution event as
-                // posture breaks, rather than a dodgeable ordinary damage packet.
-                NeiyuSwordCombat.Execute(caster, victim);
+                int amount = CultivationService.AbilityValues(caster, parent.def)?.headlessDamage ?? Props.dashDamage;
+                DamageInfo hit = new(DamageDefOf.Cut, amount, 0f, -1f, caster);
+                hit.SetIgnoreArmor(true);
+                victim.TakeDamage(hit);
+                return NeiyuBeheadingPhase.BodyHit;
             }
+
+            return null;
         }
 
         private IntVec3 FindLandingCell(Pawn caster, Pawn victim, Map map)

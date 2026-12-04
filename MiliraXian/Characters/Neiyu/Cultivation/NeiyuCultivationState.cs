@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text;
 using MiliraXian.Characters.Common.PerkSystem;
 using RimWorld;
 using Verse;
@@ -11,13 +12,43 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
         private int schemaVersion;
         internal bool SuppressInitialGrant;
         private readonly Dictionary<AbilityDef, NeiyuCultivationNodeDef> abilities = new();
-        private readonly Dictionary<AbilityDef, CultivationAbilityValues> abilityProjection = new();
         private readonly Dictionary<ThingDef, CultivationEquipmentBonus> equipment = new();
         public int ShieldBonus { get; private set; }
         public bool Initialized => schemaVersion >= 2;
         public HediffComp_CharacterPerkTree Tree => GetComp<HediffComp_CharacterPerkTree>();
         public HediffComp_PerkEventHandler Events => GetComp<HediffComp_PerkEventHandler>();
         public override bool ShouldRemove => false;
+
+        public override string Description
+        {
+            get
+            {
+                string description = base.Description;
+                if (pawn == null || NeiyuPowerBalance.PassivesDisabled) return description;
+                var text = new StringBuilder(description);
+                if (ShieldBonus > 0) text.AppendLine().Append("MX_Cultivation_ShieldCap".Translate()).Append(" +").Append(ShieldBonus);
+                foreach (var node in CultivationService.Nodes)
+                {
+                    if (node.activeSummary.NullOrEmpty() || !bonuses.TryGetValue(node.effect, out float value)
+                        || !ShowSummary(node.effect)) continue;
+                    text.AppendLine().Append(node.LabelCap).Append("　").AppendFormat(node.activeSummary, value);
+                }
+                return text.ToString();
+            }
+        }
+
+        private bool ShowSummary(CultivationEffect effect) => effect switch
+        {
+            CultivationEffect.SwordFocus => Equipped(NormalHit.Sword) && (focusBuff & FocusBuff.Damage) != 0,
+            CultivationEffect.BowFocus => Equipped(NormalHit.Bow) && (focusBuff & FocusBuff.Damage) != 0,
+            CultivationEffect.ArmorFocus => Equipped(NormalHit.Sword) && (focusBuff & FocusBuff.Penetration) != 0,
+            CultivationEffect.BowCooldown => Equipped(NormalHit.Bow) && bowHasteUntil > Now,
+            CultivationEffect.ParryCounter => counterReady,
+            CultivationEffect.ApparelProtection => WearingNeiyuApparel,
+            CultivationEffect.LastFeather => MXNeiyuShieldUtility.TryGetShieldComp(pawn, out var shield) && shield.LastFeatherBoostActive,
+            CultivationEffect.MoveSpeed or CultivationEffect.SteadyHeart or CultivationEffect.FirstStrike => true,
+            _ => Active(effect)
+        };
 
         public override void PostAdd(DamageInfo? dinfo)
         {
@@ -57,7 +88,6 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
         private void RebuildProjection()
         {
             abilities.Clear();
-            abilityProjection.Clear();
             equipment.Clear();
             bonuses.Clear();
             ShieldBonus = 0;
@@ -65,7 +95,7 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
             foreach (var definition in Tree.LearnedNodes)
             {
                 if (definition is not NeiyuCultivationNodeDef node || Tree.EffectiveNodeLevel(node) <= 0) continue;
-                if (node.IsExtension) { bonuses[node.effect] = node.value * Tree.EffectiveNodeLevel(node); continue; }
+                if (node.IsExtension) { bonuses[node.effect] = node.ValueAt(Tree.EffectiveNodeLevel(node)); continue; }
                 ShieldBonus += node.shieldCharges;
                 if (node.ability != null && (!abilities.TryGetValue(node.ability, out var current) || current.rank < node.rank))
                     abilities[node.ability] = node;
@@ -78,27 +108,13 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
                     bonus.Add(effect);
                 }
             }
-            float armor = Bonus(CultivationEffect.ApparelArmor);
-            if (armor > 0f)
-                foreach (string name in new[] { "MiliraXian_NeiyuNormal", "MiliraXian_NeiyuInner" })
-                {
-                    ThingDef def = DefDatabase<ThingDef>.GetNamed(name);
-                    if (!equipment.TryGetValue(def, out var bonus)) equipment[def] = bonus = new();
-                    bonus.Stats.TryGetValue(StatDefOf.ArmorRating_Sharp, out float current);
-                    bonus.Stats[StatDefOf.ArmorRating_Sharp] = current + armor;
-                }
-            foreach (var pair in abilities)
-            {
-                var values = pair.Value.abilityValues.Copy();
-                if (pair.Key.defName == "MX_Neiyu_Flower_BlessingField") values.radius += Bonus(CultivationEffect.BlessRadius);
-                abilityProjection[pair.Key] = values;
-            }
+            RebuildTrialListeners();
         }
 
         internal CultivationEquipmentBonus EquipmentBonus(ThingDef def) =>
             def != null && equipment.TryGetValue(def, out var bonus) ? bonus : null;
         internal CultivationAbilityValues AbilityValues(AbilityDef def) =>
-            def != null && abilityProjection.TryGetValue(def, out var values) ? values : null;
+            def != null && abilities.TryGetValue(def, out var node) ? node.abilityValues : null;
 
         protected override void AddAdditionalStats(Dictionary<StatDef, float> offsets, Dictionary<StatDef, float> factors)
         {

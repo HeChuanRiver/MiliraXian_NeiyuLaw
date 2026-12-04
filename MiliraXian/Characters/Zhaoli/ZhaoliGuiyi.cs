@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MiliraXian.Characters.Common;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -87,7 +88,7 @@ namespace MiliraXian.Characters.Zhaoli
                 }
             }
 
-            int restoredParts = RestoreMissingParts(targetPawn);
+            int restoredParts = CharacterHealthUtility.RestoreMissingParts(targetPawn);
             int removedHediffs = RemoveNegativeHediffs(targetPawn);
             if (restoredParts + removedHediffs > 0)
             {
@@ -195,24 +196,6 @@ namespace MiliraXian.Characters.Zhaoli
             }
 
             return false;
-        }
-
-        private static int RestoreMissingParts(Pawn pawn)
-        {
-            int restoredParts = 0;
-            for (int i = 0; i < pawn.health.hediffSet.GetMissingPartsCommonAncestors().Count; i++)
-            {
-                Hediff_MissingPart missingPart = pawn.health.hediffSet.GetMissingPartsCommonAncestors()[i];
-                if (missingPart?.Part == null)
-                {
-                    continue;
-                }
-
-                pawn.health.RestorePart(missingPart.Part);
-                restoredParts++;
-            }
-
-            return restoredParts;
         }
 
         private static int RemoveNegativeHediffs(Pawn pawn)

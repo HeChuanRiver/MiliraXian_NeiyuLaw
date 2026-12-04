@@ -7,10 +7,9 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
 {
     // PreActivate is the one vanilla cast commitment point. Existing Ability objects, charges and
     // cooldowns survive upgrades/load; only a new cast receives its authored tier's cooldown.
-    [HarmonyPatch(typeof(Ability), "PreActivate")]
-    internal static class Patch_NeiyuCultivation_CastCooldown
+    internal static class NeiyuCultivationCast
     {
-        private static void Postfix(Ability __instance, LocalTargetInfo? target)
+        internal static void OnCast(Ability __instance, LocalTargetInfo? target)
         {
             if (NeiyuPowerBalance.AbilitiesDisabled || !NeiyuEquipmentUtility.IsNeiyu(__instance.pawn)) return;
             CultivationService.State(__instance.pawn)?.NotifyCast(__instance, target);
@@ -20,6 +19,18 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
             int charges = __instance.RemainingCharges;
             __instance.StartCooldown(values.cooldownTicks);
             __instance.RemainingCharges = charges;
+        }
+    }
+
+    // Existing saves can retain the original vanilla verb instance.
+    [HarmonyPatch(typeof(Verb), nameof(Verb.WarmupTime), MethodType.Getter)]
+    internal static class Patch_NeiyuBarrageWarmup
+    {
+        private static void Postfix(Verb __instance, ref float __result)
+        {
+            if (__instance is Verb_CastAbility { ability: { } ability } && ability.def.defName == "MX_Neiyu_Bow_ArrowBarrage"
+                && CultivationService.AbilityValues(ability.pawn, ability.def) is { warmupSeconds: >= 0 } values)
+                __result = values.warmupSeconds;
         }
     }
 
@@ -57,7 +68,7 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
             {
                 text.AppendLine(__instance.def.description);
                 text.AppendLine();
-                string warmup = __instance.def.verbProperties.warmupTime.ToString("0.##");
+                string warmup = __instance.verb.WarmupTime.ToString("0.##");
                 text.AppendLine("MX_Cultivation_CastTime".Translate("MX_Cultivation_Seconds".Translate(warmup)));
                 var values = CultivationService.AbilityValues(__instance.pawn, __instance.def);
                 float range = __instance.verb.EffectiveRange;
@@ -81,8 +92,16 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
     }
     public sealed class CompAbilityEffect_NeiyuCultivationInfo : CompAbilityEffect
     {
-        public override string ExtraTooltipPart() => NeiyuPowerBalance.AbilitiesDisabled
-            ? NeiyuPowerBalance.AbilitiesDisabledReason
-            : CultivationEffectText.SkillSummary(CultivationService.AbilityValues(parent.pawn, parent.def));
+        public override string ExtraTooltipPart()
+        {
+            if (NeiyuPowerBalance.AbilitiesDisabled) return NeiyuPowerBalance.AbilitiesDisabledReason;
+            var values = CultivationService.AbilityValues(parent.pawn, parent.def);
+            string summary = CultivationEffectText.SkillSummary(values);
+            if (values?.strikeDamage > 0)
+                summary += $"\n雷击间隔 {values.strikeInterval.min / 60f:0.##}～{values.strikeInterval.max / 60f:0.##} 秒，伤害 {values.strikeDamage}，EMP {values.empDamage}。";
+            if (values?.headlessDamage > 0)
+                summary += $"\n无可移除头部时造成 {values.headlessDamage} 点无视护甲伤害。";
+            return summary;
+        }
     }
 }

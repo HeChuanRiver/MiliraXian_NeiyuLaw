@@ -3,7 +3,7 @@
   <MiliraXian.Characters.Mingyuan.MingyuanEmberBookDef>
     <defName>MX_Mingyuan_EmberBook</defName>
     <label>余烬之书</label>
-    <description>查看明渊的成长路线、试炼与已学节点。</description>
+    <description>学习和升级明渊的技能节点，查看试炼进度。</description>
     <iconPath>MiliraXianMingyuan/UI/Ability_AshesOfSelf</iconPath>
     <startingInsight>3</startingInsight>
     <startingAsh>6</startingAsh>
@@ -36,6 +36,7 @@
       <li>MX_Mingyuan_BurningPillar</li>
       <li>MX_Mingyuan_TimeBurn</li>
       <li>MX_Mingyuan_AshesOfSelf</li>
+      <li>MX_Mingyuan_Absorb</li>
     </mainSkills>
   </MiliraXian.Characters.Mingyuan.MingyuanEmberBookDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkCategoryDef>
@@ -61,15 +62,13 @@
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_core</defName>
     <label>初火之心</label>
-    <flavorText>灰烬之下，仍有未熄的初火。</flavorText>
-    <description>明渊的力量根源。由此向数值、机制、技能三条路线展开。</description>
-    <tradeoff>起始节点，无需消耗。</tradeoff>
+    <description>初始已学会。</description>
     <role>起点</role>
     <category>MX_Mingyuan_Ember_Origin</category>
     <nodeId>core</nodeId>
     <effect>Origin</effect>
     <displayOrder>0</displayOrder>
-    <position>(950,142)</position>
+    <position>(950,150)</position>
     <shape>Origin</shape>
     <maxLevel>1</maxLevel>
     <insightCost>0</insightCost>
@@ -82,13 +81,12 @@
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_s1</defName>
     <label>余热淬脉</label>
-    <flavorText>余温沉入血脉，步履仍有残火。</flavorText>
-    <description>战斗中移动速度 +2% / 级，上限 3 级。</description>
-    <tradeoff>仅进入战斗后生效；不修改非战斗工作移动。</tradeoff>
+    <description>征召时，移动速度提高0.1／0.2／0.3格每秒。</description>
     <role>基础数值</role>
     <category>MX_Mingyuan_Ember_Stat</category>
     <nodeId>s1</nodeId>
     <effect>CombatMove</effect>
+    <rankSummary>征召时，移动速度 +{0:0.##} 格/秒。</rankSummary>
     <displayOrder>1</displayOrder>
     <position>(360,350)</position>
     <shape>Minor</shape>
@@ -99,7 +97,11 @@
     <trial>None</trial>
     <iconActive>MiliraXianMingyuan/UI/Ability_AscendantFlameDash</iconActive>
     <anyPrerequisite>true</anyPrerequisite>
-    <value>0.02</value>
+    <ranks>
+      <li><amount>0.1</amount></li>
+      <li><amount>0.2</amount></li>
+      <li><amount>0.3</amount></li>
+    </ranks>
     <prerequisites>
       <li>
         <node>MX_Mingyuan_Ember_core</node>
@@ -108,83 +110,89 @@
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_s2</defName>
-    <label>烬火锻锋</label>
-    <flavorText>刃口冷却之后，火意仍在。</flavorText>
-    <description>近战伤害提高 3% / 级，最高 2 级。</description>
-    <tradeoff>只影响普通近战伤害，不修改主动技能的基础伤害。</tradeoff>
-    <role>近战强化</role>
+    <label>烬火锻峰</label>
+    <description>普通攻击额外施加20／40／100层生命燃烧。</description>
+    <role>普攻叠层</role>
     <category>MX_Mingyuan_Ember_Stat</category>
     <nodeId>s2</nodeId>
-    <effect>MeleeDamage</effect>
+    <effect>AttackLayers</effect>
+    <rankSummary>普通攻击额外施加 {0:0} 层生命燃烧。</rankSummary>
     <displayOrder>2</displayOrder>
-    <position>(245,520)</position>
+    <position>(245,550)</position>
     <shape>Minor</shape>
-    <maxLevel>2</maxLevel>
+    <maxLevel>3</maxLevel>
     <insightCost>1</insightCost>
     <ashCost>2</ashCost>
     <branchInvestment>0</branchInvestment>
     <trial>None</trial>
     <iconActive>MiliraXianMingyuan/UI/Ability_AscendantFlameDash</iconActive>
     <anyPrerequisite>true</anyPrerequisite>
-    <value>0.03</value>
+    <ranks>
+      <li><amount>20</amount></li>
+      <li><amount>40</amount></li>
+      <li><amount>100</amount></li>
+    </ranks>
     <prerequisites>
       <li>
         <node>MX_Mingyuan_Ember_s1</node>
       </li>
     </prerequisites>
-    <statFactors>
-      <MeleeDamageFactor>1.03</MeleeDamageFactor>
-    </statFactors>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_s3</defName>
     <label>凝火定息</label>
-    <flavorText>焰息收束，心神不摇。</flavorText>
-    <description>施放明渊的主动技能后，受到的伤害减少 4% / 级，持续 3 秒，最高 2 级。</description>
-    <tradeoff>重复触发只刷新持续时间；与升焰·护身分别结算。</tradeoff>
+    <description>施放主动技能后，受到的伤害降低5%／10%／15%，持续3秒。再次施放刷新时间。</description>
     <role>施法防护</role>
     <category>MX_Mingyuan_Ember_Stat</category>
     <nodeId>s3</nodeId>
     <effect>CastGuard</effect>
+    <rankSummary>施放主动技能后减伤 {0:0%}，持续 {2:0.#} 秒，再次施放可刷新。</rankSummary>
     <displayOrder>3</displayOrder>
-    <position>(475,520)</position>
+    <position>(475,550)</position>
     <shape>Notable</shape>
-    <maxLevel>2</maxLevel>
+    <maxLevel>3</maxLevel>
     <insightCost>2</insightCost>
     <ashCost>2</ashCost>
     <branchInvestment>0</branchInvestment>
     <trial>None</trial>
     <iconActive>MiliraXianMingyuan/UI/Ability_AscendantFlameDash</iconActive>
     <anyPrerequisite>true</anyPrerequisite>
+    <ranks>
+      <li><amount>0.05</amount></li>
+      <li><amount>0.1</amount></li>
+      <li><amount>0.15</amount></li>
+    </ranks>
     <prerequisites>
       <li>
         <node>MX_Mingyuan_Ember_s1</node>
       </li>
     </prerequisites>
-    <value>0.04</value>
     <durationTicks>180</durationTicks>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_s4</defName>
     <label>护焰回流</label>
-    <flavorText>散去的热，终会循脉而归。</flavorText>
-    <description>自燃转化护焰时，额外恢复 5% 储备 / 级，最高 2 级。</description>
-    <tradeoff>不超过当前储备上限；原本的转化消耗与冷却不变。</tradeoff>
+    <description>用自我燃烧兑换护焰时，每次额外恢复1／2／3点护焰。</description>
     <role>防御续航</role>
     <category>MX_Mingyuan_Ember_Stat</category>
     <nodeId>s4</nodeId>
     <effect>ShieldRecovery</effect>
+    <rankSummary>自我燃烧兑换护焰时，每次额外恢复 {0:0} 点护焰。</rankSummary>
     <displayOrder>4</displayOrder>
-    <position>(245,720)</position>
+    <position>(245,750)</position>
     <shape>Minor</shape>
-    <maxLevel>2</maxLevel>
+    <maxLevel>3</maxLevel>
     <insightCost>2</insightCost>
     <ashCost>3</ashCost>
     <branchInvestment>0</branchInvestment>
     <trial>None</trial>
     <iconActive>MiliraXianMingyuan/UI/Ability_AscendantFlameDash</iconActive>
     <anyPrerequisite>true</anyPrerequisite>
-    <value>0.05</value>
+    <ranks>
+      <li><amount>1</amount></li>
+      <li><amount>2</amount></li>
+      <li><amount>3</amount></li>
+    </ranks>
     <prerequisites>
       <li>
         <node>MX_Mingyuan_Ember_s2</node>
@@ -194,45 +202,43 @@
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_s5</defName>
     <label>燎光敏行</label>
-    <flavorText>火光掠过，锋芒已至。</flavorText>
-    <description>普通近战攻击的冷却时间缩短 2% / 级，最高 2 级。</description>
-    <tradeoff>不作用于主动技能。</tradeoff>
+    <description>每次普通攻击使攻击间隔缩短1%／3%／5%，最多缩短5%／15%／30%。脱战后清空。</description>
     <role>攻击频率</role>
     <category>MX_Mingyuan_Ember_Stat</category>
     <nodeId>s5</nodeId>
-    <effect>MeleeSpeed</effect>
+    <effect>AttackInterval</effect>
+    <rankSummary>每次普通攻击使攻击间隔缩短 {0:0%}，上限 {1:0%}，脱战后清空。</rankSummary>
     <displayOrder>5</displayOrder>
-    <position>(475,720)</position>
+    <position>(475,750)</position>
     <shape>Minor</shape>
-    <maxLevel>2</maxLevel>
+    <maxLevel>3</maxLevel>
     <insightCost>2</insightCost>
     <ashCost>3</ashCost>
     <branchInvestment>0</branchInvestment>
     <trial>None</trial>
     <iconActive>MiliraXianMingyuan/UI/Ability_AscendantFlameDash</iconActive>
     <anyPrerequisite>true</anyPrerequisite>
-    <value>0.02</value>
+    <ranks>
+      <li><amount>0.01</amount><limit>0.05</limit></li>
+      <li><amount>0.03</amount><limit>0.15</limit></li>
+      <li><amount>0.05</amount><limit>0.3</limit></li>
+    </ranks>
     <prerequisites>
       <li>
         <node>MX_Mingyuan_Ember_s3</node>
       </li>
     </prerequisites>
-    <statFactors>
-      <MeleeCooldownFactor>0.98</MeleeCooldownFactor>
-    </statFactors>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_s6</defName>
     <label>残翼轻行</label>
-    <flavorText>残翼未展，余风先行。</flavorText>
-    <description>施放主动技能后，获得 3 秒的移动速度 +6%。</description>
-    <tradeoff>同类增益不叠加，重触发仅刷新持续时间。</tradeoff>
+    <description>施放主动技能后，移动速度提高0.3格每秒，持续20秒。再次施放刷新时间。</description>
     <role>条件机动</role>
     <category>MX_Mingyuan_Ember_Stat</category>
     <nodeId>s6</nodeId>
     <effect>CastMove</effect>
     <displayOrder>6</displayOrder>
-    <position>(245,925)</position>
+    <position>(245,950)</position>
     <shape>Notable</shape>
     <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
@@ -241,8 +247,10 @@
     <trial>Cast</trial>
     <iconActive>MiliraXianMingyuan/UI/Ability_AscendantFlameDash</iconActive>
     <anyPrerequisite>true</anyPrerequisite>
-    <value>0.06</value>
-    <durationTicks>180</durationTicks>
+    <durationTicks>1200</durationTicks>
+    <ranks>
+      <li><amount>0.3</amount></li>
+    </ranks>
     <prerequisites>
       <li>
         <node>MX_Mingyuan_Ember_s4</node>
@@ -252,45 +260,42 @@
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_s7</defName>
     <label>弓焰定准</label>
-    <flavorText>弦上微光，只认远处一点。</flavorText>
-    <description>射击精度提高 3% / 级，最高 2 级。</description>
-    <tradeoff>不改变武器或主动技能的基础伤害与射程。</tradeoff>
+    <description>从尘烬切换到长虹后，10秒内每次射击额外射一箭。冷却30秒。</description>
     <role>远程补足</role>
     <category>MX_Mingyuan_Ember_Stat</category>
     <nodeId>s7</nodeId>
-    <effect>BowAccuracy</effect>
+    <effect>BowDoubleShot</effect>
     <displayOrder>7</displayOrder>
-    <position>(475,925)</position>
+    <position>(475,950)</position>
     <shape>Notable</shape>
-    <maxLevel>2</maxLevel>
+    <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
     <ashCost>4</ashCost>
     <branchInvestment>0</branchInvestment>
     <trial>None</trial>
     <iconActive>MiliraXianMingyuan/UI/Ability_AscendantFlameDash</iconActive>
     <anyPrerequisite>true</anyPrerequisite>
-    <value>0.03</value>
+    <durationTicks>600</durationTicks>
+    <cooldownTicks>1800</cooldownTicks>
+    <ranks>
+      <li><amount>1</amount></li>
+    </ranks>
     <prerequisites>
       <li>
         <node>MX_Mingyuan_Ember_s5</node>
       </li>
     </prerequisites>
-    <statFactors>
-      <ShootingAccuracyPawn>1.03</ShootingAccuracyPawn>
-    </statFactors>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_s8</defName>
     <label>烈度守衡</label>
-    <flavorText>将沸的烈焰，止于一念。</flavorText>
-    <description>自我燃烧不超过 300 层时，受到的伤害降低 4%。</description>
-    <tradeoff>进入过燃时失效；同一节点只结算一次。</tradeoff>
+    <description>自我燃烧低于300层时，受到的伤害降低10%。</description>
     <role>高阶防御</role>
     <category>MX_Mingyuan_Ember_Stat</category>
     <nodeId>s8</nodeId>
     <effect>LowBurnDefense</effect>
     <displayOrder>8</displayOrder>
-    <position>(360,1130)</position>
+    <position>(360,1150)</position>
     <shape>Keystone</shape>
     <maxLevel>1</maxLevel>
     <insightCost>3</insightCost>
@@ -299,8 +304,10 @@
     <trial>None</trial>
     <iconActive>MiliraXianMingyuan/UI/Ability_AscendantFlameDash</iconActive>
     <anyPrerequisite>true</anyPrerequisite>
-    <value>0.04</value>
     <threshold>300</threshold>
+    <ranks>
+      <li><amount>0.1</amount></li>
+    </ranks>
     <prerequisites>
       <li>
         <node>MX_Mingyuan_Ember_s6</node>
@@ -313,15 +320,13 @@
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_s9</defName>
     <label>不熄余晖</label>
-    <flavorText>最后一缕余晖，仍护着归处。</flavorText>
-    <description>自燃达到 100 层且未过燃时，护焰最大储备增加 10%。</description>
-    <tradeoff>容量变化不会补满储备；自燃低于 100 层或进入过燃后，恢复原本容量。</tradeoff>
+    <description>征召时，自我燃烧在100至300层之间，护焰上限提高10%。首次触发时立即补充基础上限10%的护焰。每场战斗限一次，解除征召满5分钟后可再次触发。</description>
     <role>数值终局</role>
     <category>MX_Mingyuan_Ember_Stat</category>
     <nodeId>s9</nodeId>
     <effect>ShieldCapacity</effect>
     <displayOrder>9</displayOrder>
-    <position>(360,1360)</position>
+    <position>(360,1350)</position>
     <shape>Capstone</shape>
     <maxLevel>1</maxLevel>
     <insightCost>3</insightCost>
@@ -330,9 +335,12 @@
     <trial>Shield</trial>
     <iconActive>MiliraXianMingyuan/UI/Ability_AscendantFlameDash</iconActive>
     <anyPrerequisite>true</anyPrerequisite>
-    <value>0.1</value>
-    <penalty>0</penalty>
     <threshold>100</threshold>
+    <cooldownTicks>18000</cooldownTicks>
+    <upperThreshold>300</upperThreshold>
+    <ranks>
+      <li><amount>0.1</amount></li>
+    </ranks>
     <prerequisites>
       <li>
         <node>MX_Mingyuan_Ember_s8</node>
@@ -342,9 +350,7 @@
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_m1</defName>
     <label>显焰之眼</label>
-    <flavorText>看见火起，也看见灰落。</flavorText>
-    <description>生命燃烧的说明额外显示最近一次叠层的施加者，并区分直接施加与死亡传播。</description>
-    <tradeoff>基础层数与引爆进度仍按原有方式显示。</tradeoff>
+    <description>查看生命燃烧时，可以看到最近是谁加的层，以及层数来自直接施加还是死亡传播。</description>
     <role>信息感知</role>
     <category>MX_Mingyuan_Ember_Mechanic</category>
     <nodeId>m1</nodeId>
@@ -368,24 +374,27 @@
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_m2</defName>
     <label>续燃回环</label>
-    <flavorText>将灭之火，尚有回声。</flavorText>
-    <description>生命燃烧的外部叠层停止后，延迟衰减时间 +2 秒 / 级，上限 2 级。</description>
-    <tradeoff>对同一目标仅延长衰减等待，不修改引爆阈值。</tradeoff>
+    <description>停止施加生命燃烧后，目标额外等待5／10／20秒才开始掉层。</description>
     <role>持续施压</role>
     <category>MX_Mingyuan_Ember_Mechanic</category>
     <nodeId>m2</nodeId>
     <effect>DecayDelay</effect>
+    <rankSummary>停止叠加生命燃烧后，掉层延后 {0:0} 秒。</rankSummary>
     <displayOrder>11</displayOrder>
-    <position>(835,520)</position>
+    <position>(835,550)</position>
     <shape>Minor</shape>
-    <maxLevel>2</maxLevel>
+    <maxLevel>3</maxLevel>
     <insightCost>1</insightCost>
     <ashCost>2</ashCost>
     <branchInvestment>0</branchInvestment>
     <trial>None</trial>
     <iconActive>MiliraXianMingyuan/UI/Ability_AshesOfSelf</iconActive>
     <anyPrerequisite>true</anyPrerequisite>
-    <value>2</value>
+    <ranks>
+      <li><amount>5</amount></li>
+      <li><amount>10</amount></li>
+      <li><amount>20</amount></li>
+    </ranks>
     <prerequisites>
       <li>
         <node>MX_Mingyuan_Ember_m1</node>
@@ -395,25 +404,27 @@
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_m3</defName>
     <label>灰烬扩散</label>
-    <flavorText>一粒灰烬，也能携走火种。</flavorText>
-    <description>生命燃烧因死亡发生传播时，传播半径 +2 格。</description>
-    <tradeoff>传播目标数与冷却保持原状。</tradeoff>
+    <description>带有生命燃烧的目标死亡时，传播半径增加2／4／6格。</description>
     <role>传播拓展</role>
     <category>MX_Mingyuan_Ember_Mechanic</category>
     <nodeId>m3</nodeId>
     <effect>SpreadRadius</effect>
+    <rankSummary>带有生命燃烧的目标死亡时，传播半径增加 {0:0} 格。</rankSummary>
     <displayOrder>12</displayOrder>
-    <position>(1065,520)</position>
+    <position>(1065,550)</position>
     <shape>Notable</shape>
-    <maxLevel>1</maxLevel>
+    <maxLevel>3</maxLevel>
     <insightCost>2</insightCost>
     <ashCost>2</ashCost>
     <branchInvestment>0</branchInvestment>
     <trial>None</trial>
     <iconActive>MiliraXianMingyuan/UI/Ability_AshesOfSelf</iconActive>
     <anyPrerequisite>true</anyPrerequisite>
-    <value>2</value>
-    <penalty>0</penalty>
+    <ranks>
+      <li><amount>2</amount></li>
+      <li><amount>4</amount></li>
+      <li><amount>6</amount></li>
+    </ranks>
     <prerequisites>
       <li>
         <node>MX_Mingyuan_Ember_m1</node>
@@ -423,15 +434,13 @@
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_m4</defName>
     <label>索火回收</label>
-    <flavorText>焰尽之处，余温回流。</flavorText>
-    <description>击杀身上有生命燃烧的敌人时，获得 5 层自我燃烧。</description>
-    <tradeoff>8 秒内最多触发一次，不参与自我触发的连锁爆炸。</tradeoff>
+    <description>每击杀一名带有生命燃烧的敌人，获得5层自我燃烧。</description>
     <role>资源循环</role>
     <category>MX_Mingyuan_Ember_Mechanic</category>
     <nodeId>m4</nodeId>
     <effect>KillRecovery</effect>
     <displayOrder>13</displayOrder>
-    <position>(835,720)</position>
+    <position>(835,750)</position>
     <shape>Notable</shape>
     <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
@@ -440,8 +449,9 @@
     <trial>Burn</trial>
     <iconActive>MiliraXianMingyuan/UI/Ability_AshesOfSelf</iconActive>
     <anyPrerequisite>true</anyPrerequisite>
-    <value>5</value>
-    <cooldownTicks>480</cooldownTicks>
+    <ranks>
+      <li><amount>5</amount></li>
+    </ranks>
     <prerequisites>
       <li>
         <node>MX_Mingyuan_Ember_m2</node>
@@ -451,15 +461,13 @@
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_m5</defName>
     <label>余烬地脉</label>
-    <flavorText>焦土之下，火脉缓行。</flavorText>
-    <description>生命燃烧引爆时，在落点留下 3 秒、半径 2 格的余火（每秒 5 点灼烧）。</description>
-    <tradeoff>同一目标每 8 秒最多触发一次；每名明渊最多保留一处此类余火。余火不附加生命燃烧。</tradeoff>
+    <description>生命燃烧引爆时，在目标脚下留下半径2格的余火，持续3秒。其灼伤和叠层效果与升焰疾行的余火相同。</description>
     <role>场地控制</role>
     <category>MX_Mingyuan_Ember_Mechanic</category>
     <nodeId>m5</nodeId>
     <effect>EmberGround</effect>
     <displayOrder>14</displayOrder>
-    <position>(1065,720)</position>
+    <position>(1065,750)</position>
     <shape>Notable</shape>
     <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
@@ -468,10 +476,8 @@
     <trial>None</trial>
     <iconActive>MiliraXianMingyuan/UI/Ability_AshesOfSelf</iconActive>
     <anyPrerequisite>true</anyPrerequisite>
-    <value>5</value>
     <radius>2</radius>
     <durationTicks>180</durationTicks>
-    <cooldownTicks>480</cooldownTicks>
     <prerequisites>
       <li>
         <node>MX_Mingyuan_Ember_m3</node>
@@ -481,15 +487,13 @@
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_m6</defName>
     <label>护焰反哺</label>
-    <flavorText>守住的火，也会照回自身。</flavorText>
-    <description>护焰在战斗中单次修复至少 20 点伤势时，获得 5 层自我燃烧。</description>
-    <tradeoff>每 10 秒最多通过此节点获得 20 层。护焰实际用于修复伤势，不直接吸收伤害。</tradeoff>
+    <description>护焰修复的伤势每累计达到20点，获得5层自我燃烧。</description>
     <role>防守转化</role>
     <category>MX_Mingyuan_Ember_Mechanic</category>
     <nodeId>m6</nodeId>
     <effect>ShieldFeedback</effect>
     <displayOrder>15</displayOrder>
-    <position>(835,925)</position>
+    <position>(835,950)</position>
     <shape>Keystone</shape>
     <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
@@ -498,10 +502,10 @@
     <trial>Shield</trial>
     <iconActive>MiliraXianMingyuan/UI/Ability_AshesOfSelf</iconActive>
     <anyPrerequisite>true</anyPrerequisite>
-    <value>5</value>
     <threshold>20</threshold>
-    <penalty>20</penalty>
-    <cooldownTicks>600</cooldownTicks>
+    <ranks>
+      <li><amount>5</amount></li>
+    </ranks>
     <prerequisites>
       <li>
         <node>MX_Mingyuan_Ember_m4</node>
@@ -511,15 +515,13 @@
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_m7</defName>
     <label>戒燃术式</label>
-    <flavorText>火有归处，焚而知止。</flavorText>
-    <description>过燃清算爆炸跳过友军与己方建筑。</description>
-    <tradeoff>过燃的伤害倍率与层数清算保持原状。</tradeoff>
+    <description>明渊的过燃爆炸会避开友军和己方建筑。</description>
     <role>风险控制</role>
     <category>MX_Mingyuan_Ember_Mechanic</category>
     <nodeId>m7</nodeId>
     <effect>SafeOverburn</effect>
     <displayOrder>16</displayOrder>
-    <position>(1065,925)</position>
+    <position>(1065,950)</position>
     <shape>Keystone</shape>
     <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
@@ -528,7 +530,6 @@
     <trial>Spread</trial>
     <iconActive>MiliraXianMingyuan/UI/Ability_AshesOfSelf</iconActive>
     <anyPrerequisite>true</anyPrerequisite>
-    <penalty>0</penalty>
     <prerequisites>
       <li>
         <node>MX_Mingyuan_Ember_m5</node>
@@ -538,15 +539,13 @@
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_m8</defName>
     <label>错层折焰</label>
-    <flavorText>层叠的烬光，在裂隙中交错。</flavorText>
-    <description>对已受生命燃烧影响的敌人再次叠层时，首次命中额外获得 5% 的该次叠层量。</description>
-    <tradeoff>每名目标 8 秒触发一次；不适用于传播产生的叠层。</tradeoff>
+    <description>给生命燃烧为零的敌人叠层时，额外施加相当于其引爆所需层数30%的生命燃烧。</description>
     <role>节奏强化</role>
     <category>MX_Mingyuan_Ember_Mechanic</category>
     <nodeId>m8</nodeId>
     <effect>ExtraStack</effect>
     <displayOrder>17</displayOrder>
-    <position>(950,1130)</position>
+    <position>(950,1150)</position>
     <shape>Notable</shape>
     <maxLevel>1</maxLevel>
     <insightCost>3</insightCost>
@@ -555,8 +554,9 @@
     <trial>None</trial>
     <iconActive>MiliraXianMingyuan/UI/Ability_AshesOfSelf</iconActive>
     <anyPrerequisite>true</anyPrerequisite>
-    <value>0.05</value>
-    <cooldownTicks>480</cooldownTicks>
+    <ranks>
+      <li><amount>0.3</amount></li>
+    </ranks>
     <prerequisites>
       <li>
         <node>MX_Mingyuan_Ember_m6</node>
@@ -569,15 +569,13 @@
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_m9</defName>
     <label>焰律合一</label>
-    <flavorText>诸焰归一，明暗同息。</flavorText>
-    <description>过燃期间，五项主动技能及其灼痕造成的伤害提高 8%。</description>
-    <tradeoff>仅在过燃期间生效；不影响时间燃烧的老化速度与旋风的装备损耗。</tradeoff>
+    <description>所有余火的燃烧伤害和生命燃烧叠层量提高10%。</description>
     <role>机制终局</role>
     <category>MX_Mingyuan_Ember_Mechanic</category>
     <nodeId>m9</nodeId>
-    <effect>OverburnDamage</effect>
+    <effect>EmberPotency</effect>
     <displayOrder>18</displayOrder>
-    <position>(950,1360)</position>
+    <position>(950,1350)</position>
     <shape>Capstone</shape>
     <maxLevel>1</maxLevel>
     <insightCost>3</insightCost>
@@ -586,53 +584,55 @@
     <trial>Overburn</trial>
     <iconActive>MiliraXianMingyuan/UI/Ability_AshesOfSelf</iconActive>
     <anyPrerequisite>true</anyPrerequisite>
+    <ranks>
+      <li><amount>0.1</amount></li>
+    </ranks>
     <prerequisites>
       <li>
         <node>MX_Mingyuan_Ember_m8</node>
       </li>
     </prerequisites>
-    <value>0.08</value>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_k1</defName>
     <label>启焰回息</label>
-    <flavorText>每一次起焰，都留下下一息的火种。</flavorText>
-    <description>实战施放明渊的主动技能后，自动获得 5 层自我燃烧。</description>
-    <tradeoff>每 3 秒最多触发一次。</tradeoff>
+    <description>每次施放主动技能，获得5／10／15层自我燃烧。</description>
     <role>施法续燃</role>
     <category>MX_Mingyuan_Ember_Skill</category>
     <nodeId>k1</nodeId>
     <effect>CastKindling</effect>
+    <rankSummary>每次施放主动技能，获得 {0:0} 层自我燃烧。</rankSummary>
     <displayOrder>19</displayOrder>
     <position>(1540,350)</position>
     <shape>Minor</shape>
-    <maxLevel>1</maxLevel>
+    <maxLevel>3</maxLevel>
     <insightCost>1</insightCost>
     <ashCost>1</ashCost>
     <branchInvestment>0</branchInvestment>
     <trial>None</trial>
     <iconActive>MiliraXianMingyuan/UI/Ability_InstantCombustion</iconActive>
     <anyPrerequisite>true</anyPrerequisite>
+    <ranks>
+      <li><amount>5</amount></li>
+      <li><amount>10</amount></li>
+      <li><amount>15</amount></li>
+    </ranks>
     <prerequisites>
       <li>
         <node>MX_Mingyuan_Ember_core</node>
       </li>
     </prerequisites>
-    <value>5</value>
-    <cooldownTicks>180</cooldownTicks>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_k2</defName>
     <label>升焰·护身</label>
-    <flavorText>落地的刹那，残焰合拢。</flavorText>
-    <description>升焰疾行落地后，受到的伤害减少 15%，持续 3 秒。</description>
-    <tradeoff>重复触发只刷新持续时间；与凝火定息分别结算。</tradeoff>
+    <description>升焰疾行落地后，受到的伤害降低15%，持续3秒。</description>
     <role>落地防护</role>
     <category>MX_Mingyuan_Ember_Skill</category>
     <nodeId>k2</nodeId>
     <effect>DashGuard</effect>
     <displayOrder>20</displayOrder>
-    <position>(1425,520)</position>
+    <position>(1425,550)</position>
     <shape>Notable</shape>
     <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
@@ -641,26 +641,26 @@
     <trial>None</trial>
     <iconActive>MiliraXianMingyuan/UI/Ability_AscendantFlameDash</iconActive>
     <anyPrerequisite>true</anyPrerequisite>
+    <ranks>
+      <li><amount>0.15</amount></li>
+    </ranks>
     <prerequisites>
       <li>
         <node>MX_Mingyuan_Ember_k1</node>
       </li>
     </prerequisites>
-    <value>0.15</value>
     <durationTicks>180</durationTicks>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_k3</defName>
     <label>瞬燃·添薪</label>
-    <flavorText>零落星火，续上未尽之燃。</flavorText>
-    <description>瞬时燃烧的小火球附加的生命燃烧增加 10%。</description>
-    <tradeoff>按本次原有叠层量增加 10%；沿用生命燃烧的免疫与过燃增幅。</tradeoff>
+    <description>瞬时燃烧的小火球附加的生命燃烧层数提高10%。</description>
     <role>叠层强化</role>
     <category>MX_Mingyuan_Ember_Skill</category>
     <nodeId>k3</nodeId>
     <effect>CombustionKindling</effect>
     <displayOrder>21</displayOrder>
-    <position>(1655,520)</position>
+    <position>(1655,550)</position>
     <shape>Notable</shape>
     <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
@@ -678,16 +678,14 @@
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_k4</defName>
-    <label>灼痕·续焰</label>
-    <flavorText>足迹已经远去，灼痕仍未冷却。</flavorText>
-    <description>升焰疾行与瞬时燃烧留下的灼痕额外持续 3 秒。</description>
-    <tradeoff>同一格的灼痕再次被点燃时刷新持续时间。</tradeoff>
+    <label>余火·续焰</label>
+    <description>所有余火的持续时间延长3秒。</description>
     <role>持续施压</role>
     <category>MX_Mingyuan_Ember_Skill</category>
     <nodeId>k4</nodeId>
     <effect>ScorchDuration</effect>
     <displayOrder>22</displayOrder>
-    <position>(1425,720)</position>
+    <position>(1425,750)</position>
     <shape>Minor</shape>
     <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
@@ -696,25 +694,25 @@
     <trial>None</trial>
     <iconActive>MiliraXianMingyuan/UI/Ability_AscendantFlameDash</iconActive>
     <anyPrerequisite>true</anyPrerequisite>
+    <ranks>
+      <li><amount>3</amount></li>
+    </ranks>
     <prerequisites>
       <li>
         <node>MX_Mingyuan_Ember_k2</node>
       </li>
     </prerequisites>
-    <value>3</value>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_k5</defName>
     <label>瞬燃·焰心</label>
-    <flavorText>星火聚拢，焰心沉沉。</flavorText>
-    <description>瞬时燃烧的核心火球对已有生命燃烧的敌人额外造成 10% 伤害。</description>
-    <tradeoff>以核心火球命中前的层数判断，不消耗生命燃烧。</tradeoff>
+    <description>瞬时燃烧的大火球命中已有生命燃烧的敌人时，伤害提高10%。</description>
     <role>叠层爆发</role>
     <category>MX_Mingyuan_Ember_Skill</category>
     <nodeId>k5</nodeId>
     <effect>CombustionFocus</effect>
     <displayOrder>23</displayOrder>
-    <position>(1655,720)</position>
+    <position>(1655,750)</position>
     <shape>Keystone</shape>
     <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
@@ -733,15 +731,13 @@
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_k6</defName>
     <label>焚我·余域</label>
-    <flavorText>余烬随行，寸土亦暖。</flavorText>
-    <description>焚我余烬的随身火场半径增加 1 格。</description>
-    <tradeoff>持续时间与每次脉冲效果按焚我余烬结算。</tradeoff>
+    <description>焚我余烬的火场半径增加1格。</description>
     <role>火场拓展</role>
     <category>MX_Mingyuan_Ember_Skill</category>
     <nodeId>k6</nodeId>
     <effect>AshesRadius</effect>
     <displayOrder>24</displayOrder>
-    <position>(1425,925)</position>
+    <position>(1425,950)</position>
     <shape>Notable</shape>
     <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
@@ -750,25 +746,25 @@
     <trial>None</trial>
     <iconActive>MiliraXianMingyuan/UI/Ability_AshesOfSelf</iconActive>
     <anyPrerequisite>true</anyPrerequisite>
+    <ranks>
+      <li><amount>1</amount></li>
+    </ranks>
     <prerequisites>
       <li>
         <node>MX_Mingyuan_Ember_k4</node>
       </li>
     </prerequisites>
-    <value>1</value>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_k7</defName>
     <label>焰柱·卷生</label>
-    <flavorText>焰柱回旋，重影随风而起。</flavorText>
-    <description>燃烧之柱可卷入敌人的体型上限提高 0.3。</description>
-    <tradeoff>仍需目标接触旋风；倒地目标不被卷入。</tradeoff>
+    <description>燃烧之柱能卷入体型更大的敌人，体型上限提高0.3。</description>
     <role>牵引拓展</role>
     <category>MX_Mingyuan_Ember_Skill</category>
     <nodeId>k7</nodeId>
     <effect>PillarCapture</effect>
     <displayOrder>25</displayOrder>
-    <position>(1655,925)</position>
+    <position>(1655,950)</position>
     <shape>Notable</shape>
     <maxLevel>1</maxLevel>
     <insightCost>2</insightCost>
@@ -787,15 +783,13 @@
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_k8</defName>
     <label>时燃·封烬</label>
-    <flavorText>一刻封存，残火不散。</flavorText>
-    <description>时间燃烧使目标老化期间，该目标的生命燃烧暂停衰减。</description>
-    <tradeoff>生命燃烧仍会造成伤害、增长层数和引爆；老化结束后恢复原有衰减。</tradeoff>
+    <description>时间燃烧让目标衰老时，生命燃烧暂停掉层，照常灼伤、叠层和引爆。</description>
     <role>燃烧维持</role>
     <category>MX_Mingyuan_Ember_Skill</category>
     <nodeId>k8</nodeId>
     <effect>TimeEmberHold</effect>
     <displayOrder>26</displayOrder>
-    <position>(1425,1130)</position>
+    <position>(1425,1150)</position>
     <shape>Keystone</shape>
     <maxLevel>1</maxLevel>
     <insightCost>3</insightCost>
@@ -813,15 +807,13 @@
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_k9</defName>
     <label>焰柱·烬核</label>
-    <flavorText>旋焰深处，灰烬愈发炽密。</flavorText>
-    <description>接触燃烧之柱且位于柱心 3 格内的敌人，每秒额外获得相当于其引爆阈值 2% 的生命燃烧。</description>
-    <tradeoff>与旋风原有叠层一起结算，沿用生命燃烧的过燃增幅。</tradeoff>
+    <description>接触燃烧之柱的敌人在柱心3格内时，每秒多叠加相当于引爆所需层数2%的生命燃烧。</description>
     <role>柱心压制</role>
     <category>MX_Mingyuan_Ember_Skill</category>
     <nodeId>k9</nodeId>
     <effect>PillarCore</effect>
     <displayOrder>27</displayOrder>
-    <position>(1655,1130)</position>
+    <position>(1655,1150)</position>
     <shape>Keystone</shape>
     <maxLevel>1</maxLevel>
     <insightCost>3</insightCost>
@@ -841,15 +833,13 @@
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Mingyuan.MingyuanEmberNodeDef">
     <defName>MX_Mingyuan_Ember_k10</defName>
     <label>余烬连章</label>
-    <flavorText>三次起焰，合成未尽的一章。</flavorText>
-    <description>实战中在 20 秒内施放明渊的三种不同主动技能，自动恢复 10 点护焰储备。</description>
-    <tradeoff>每 60 秒最多触发一次，不超过当前护焰上限。</tradeoff>
+    <description>战斗中20秒内施放三种不同的主动技能，恢复10点护焰。每60秒最多触发一次。</description>
     <role>技能终局</role>
     <category>MX_Mingyuan_Ember_Skill</category>
     <nodeId>k10</nodeId>
     <effect>ComboShield</effect>
     <displayOrder>28</displayOrder>
-    <position>(1540,1360)</position>
+    <position>(1540,1350)</position>
     <shape>Capstone</shape>
     <maxLevel>1</maxLevel>
     <insightCost>3</insightCost>

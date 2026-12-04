@@ -185,10 +185,20 @@ namespace MiliraXian.Characters.Mingyuan
                     || dinfo.Weapon?.IsMeleeWeapon == true);
             absorbed = heat || body.Invulnerable || (melee && MingyuanUtility.IsOverburning(pawn));
             if (!absorbed && explosion) dinfo.SetAmount(dinfo.Amount * 0.30f);
-            if (!absorbed && MingyuanUtility.GetSelfBurnLayers(pawn) <= MingyuanUtility.GetSelfBurnOverburnThreshold(pawn))
-                dinfo.SetAmount(dinfo.Amount * (1f - MingyuanEmberBook.Value(pawn, EmberEffect.LowBurnDefense)));
-            if (!absorbed && MingyuanEmberBook.For(pawn) is { } book)
-                dinfo.SetAmount(dinfo.Amount * book.DamageTakenFactor);
+        }
+    }
+
+    // The worker has applied armour, IncomingDamageFactor and injury-specific adjustments at this point.
+    [HarmonyPatch(typeof(Pawn_HealthTracker), nameof(Pawn_HealthTracker.AddHediff),
+        [typeof(Hediff), typeof(BodyPartRecord), typeof(DamageInfo?), typeof(DamageWorker.DamageResult)])]
+    internal static class Patch_MingyuanFinalInjury
+    {
+        private static void Prefix(Pawn ___pawn, Hediff hediff, DamageInfo? dinfo, DamageWorker.DamageResult result)
+        {
+            if (result == null || !dinfo.HasValue || hediff is not Hediff_Injury || MingyuanDeveloperDamageContext.Active
+                || MingyuanEmberBook.For(___pawn)?.Boons is not { } boons) return;
+            float reduction = boons.DamageReduction;
+            if (reduction > 0f) hediff.Severity *= 1f - reduction;
         }
     }
 
@@ -302,7 +312,9 @@ namespace MiliraXian.Characters.Mingyuan
             float bonusSteps = MingyuanUtility.GetLifeBurnBonusStep(pawn);
             float baseLayers = ranged ? body.PropsBody.rangedLifeBurnLayers : body.PropsBody.meleeLifeBurnLayers;
             float bonusPer100 = ranged ? body.PropsBody.rangedSelfBurnBonusPer100 : body.PropsBody.meleeSelfBurnBonusPer100;
-            MingyuanUtility.AddLifeBurn(target, pawn, baseLayers + bonusSteps * bonusPer100, scaleWithOverburn: true);
+            float layers = baseLayers + bonusSteps * bonusPer100;
+            if (ranged) MingyuanUtility.AddAttackLifeBurn(target, pawn, layers);
+            else MingyuanUtility.AddLifeBurn(target, pawn, layers, scaleWithOverburn: true);
         }
     }
 

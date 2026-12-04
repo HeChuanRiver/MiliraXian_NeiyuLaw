@@ -15,7 +15,7 @@ using UnityEngine.Rendering;
 // Exports the existing authored layers and curves, without depending on a runtime Animator.
 public static class PortableVfxAutomation
 {
-    private const string ModRoot = @"E:\SteamLibrary\steamapps\common\RimWorld\Mods\MiliraXian_NeiyuLaw";
+    private static string ModRoot => MiliraXianExportPaths.ModRoot;
     private static readonly Dictionary<string, string> TexturePaths = new Dictionary<string, string>();
     private static readonly Dictionary<string, string> ExistingTextures = new Dictionary<string, string>();
     private static readonly Dictionary<string, string> MaterialPaths = new Dictionary<string, string>();
@@ -29,13 +29,14 @@ public static class PortableVfxAutomation
 
     private static void ExportAll(bool buildResources)
     {
+        string modRoot = ModRoot;
         TexturePaths.Clear();
         ExistingTextures.Clear();
         MaterialPaths.Clear();
         try
         {
             if (buildResources) BakeParticles();
-            string textureRoot = Path.Combine(ModRoot, "Content/Textures");
+            string textureRoot = Path.Combine(modRoot, "Content/Textures");
             foreach (string file in Directory.GetFiles(textureRoot, "*.png", SearchOption.AllDirectories).OrderBy(x => x, StringComparer.Ordinal))
                 ExistingTextures[Hash(file)] = file.Substring(textureRoot.Length + 1).Replace('\\', '/').Replace(".png", "");
 
@@ -52,7 +53,7 @@ public static class PortableVfxAutomation
             defs.Add(Export("arcane_impact", "Assets/ArcaneImpact/Prefabs/ArcaneImpact.prefab", null));
             foreach (string state in new[] { "Idle", "Twitch", "Alert" })
                 defs.Add(Export("neiyu_ear_" + state.ToLowerInvariant(), "Assets/NeiyuEar/Prefabs/NeiyuEarDriver_Runtime.prefab", "Assets/NeiyuEar/Animations/Ear_" + state + ".anim"));
-            string destination = Path.Combine(ModRoot, "1.7/Defs/MiscDefs/MiliraXian_CharacterVfx.xml");
+            string destination = Path.Combine(modRoot, "1.7/Defs/MiscDefs/MiliraXian_CharacterVfx.xml");
             Directory.CreateDirectory(Path.GetDirectoryName(destination));
             new XDocument(new XDeclaration("1.0", "utf-8", null), defs).Save(destination);
             if (buildResources) BuildMaterials();

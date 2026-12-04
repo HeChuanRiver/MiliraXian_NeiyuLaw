@@ -14,6 +14,7 @@
     </verbProperties>
     <modExtensions>
       <li Class="MiliraXian.Characters.Common.Abilities.AbilityRequirementExtension">
+        <checkAtActivation>true</checkAtActivation>
         <requirements>
           <li Class="MiliraXian.Characters.Mingyuan.AbilityRequirement_RetiredEmberArt" />
         </requirements>

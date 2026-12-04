@@ -19,15 +19,26 @@ namespace MiliraXian.Characters.Common
         internal static void RestoreForRebirth(Pawn pawn, HediffDef preserved = null)
         {
             if (pawn?.health?.hediffSet == null || pawn.Dead) return;
-            List<Hediff_MissingPart> missingParts = new(pawn.health.hediffSet.GetMissingPartsCommonAncestors());
-            foreach (Hediff_MissingPart missing in missingParts)
-                if (missing.Part != null) pawn.health.RestorePart(missing.Part);
+            RestoreMissingParts(pawn);
             List<Hediff> toRemove = new();
             foreach (Hediff hediff in pawn.health.hediffSet.hediffs)
                 if (hediff != null && hediff.def != preserved
                     && (hediff is Hediff_Injury || hediff is Hediff_MissingPart || hediff.def.isBad || hediff.def.defName == "BloodLoss"))
                     toRemove.Add(hediff);
             foreach (Hediff hediff in toRemove) pawn.health.RemoveHediff(hediff);
+        }
+
+        internal static int RestoreMissingParts(Pawn pawn)
+        {
+            List<Hediff_MissingPart> missingParts = new(pawn.health.hediffSet.GetMissingPartsCommonAncestors());
+            int restored = 0;
+            foreach (Hediff_MissingPart missing in missingParts)
+            {
+                if (missing?.Part == null) continue;
+                pawn.health.RestorePart(missing.Part);
+                restored++;
+            }
+            return restored;
         }
     }
 }
