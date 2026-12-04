@@ -589,6 +589,317 @@
   </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
 
   <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+    <defName>MX_Vfx_FlowerBellCharge</defName>
+    <requireMaintain>true</requireMaintain>
+    <fadeOutSeconds>0</fadeOutSeconds>
+    <capacity>256</capacity>
+    <emitterClass>MiliraXian.Characters.QingHe.Things.Weapons.FlowerBellChargeEmitter</emitterClass>
+
+    <!-- 花铃蓄力特效：地面五瓣桃花（描边/五瓣/花心）+ 悬浮铃铛与泛光 + 升阶鸣环闪光与弧线 + 散落花瓣 -->
+    <passes>
+      <li>
+        <name>outline</name>
+        <renderer>Sprite</renderer>
+        <texture>MiliraXianQinghe/Effect/FlowerBell/描边_Gray</texture>
+        <shaderDef>MX_QH_SakuraTrailAdd</shaderDef>
+        <layer>0</layer>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup>
+        <bloomIntensity>0.6</bloomIntensity>
+        <particleGroup>0</particleGroup>
+        <sprite>
+          <quadSize>(2.28, 1.254)</quadSize>
+          <useParticleSize>false</useParticleSize>
+          <useParticleRotation>false</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <flipV>true</flipV>
+          <useAltitude>true</useAltitude>
+          <altitude>FloorEmplacement</altitude>
+          <altitudeOffset>0.019</altitudeOffset>
+          <bindings>
+            <li><uniform>_Brightness</uniform><floatValue>1</floatValue></li>
+            <li><uniform>_AlphaScale</uniform><floatValue>4</floatValue></li>
+            <li><uniform>_Additive</uniform><floatValue>1</floatValue></li>
+          </bindings>
+        </sprite>
+      </li>
+
+      <li>
+        <name>petal_0</name>
+        <renderer>Sprite</renderer>
+        <texture>MiliraXianQinghe/Effect/FlowerBell/花瓣d_Gray</texture>
+        <shaderDef>MX_QH_SakuraTrailAdd</shaderDef>
+        <layer>0</layer>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup>
+        <bloomIntensity>0.6</bloomIntensity>
+        <particleGroup>1</particleGroup>
+        <sprite>
+          <quadSize>(2.28, 1.254)</quadSize>
+          <useParticleSize>false</useParticleSize>
+          <useParticleRotation>false</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <flipV>true</flipV>
+          <useAltitude>true</useAltitude>
+          <altitude>FloorEmplacement</altitude>
+          <altitudeOffset>0.02</altitudeOffset>
+          <bindings>
+            <li><uniform>_Brightness</uniform><floatValue>1</floatValue></li>
+            <li><uniform>_AlphaScale</uniform><floatValue>4</floatValue></li>
+            <li><uniform>_Additive</uniform><floatValue>1</floatValue></li>
+          </bindings>
+        </sprite>
+      </li>
+
+      <li>
+        <name>petal_1</name>
+        <renderer>Sprite</renderer>
+        <texture>MiliraXianQinghe/Effect/FlowerBell/花瓣e_Gray</texture>
+        <shaderDef>MX_QH_SakuraTrailAdd</shaderDef>
+        <layer>0</layer>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup>
+        <bloomIntensity>0.6</bloomIntensity>
+        <particleGroup>2</particleGroup>
+        <sprite>
+          <quadSize>(2.28, 1.254)</quadSize>
+          <useParticleSize>false</useParticleSize>
+          <useParticleRotation>false</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <flipV>true</flipV>
+          <useAltitude>true</useAltitude>
+          <altitude>FloorEmplacement</altitude>
+          <altitudeOffset>0.02</altitudeOffset>
+          <bindings>
+            <li><uniform>_Brightness</uniform><floatValue>1</floatValue></li>
+            <li><uniform>_AlphaScale</uniform><floatValue>4</floatValue></li>
+            <li><uniform>_Additive</uniform><floatValue>1</floatValue></li>
+          </bindings>
+        </sprite>
+      </li>
+
+      <li>
+        <name>petal_2</name>
+        <renderer>Sprite</renderer>
+        <texture>MiliraXianQinghe/Effect/FlowerBell/花瓣a_Gray</texture>
+        <shaderDef>MX_QH_SakuraTrailAdd</shaderDef>
+        <layer>0</layer>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup>
+        <bloomIntensity>0.6</bloomIntensity>
+        <particleGroup>3</particleGroup>
+        <sprite>
+          <quadSize>(2.28, 1.254)</quadSize>
+          <useParticleSize>false</useParticleSize>
+          <useParticleRotation>false</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <flipV>true</flipV>
+          <useAltitude>true</useAltitude>
+          <altitude>FloorEmplacement</altitude>
+          <altitudeOffset>0.02</altitudeOffset>
+          <bindings>
+            <li><uniform>_Brightness</uniform><floatValue>1</floatValue></li>
+            <li><uniform>_AlphaScale</uniform><floatValue>4</floatValue></li>
+            <li><uniform>_Additive</uniform><floatValue>1</floatValue></li>
+          </bindings>
+        </sprite>
+      </li>
+
+      <li>
+        <name>petal_3</name>
+        <renderer>Sprite</renderer>
+        <texture>MiliraXianQinghe/Effect/FlowerBell/花瓣b_Gray</texture>
+        <shaderDef>MX_QH_SakuraTrailAdd</shaderDef>
+        <layer>0</layer>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup>
+        <bloomIntensity>0.6</bloomIntensity>
+        <particleGroup>4</particleGroup>
+        <sprite>
+          <quadSize>(2.28, 1.254)</quadSize>
+          <useParticleSize>false</useParticleSize>
+          <useParticleRotation>false</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <flipV>true</flipV>
+          <useAltitude>true</useAltitude>
+          <altitude>FloorEmplacement</altitude>
+          <altitudeOffset>0.02</altitudeOffset>
+          <bindings>
+            <li><uniform>_Brightness</uniform><floatValue>1</floatValue></li>
+            <li><uniform>_AlphaScale</uniform><floatValue>4</floatValue></li>
+            <li><uniform>_Additive</uniform><floatValue>1</floatValue></li>
+          </bindings>
+        </sprite>
+      </li>
+
+      <li>
+        <name>petal_4</name>
+        <renderer>Sprite</renderer>
+        <texture>MiliraXianQinghe/Effect/FlowerBell/花瓣c_Gray</texture>
+        <shaderDef>MX_QH_SakuraTrailAdd</shaderDef>
+        <layer>0</layer>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup>
+        <bloomIntensity>0.6</bloomIntensity>
+        <particleGroup>5</particleGroup>
+        <sprite>
+          <quadSize>(2.28, 1.254)</quadSize>
+          <useParticleSize>false</useParticleSize>
+          <useParticleRotation>false</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <flipV>true</flipV>
+          <useAltitude>true</useAltitude>
+          <altitude>FloorEmplacement</altitude>
+          <altitudeOffset>0.02</altitudeOffset>
+          <bindings>
+            <li><uniform>_Brightness</uniform><floatValue>1</floatValue></li>
+            <li><uniform>_AlphaScale</uniform><floatValue>4</floatValue></li>
+            <li><uniform>_Additive</uniform><floatValue>1</floatValue></li>
+          </bindings>
+        </sprite>
+      </li>
+
+      <li>
+        <name>center</name>
+        <renderer>Sprite</renderer>
+        <texture>MiliraXianQinghe/Effect/FlowerBell/花心_Gray</texture>
+        <shaderDef>MX_QH_SakuraTrailAdd</shaderDef>
+        <layer>0</layer>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup>
+        <bloomIntensity>0.6</bloomIntensity>
+        <particleGroup>6</particleGroup>
+        <sprite>
+          <quadSize>(2.28, 1.254)</quadSize>
+          <useParticleSize>false</useParticleSize>
+          <useParticleRotation>false</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <flipV>true</flipV>
+          <useAltitude>true</useAltitude>
+          <altitude>FloorEmplacement</altitude>
+          <altitudeOffset>0.02</altitudeOffset>
+          <bindings>
+            <li><uniform>_Brightness</uniform><floatValue>1</floatValue></li>
+            <li><uniform>_AlphaScale</uniform><floatValue>4</floatValue></li>
+            <li><uniform>_Additive</uniform><floatValue>1</floatValue></li>
+          </bindings>
+        </sprite>
+      </li>
+
+      <li>
+        <name>notes</name>
+        <renderer>Sprite</renderer>
+        <texture>MiliraXianQinghe/Effect/FlowerBell/BellNote</texture>
+        <shaderDef>MX_QH_SakuraPetal</shaderDef>
+        <layer>0</layer>
+        <particleGroup>7</particleGroup>
+        <sprite>
+          <quadSize>(0.279296, 0.279296)</quadSize>
+          <useParticleSize>true</useParticleSize>
+          <useParticleRotation>false</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <flipV>true</flipV>
+          <useAltitude>false</useAltitude>
+          <bindings>
+            <li><uniform>_Brightness</uniform><floatValue>1</floatValue></li>
+          </bindings>
+        </sprite>
+      </li>
+
+      <li>
+        <name>notes_bloom</name>
+        <renderer>Sprite</renderer>
+        <texture>MiliraXianQinghe/Effect/FlowerBell/BellNote</texture>
+        <shaderDef>MX_QH_SakuraPetal</shaderDef>
+        <layer>0</layer>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup>
+        <bloomIntensity>1.35</bloomIntensity>
+        <bloomOnly>true</bloomOnly>
+        <particleGroup>8</particleGroup>
+        <sprite>
+          <quadSize>(0.279296, 0.279296)</quadSize>
+          <useParticleSize>true</useParticleSize>
+          <useParticleRotation>false</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <flipV>true</flipV>
+          <useAltitude>false</useAltitude>
+          <bindings>
+            <li><uniform>_Brightness</uniform><floatValue>1</floatValue></li>
+          </bindings>
+        </sprite>
+      </li>
+
+      <li>
+        <name>ring_flashes</name>
+        <renderer>Sprite</renderer>
+        <texture>MiliraXianQinghe/Effect/SakuraDance/Glow</texture>
+        <shaderDef>MX_QH_SakuraTrailAdd</shaderDef>
+        <layer>0</layer>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup>
+        <bloomIntensity>1.35</bloomIntensity>
+        <particleGroup>9</particleGroup>
+        <sprite>
+          <quadSize>(1, 1)</quadSize>
+          <useParticleSize>true</useParticleSize>
+          <useParticleRotation>false</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteOverhead</altitude>
+          <altitudeOffset>0.03</altitudeOffset>
+          <bindings>
+            <li><uniform>_Brightness</uniform><floatValue>1</floatValue></li>
+            <li><uniform>_AlphaScale</uniform><floatValue>4</floatValue></li>
+            <li><uniform>_Additive</uniform><floatValue>1</floatValue></li>
+          </bindings>
+        </sprite>
+      </li>
+
+      <li>
+        <name>ring_arcs</name>
+        <renderer>Ribbon</renderer>
+        <texture>MiliraXianQinghe/Effect/SakuraDance/Glow</texture>
+        <shaderDef>MX_QH_SakuraTrailAdd</shaderDef>
+        <layer>0</layer>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup>
+        <bloomIntensity>1.35</bloomIntensity>
+        <particleGroup>10</particleGroup>
+        <ribbon>
+          <width>0.05</width>
+          <useParticleSize>false</useParticleSize>
+          <useParticleColor>true</useParticleColor>
+          <uChannel>u</uChannel>
+          <ribbonIdChannel>ribbonId</ribbonIdChannel>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteOverhead</altitude>
+          <altitudeOffset>0.03</altitudeOffset>
+          <bindings>
+            <li><uniform>_Brightness</uniform><floatValue>1</floatValue></li>
+            <li><uniform>_AlphaScale</uniform><floatValue>4</floatValue></li>
+            <li><uniform>_Additive</uniform><floatValue>1</floatValue></li>
+          </bindings>
+        </ribbon>
+      </li>
+
+      <li>
+        <name>falling_petals</name>
+        <renderer>Sprite</renderer>
+        <texture>MiliraXianQinghe/Effect/SakuraDance/SakuraPetals</texture>
+        <shaderDef>MX_QH_SakuraPetal</shaderDef>
+        <layer>0</layer>
+        <particleGroup>11</particleGroup>
+        <sprite>
+          <quadSize>(1, 1)</quadSize>
+          <useParticleSize>true</useParticleSize>
+          <useParticleRotation>true</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <atlasColumns>8</atlasColumns>
+          <atlasRows>8</atlasRows>
+          <frameChannel>frame</frameChannel>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteOverhead</altitude>
+          <altitudeOffset>0.01</altitudeOffset>
+          <bindings>
+            <li><uniform>_Brightness</uniform><floatValue>1</floatValue></li>
+          </bindings>
+        </sprite>
+      </li>
+    </passes>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
     <defName>MX_Vfx_SpringFlowHediff</defName>
     <requireMaintain>true</requireMaintain>
     <fadeOutSeconds>0.4</fadeOutSeconds>

@@ -82,7 +82,7 @@ namespace MiliraXian.Characters.QingHe.Verbs
             comp.Consume();
             if (CasterIsPawn)
             {
-                FlowerBellChargeVfx.Released(comp, CasterPawn, notes);
+                comp.NotifyVisualReleased(CasterPawn, notes);
                 FlowerBellChimes.Arpeggio(CasterPawn.Map, CasterPawn.Position, pendingModeStart, notes);
                 // What the vanilla warmup completion would do (skipped: it would fire at once).
                 Find.BattleLog.Add(new BattleLogEntry_RangedFire(caster, currentTarget.HasThing ? currentTarget.Thing : null, EquipmentSource?.def, Projectile, notes > 1));
@@ -132,7 +132,7 @@ namespace MiliraXian.Characters.QingHe.Verbs
                     if (CasterIsPawn)
                     {
                         // Each note leaves from where it hovered, over its petal.
-                        CastingOrigin = FlowerBellChargeVfx.HoverGround(CasterPawn, i, out CastingLift, seconds);
+                        CastingOrigin = FlowerBellChargeEmitter.HoverGround(CasterPawn, i, out CastingLift, seconds);
                     }
                     currentTarget = targets[i];
                     bool shot = base.TryCastShot();

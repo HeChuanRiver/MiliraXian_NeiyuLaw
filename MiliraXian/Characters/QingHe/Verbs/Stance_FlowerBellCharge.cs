@@ -36,6 +36,7 @@ namespace MiliraXian.Characters.QingHe.Verbs
             if (stanceTracker.stunner.Stunned)
             {
                 comp.HoldCharge();
+                comp.SyncChargeVisual(stanceTracker.pawn);
                 base.StanceTick();
                 return;
             }
@@ -43,12 +44,12 @@ namespace MiliraXian.Characters.QingHe.Verbs
             comp.AddCharge(1f / 60f);
             int after = comp.Tier;
             Pawn pawn = stanceTracker.pawn;
-            FlowerBellChargeVfx.Notify(comp, pawn);
+            comp.SyncChargeVisual(pawn);
             for (int k = before; k < after; k++)
             {
                 // Tier k + 1 reached: the run's (k + 1)-th note, its petal and hovering note.
                 FlowerBellChimes.Ring(pawn.Map, pawn.Position, comp.ModeStart + k);
-                FlowerBellChargeVfx.TierUp(comp, pawn, k);
+                comp.NotifyVisualTierUp(pawn, k);
             }
             comp.shownTier = after;
             bool release = after >= 1 && (after >= comp.Threshold || after >= comp.Tiers || comp.releaseRequested);

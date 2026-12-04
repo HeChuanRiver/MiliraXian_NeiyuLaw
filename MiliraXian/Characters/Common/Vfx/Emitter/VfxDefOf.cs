@@ -17,6 +17,8 @@ namespace MiliraXian.Characters.Common.Vfx.Emitter
 
         public static VfxDef MX_Vfx_Zantetsuken;
 
+        public static VfxDef MX_Vfx_FlowerBellCharge;
+
         public static VfxDef MX_Vfx_SpringFlowHediff;
 
         public static VfxDef MX_Vfx_RainDrenchedHediff;

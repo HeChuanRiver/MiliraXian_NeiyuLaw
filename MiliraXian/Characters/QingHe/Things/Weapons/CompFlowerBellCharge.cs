@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using MiliraXian.Characters.Common.Vfx.Emitter;
 using MiliraXian.Characters.QingHe.Hediffs;
+using MiliraXian.Characters.QingHe.Things.Projectiles;
 using MiliraXian.Characters.QingHe.UI;
 using MiliraXian.Characters.QingHe.Verbs;
 using RimWorld;
@@ -54,6 +56,8 @@ namespace MiliraXian.Characters.QingHe.Things.Weapons
         internal bool releaseRequested;
         /// <summary>Tier shown last tick, to hear the decay drop tier by tier. Not saved.</summary>
         internal int shownTier = -1;
+        private VfxEmitterHandle chargeVisual;
+        private Map chargeVisualMap;
 
         public CompProperties_FlowerBellCharge PropsCharge => (CompProperties_FlowerBellCharge)props;
 
@@ -181,6 +185,98 @@ namespace MiliraXian.Characters.QingHe.Things.Weapons
             shownTier = 0;
         }
 
+        private Color SeasonColor(Pawn pawn)
+        {
+            ThingDef proj = parent.TryGetComp<CompFlowerBellResonance>()?.CurrentProjectileFor(pawn);
+            Color c = proj?.GetModExtension<FlowerBellNoteExtension>()?.color ?? new Color(0.95f, 0.92f, 0.95f, 1f);
+            c.a = 1f;
+            return c;
+        }
+
+        private FlowerBellChargeEmitter EnsureChargeVisual(Pawn pawn)
+        {
+            Map map = pawn?.MapHeld;
+            if (map == null || !pawn.Spawned || VfxDefOf.MX_Vfx_FlowerBellCharge == null)
+            {
+                return null;
+            }
+            MapComponent_VfxEmitterHost host = map.GetComponent<MapComponent_VfxEmitterHost>();
+            if (host == null)
+            {
+                return null;
+            }
+
+            int now = Find.TickManager.TicksGame;
+            bool isCharging = Charging;
+            if (!chargeVisual.IsNone && chargeVisualMap == map
+                && host.TryGetEmitter(chargeVisual, out FlowerBellChargeEmitter existing))
+            {
+                if (existing.Anchor.Pawn == pawn && !existing.ShouldRestartForNewRun(now, isCharging))
+                {
+                    host.Maintain(chargeVisual);
+                    existing.SyncState(SeasonColor(pawn), Tier, TierProgress, Decaying, isCharging, Charge > 0f, now);
+                    return existing;
+                }
+                host.Destroy(chargeVisual);
+                chargeVisual = default;
+                chargeVisualMap = null;
+            }
+            else if (!chargeVisual.IsNone)
+            {
+                chargeVisualMap?.GetComponent<MapComponent_VfxEmitterHost>()?.Destroy(chargeVisual);
+                chargeVisual = default;
+                chargeVisualMap = null;
+            }
+
+            VfxEmitterHandle handle = host.Spawn(VfxDefOf.MX_Vfx_FlowerBellCharge, VfxAnchor.Follow(pawn));
+            if (host.TryGetEmitter(handle, out FlowerBellChargeEmitter emitter))
+            {
+                chargeVisual = handle;
+                chargeVisualMap = map;
+                host.Maintain(handle);
+                emitter.SyncState(SeasonColor(pawn), Tier, TierProgress, Decaying, isCharging, Charge > 0f, now);
+                return emitter;
+            }
+            host.Destroy(handle);
+            return null;
+        }
+
+        internal void SyncChargeVisual(Pawn pawn)
+        {
+            EnsureChargeVisual(pawn);
+        }
+
+        internal void NotifyVisualTierUp(Pawn pawn, int index)
+        {
+            FlowerBellChargeEmitter emitter = EnsureChargeVisual(pawn);
+            if (emitter != null && pawn != null)
+            {
+                emitter.OnTierUp(index, Find.TickManager.TicksGame, pawn.thingIDNumber, pawn.DrawPos, pawn.Rotation);
+            }
+        }
+
+        internal void NotifyVisualReleased(Pawn pawn, int count)
+        {
+            FlowerBellChargeEmitter emitter = EnsureChargeVisual(pawn);
+            if (emitter != null)
+            {
+                emitter.OnReleased(count, Find.TickManager.TicksGame);
+            }
+        }
+
+        private void NotifyVisualEmpty()
+        {
+            if (chargeVisual.IsNone || chargeVisualMap == null)
+            {
+                return;
+            }
+            MapComponent_VfxEmitterHost host = chargeVisualMap.GetComponent<MapComponent_VfxEmitterHost>();
+            if (host != null && host.TryGetEmitter(chargeVisual, out FlowerBellChargeEmitter emitter))
+            {
+                emitter.OnEmpty(Find.TickManager.TicksGame);
+            }
+        }
+
         /// <summary>Once a tick while charge is left (from <see cref="FlowerBellChargeTracker"/>): hears the decay drops.</summary>
         /// <returns>False once nothing is left to follow.</returns>
         internal bool TickTracked()
@@ -190,18 +286,32 @@ namespace MiliraXian.Characters.QingHe.Things.Weapons
             {
                 shownTier = tier;
             }
+            Pawn holder = Holder;
+            if (Charge > 0f && holder != null && holder.Spawned)
+            {
+                SyncChargeVisual(holder);
+            }
             if (tier < shownTier && Decaying)
             {
                 // The lowest of the dropped tiers: the note it had rung, lower and dull.
                 FlowerBellChimes.Dull(parent.MapHeld, parent.PositionHeld, ModeStart + tier);
-                for (int i = shownTier - 1; i >= tier; i--)
+                if (holder != null && holder.Spawned)
                 {
-                    FlowerBellChargeVfx.TierDown(this, Holder, i);
+                    FlowerBellChargeEmitter emitter = EnsureChargeVisual(holder);
+                    if (emitter != null)
+                    {
+                        int now = Find.TickManager.TicksGame;
+                        for (int i = shownTier - 1; i >= tier; i--)
+                        {
+                            emitter.OnTierDown(i, now, holder.thingIDNumber, holder.DrawPos);
+                        }
+                    }
                 }
             }
             shownTier = tier;
             if (Charge <= 0f)
             {
+                NotifyVisualEmpty();
                 charge = 0f;
                 lastChargeTick = -1;
                 modeStart = -1;
