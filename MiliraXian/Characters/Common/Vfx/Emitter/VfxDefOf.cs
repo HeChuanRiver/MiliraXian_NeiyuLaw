@@ -24,5 +24,7 @@ namespace MiliraXian.Characters.Common.Vfx.Emitter
         public static VfxDef MX_Vfx_SpringFlowHediff;
 
         public static VfxDef MX_Vfx_RainDrenchedHediff;
+
+        public static VfxDef MX_Vfx_WinterFrostPatch;
     }
 }

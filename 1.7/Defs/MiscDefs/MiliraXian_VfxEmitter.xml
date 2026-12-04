@@ -1513,4 +1513,36 @@
     </passes>
   </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
 
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+    <defName>MX_Vfx_WinterFrostPatch</defName>
+    <requireMaintain>true</requireMaintain>
+    <fadeOutSeconds>0.2</fadeOutSeconds>
+    <capacity>1</capacity>
+    <emitterClass>MiliraXian.Characters.QingHe.Things.WinterFrostPatchEmitter</emitterClass>
+
+    <!-- 冬季共鸣风铃短时结霜地面（复用 MX_QH_LunarMirrorGround 模式 1）。 -->
+    <passes>
+      <li>
+        <name>frost_ground</name>
+        <renderer>Field</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_QH_LunarMirrorGround</shaderDef>
+        <layer>0</layer>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup>
+        <bloomIntensity>0.16</bloomIntensity>
+        <field>
+          <sizeChannel>frostQuad</sizeChannel>
+          <sizeUniform>_FieldSize</sizeUniform>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteLow</altitude>
+          <altitudeOffset>0.002</altitudeOffset>
+          <bindings>
+            <li><uniform>_Meta</uniform><vecChannel>frostMeta</vecChannel></li>
+            <li><uniform>_FrostParams</uniform><vecChannel>frostParams</vecChannel></li>
+          </bindings>
+        </field>
+      </li>
+    </passes>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
 </Defs>

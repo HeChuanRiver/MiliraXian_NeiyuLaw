@@ -32,6 +32,7 @@ namespace MiliraXian.Characters.QingHe.Defs
         public static ThingDef MX_QH_SpringFlowField;
         public static ThingDef MX_QH_LotusRainWall;
         public static ThingDef MX_QH_LunarMirrorShield;
+        public static ThingDef MX_QH_WinterFrostPatch;
         public static ThingDef MX_QH_LotusPond;
         public static ThingDef MX_QH_Apparel_Normal;
         public static ThingDef MX_QH_Apparel_Headdress;

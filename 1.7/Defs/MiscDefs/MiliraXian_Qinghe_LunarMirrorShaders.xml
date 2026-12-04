@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 霜月镜 & 冬音风铃地面白霜层：预乘透明，排在 3100（3151 抓屏前，使地面霜一起参与冰穹折射）。 -->
+  <ShaderDef>
+    <defName>MX_QH_LunarMirrorGround</defName>
+    <shaderProgram>
+      <vertexShaderFileName>MX_QH_SakuraTrail.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>MX_QH_LunarMirrorGround.frag.glsl</fragmentShaderFileName>
+      <flipTextureST>false</flipTextureST>
+      <transparent>true</transparent>
+      <blendMode>Custom</blendMode>
+      <blendSrcFactor>One</blendSrcFactor>
+      <blendDstFactor>OneMinusSrcAlpha</blendDstFactor>
+      <depthWrite>false</depthWrite>
+      <cullMode>None</cullMode>
+      <renderQueue>3100</renderQueue>
+    </shaderProgram>
+  </ShaderDef>
+</Defs>

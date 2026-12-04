@@ -293,4 +293,35 @@
       </li>
     </comps>
   </ThingDef>
+  <!-- 冬季共鸣花信风铃命中后短暂留存的地面白霜：持续 4 秒，对经过的敌人持续施加寒冷积累。 -->
+  <ThingDef>
+    <defName>MX_QH_WinterFrostPatch</defName>
+    <label>凝霜地面</label>
+    <thingClass>ThingWithComps</thingClass>
+    <category>None</category>
+    <tickerType>Normal</tickerType>
+    <drawerType>RealtimeOnly</drawerType>
+    <altitudeLayer>MoteLow</altitudeLayer>
+    <passability>Standable</passability>
+    <fillPercent>0</fillPercent>
+    <size>(1,1)</size>
+    <selectable>false</selectable>
+    <useHitPoints>false</useHitPoints>
+    <hasTooltip>false</hasTooltip>
+    <drawOffscreen>true</drawOffscreen>
+    <graphicData>
+      <graphicClass>Graphic_Single</graphicClass>
+      <texPath>Things/Mote/PsycastCast</texPath>
+      <drawSize>0.1</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="MiliraXian.Characters.QingHe.Things.CompProperties_WinterFrostPatch">
+        <defaultRadius>1.6</defaultRadius>
+        <defaultDurationTicks>240</defaultDurationTicks>
+        <pulseIntervalTicks>10</pulseIntervalTicks>
+        <coldAccumulationPerSecond>6</coldAccumulationPerSecond>
+        <mergeRadiusFactor>0.65</mergeRadiusFactor>
+      </li>
+    </comps>
+  </ThingDef>
 </Defs>
