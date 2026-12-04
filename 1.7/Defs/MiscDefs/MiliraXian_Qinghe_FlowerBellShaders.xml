@@ -31,6 +31,31 @@
       </sceneGrab>
     </shaderProgram>
   </ShaderDef>
+  <!-- 花铃远程闪避的水影散聚：沿用春泉清浅流动水面光学（抓屏折射 + 色散 + 浪峰水光），在 3152 队列画于地面水波之上。 -->
+  <ShaderDef>
+    <defName>MX_QH_EvadeWater</defName>
+    <shaderProgram>
+      <vertexShaderFileName>MX_QH_SakuraTrail.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>MX_QH_EvadeWater.frag.glsl</fragmentShaderFileName>
+      <transparent>true</transparent>
+      <blendMode>Custom</blendMode>
+      <blendSrcFactor>One</blendSrcFactor>
+      <blendDstFactor>OneMinusSrcAlpha</blendDstFactor>
+      <depthWrite>false</depthWrite>
+      <cullMode>None</cullMode>
+      <renderQueue>3152</renderQueue>
+      <sceneGrab>
+        <name>DistortionBackground</name>
+        <queue>3151</queue>
+      </sceneGrab>
+      <textureWrapOverrides>
+        <li>
+          <key>_MainTex</key>
+          <value>Clamp</value>
+        </li>
+      </textureWrapOverrides>
+    </shaderProgram>
+  </ShaderDef>
   <!-- 程序化清透折射水滴：借 DistortionBackground 抓屏做凸透镜折射与微弱色散、聚焦月牙焦散和曲率高光，在 3153 队列画于水影之上。 -->
   <ShaderDef>
     <defName>MX_QH_WaterDroplet</defName>

@@ -152,9 +152,10 @@ namespace MiliraXian.Characters.QingHe.Vfx
                 fullFadeFactor = Mathf.Clamp01(1f - shield.FullEnergyAccumulatedTicks / (float)fadeTicks);
             }
 
-            // Mirror Flower, Water Moon fades the shield out over its windup and back over its recovery;
-            // multiplied onto the shield's own visibility, so it never shows a shield that was hidden.
+            // Mirror Flower, Water Moon and Flower Bell liquid evade both fade the shield out so the
+            // skill / dodge water silhouette stays clearly visible instead of hidden under the petals.
             float skillFactor = owner.jobs?.curDriver is Jobs.JobDriver_KyoukaSuigetsuStance mirror ? mirror.ShieldOpacity : 1f;
+            skillFactor *= Things.Weapons.FlowerBellRangedEvadeBlocker.ShieldOpacity(owner);
             float drawAlpha = Mathf.Clamp01(Visual.alpha * (0.35f + 0.65f * shieldFactor) * fullFadeFactor * skillFactor);
             if (Visual.texPath.NullOrEmpty())
             {

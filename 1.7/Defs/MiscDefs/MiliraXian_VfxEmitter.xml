@@ -589,6 +589,98 @@
   </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
 
   <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+    <defName>MX_Vfx_FlowerBellEvade</defName>
+    <requireMaintain>false</requireMaintain>
+    <!-- 实际动画由 FlowerBellEvadeEmitter 按 animTime = 0.72 秒精准收尾；此处留足安全上限，防止首帧延迟抓屏被提前掐断。 -->
+    <lifetimeSeconds>1.2</lifetimeSeconds>
+    <fadeOutSeconds>0</fadeOutSeconds>
+    <capacity>18</capacity>
+    <emitterClass>MiliraXian.Characters.QingHe.Vfx.FlowerBellEvadeEmitter</emitterClass>
+
+    <!-- 花铃远程闪避：顺弹丸方向散成清透流动水影并甩出细小折射水珠，随后平滑倒流聚回本体 -->
+    <passes>
+      <li>
+        <name>snapshot</name>
+        <renderer>Sprite</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_QH_EvadeWater</shaderDef>
+        <layer>0</layer>
+        <particleGroup>0</particleGroup>
+        <sprite>
+          <quadSize>(4, 4)</quadSize>
+          <useParticleSize>false</useParticleSize>
+          <useParticleRotation>false</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <useAltitude>true</useAltitude>
+          <altitude>Pawn</altitude>
+          <altitudeOffset>0.02</altitudeOffset>
+          <bindings>
+            <li><uniform>_MainTex</uniform><texChannel>snapshot</texChannel></li>
+            <li><uniform>_Color</uniform><value>(1, 1, 1, 1)</value></li>
+            <li><uniform>_ImpactDir</uniform><vecChannel>impactDir</vecChannel></li>
+            <li><uniform>_WaterParams</uniform><vecChannel>waterParams</vecChannel></li>
+            <li><uniform>_DistortScale</uniform><frame>screenPerCell</frame></li>
+            <li><uniform>_GlowOnly</uniform><floatValue>0</floatValue></li>
+          </bindings>
+        </sprite>
+      </li>
+
+      <li>
+        <name>snapshot_bloom</name>
+        <renderer>Sprite</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_QH_EvadeWater</shaderDef>
+        <layer>0</layer>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup>
+        <bloomIntensity>0.55</bloomIntensity>
+        <bloomOnly>true</bloomOnly>
+        <particleGroup>0</particleGroup>
+        <sprite>
+          <quadSize>(4, 4)</quadSize>
+          <useParticleSize>false</useParticleSize>
+          <useParticleRotation>false</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <useAltitude>true</useAltitude>
+          <altitude>Pawn</altitude>
+          <altitudeOffset>0.02</altitudeOffset>
+          <bindings>
+            <li><uniform>_MainTex</uniform><texChannel>snapshot</texChannel></li>
+            <li><uniform>_Color</uniform><value>(1, 1, 1, 1)</value></li>
+            <li><uniform>_ImpactDir</uniform><vecChannel>impactDir</vecChannel></li>
+            <li><uniform>_WaterParams</uniform><vecChannel>waterParams</vecChannel></li>
+            <li><uniform>_DistortScale</uniform><frame>screenPerCell</frame></li>
+            <li><uniform>_GlowOnly</uniform><floatValue>1</floatValue></li>
+          </bindings>
+        </sprite>
+      </li>
+
+      <li>
+        <name>droplets</name>
+        <renderer>Sprite</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_QH_WaterDroplet</shaderDef>
+        <layer>0</layer>
+        <particleGroup>1</particleGroup>
+        <sprite>
+          <quadSize>(1, 1)</quadSize>
+          <useParticleSize>true</useParticleSize>
+          <useParticleRotation>true</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <useAltitude>true</useAltitude>
+          <altitude>Pawn</altitude>
+          <altitudeOffset>0.03</altitudeOffset>
+          <bindings>
+            <li><uniform>_DistortScale</uniform><frame>screenPerCell</frame></li>
+            <li><uniform>_Time</uniform><frame>time</frame></li>
+            <li><uniform>_AccentColor</uniform><value>(0.72, 0.94, 1.00, 0)</value></li>
+            <li><uniform>_CrestColor</uniform><value>(1.00, 0.97, 0.99, 1)</value></li>
+          </bindings>
+        </sprite>
+      </li>
+    </passes>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
     <defName>MX_Vfx_FlowerBellCharge</defName>
     <requireMaintain>true</requireMaintain>
     <fadeOutSeconds>0</fadeOutSeconds>

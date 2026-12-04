@@ -105,7 +105,9 @@ namespace MiliraXian.Characters.QingHe
                     return false;
                 }
 
-                if (!__state.Invulnerable && !Abilities.SakuraDance.SakuraDanceInvulnerability.Active(__instance))
+                if (!__state.Invulnerable
+                    && !Abilities.SakuraDance.SakuraDanceInvulnerability.Active(__instance)
+                    && !Things.Weapons.FlowerBellRangedEvadeBlocker.IsInvulnerable(__instance))
                 {
                     return true;
                 }
