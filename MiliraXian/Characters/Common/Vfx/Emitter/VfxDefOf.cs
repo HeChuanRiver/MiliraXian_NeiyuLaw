@@ -27,6 +27,14 @@ namespace MiliraXian.Characters.Common.Vfx.Emitter
 
         public static VfxDef MX_Vfx_RainDrenchedHediff;
 
+        public static VfxDef MX_Vfx_LunarMirror;
+
+        public static VfxDef MX_Vfx_LunarMirrorBolt;
+
+        public static VfxDef MX_Vfx_LunarMirrorImpact;
+
+        public static VfxDef MX_Vfx_LunarMirrorShatter;
+
         public static VfxDef MX_Vfx_WinterFrostPatch;
     }
 }

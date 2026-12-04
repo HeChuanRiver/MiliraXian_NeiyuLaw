@@ -18,6 +18,7 @@ namespace MiliraXian.Characters.QingHe.Defs
         public static JobDef MX_QH_Zantetsuken_Guren;
 
         public static SweepDamageDef MX_QH_SwordSweep;
+        public static SweepDamageDef MX_QH_LunarMirrorShatterWave;
 
         public static IncidentDef MX_QH_FlowerCourtQuest;
         public static QuestScriptDef MX_QH_FlowerCourtQuestScript;

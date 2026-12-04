@@ -5,7 +5,7 @@
   <MX_QH_LotusRain.label>荷雨</MX_QH_LotusRain.label>
   <MX_QH_LotusRain.description>消耗2點花令，在目標地點召來一道雨幕。雨幕垂直於你的視線橫陳，長15格、寬3格，持續15秒，不阻擋通行。&#10;&#10;踏入雨幕的敵人會被淋透，移動速度減半；離開雨幕6秒後才會乾透。血肉敵人每秒積累30點毒素，機械敵人每秒積累30點腐蝕。積累量受法術效果係數與對應異常附加效率影響。&#10;&#10;雨水在起手時就開始落下，雨幕落下時才正式生效；結束時雨先停，積水再慢慢淡去。友方不受影響。</MX_QH_LotusRain.description>
   <MX_QH_LunarMirror.label>霜月鏡</MX_QH_LunarMirror.label>
-  <MX_QH_LunarMirror.description>消耗2點花令，在目標地點召喚出冰雪般的護盾，短時間內攔截穿過范圍邊界的敵方投射物，每次攔截都會以冰霜子彈還擊攻擊者。護盾持續20秒，吸收一定量傷害後將會破碎。&#10;&#10;習得“四時和鳴”後，每秒為護盾內的非機械敵人積累15點恐懼，為機械敵人積累15點過載；冰霜子彈命中時僅積累寒冷，達到上限後觸發凍結。積累量受法術效果系數與對應異常附加效率影響。</MX_QH_LunarMirror.description>
+  <MX_QH_LunarMirror.description>消耗2點花令，在目標地點凝成一座半徑4格的冰晶穹頂護盾，持續45秒。護盾會攔截所有穿過邊界的敵方投射物，並以高速霜寒光束反擊攻擊者，同時對踏入範圍內的敵人持續施加寒冷積累。&#10;&#10;護盾因承受傷害而破碎時，會向周圍5.5格迸碎並造成傷害與大量寒冷積累；自然到期時則會安靜消融。</MX_QH_LunarMirror.description>
   <MX_QH_Kyouka_Suigetsu.label>鏡花水月</MX_QH_Kyouka_Suigetsu.label>
   <MX_QH_Kyouka_Suigetsu.description>收刀立於水月之上，維持最長5秒的架勢。期間受到攻擊時，敵人打中的只是鏡中幻影：清荷與水面一同碎去，隨即一道圓斬掃過四周4.5格內的所有敵人，命中時積累劍壓，之後從水中重新顯形。&#10;&#10;從起手到收勢全程無敵；只反擊一次。冷卻在收勢後開始計算。&#10;&#10;——鏡花水月，如夢似幻。</MX_QH_Kyouka_Suigetsu.description>
   <MX_QH_Zantetsuken_Guren.label>斬鐵劍【紅蓮】</MX_QH_Zantetsuken_Guren.label>

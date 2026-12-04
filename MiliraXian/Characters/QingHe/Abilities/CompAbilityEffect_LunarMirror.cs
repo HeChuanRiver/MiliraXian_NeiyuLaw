@@ -1,6 +1,5 @@
 using MiliraXian.Characters.QingHe.Things;
 using MiliraXian.Characters.QingHe.Defs;
-using MiliraXian.Characters.QingHe.Vfx;
 using MiliraXian.Characters.QingHe.Things.Weapons;
 using RimWorld;
 using UnityEngine;
@@ -12,10 +11,7 @@ namespace MiliraXian.Characters.QingHe.Abilities
     public class CompProperties_AbilityLunarMirror : CompProperties_AbilityEffect
     {
         public ThingDef shieldDef;
-        public int durationTicks = 900;
-        public string summonEffecterDefName;
-        public float summonEffectScale = 1f;
-        public string fallbackSummonFleckDefName = "PsycastAreaEffect";
+        public int durationTicks = 2700;
 
         public CompProperties_AbilityLunarMirror()
         {
@@ -45,7 +41,6 @@ namespace MiliraXian.Characters.QingHe.Abilities
             Thing thing = GenSpawn.Spawn(Props.shieldDef, cell, caster.Map, WipeMode.Vanish);
             CompLunarMirrorShield shield = thing.TryGetComp<CompLunarMirrorShield>();
             shield?.Init(caster, Props.durationTicks);
-            PlaySummonVisual(caster.Map, cell, ResolveShieldRadius(), Props.summonEffecterDefName, Props.fallbackSummonFleckDefName, Props.summonEffectScale);
         }
 
         public override void DrawEffectPreview(LocalTargetInfo target)
@@ -77,43 +72,6 @@ namespace MiliraXian.Characters.QingHe.Abilities
             }
 
             return 4f;
-        }
-
-        private static void PlaySummonVisual(Map map, IntVec3 cell, float radius, string effecterDefName, string fallbackFleckDefName, float scale)
-        {
-            if (!effecterDefName.NullOrEmpty())
-            {
-                MX_QHGraphicsUtility.Fx(map, cell, effecterDefName, scale);
-                return;
-            }
-
-            FleckDef ring = fallbackFleckDefName.NullOrEmpty()
-                ? FleckDefOf.PsycastAreaEffect
-                : DefDatabase<FleckDef>.GetNamedSilentFail(fallbackFleckDefName) ?? FleckDefOf.PsycastAreaEffect;
-            FleckDef splash = MX_QHDefOf.GroundWaterSplash;
-            float burstRadius = Mathf.Max(1.5f, radius * 0.5f) * Mathf.Max(0.1f, scale);
-
-            if (ring != null)
-            {
-                FleckMaker.Static(cell, map, ring, burstRadius * 0.55f);
-            }
-
-            if (splash == null)
-            {
-                return;
-            }
-
-            FleckMaker.Static(cell, map, splash, Mathf.Max(0.9f, burstRadius * 0.35f));
-            int splashCount = Mathf.Clamp(Mathf.RoundToInt(burstRadius * 4f), 8, 18);
-            int radialCells = GenRadial.NumCellsInRadius(burstRadius);
-            for (int i = 0; i < splashCount; i++)
-            {
-                IntVec3 splashCell = cell + GenRadial.RadialPattern[Rand.Range(1, radialCells)];
-                if (splashCell.InBounds(map) && splashCell.Walkable(map))
-                {
-                    FleckMaker.Static(splashCell, map, splash, Rand.Range(0.35f, 0.7f));
-                }
-            }
         }
     }
 }

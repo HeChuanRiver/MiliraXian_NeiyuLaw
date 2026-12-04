@@ -125,7 +125,7 @@
 
   <!-- 荷雨的雨幕。墙心 = 目标格，长轴垂直于「施法者 → 目标」连线（由组件在 Init 里算）。
        长 9、厚 3、生效 15 秒；雨在蓄力期就开始下，收尾时雨先停、地面再淡出（两段生命周期）。
-       图形由 MapComponent_QingheVfx 的自定义渲染器画，Thing 自己不画。 -->
+       图形由 RainWallEmitter 发射器绘制，Thing 自己不画。 -->
   <ThingDef>
     <defName>MX_QH_LotusRainWall</defName>
     <label>荷雨</label>
@@ -201,9 +201,8 @@
       </li>
     </scalers>
   </FleckDef>
-  <!-- 霜月镜的反击霜弹：一枚小雪花，被弹开时迅速射出。贴图借用冰异常的图标。
-       弹速 60（0.6 格/tick）介于铃音 15 与原版步枪 70 之间，比原来的 36 明显更快，
-       近乎直线（arcHeightFactor 0.02），尾迹短而细，观感是被快速反弹出去而不是缓缓飘出。 -->
+  <!-- 霜月镜的反击霜寒光束：由 LunarMirrorBoltEmitter 绘制折射半光束与冰屑尾迹，
+       命中视觉由 LunarMirrorImpactEmitter 绘制折射碎冰与局部寒雾。弹速 75，近乎直线疾射。 -->
   <ThingDef ParentName="BaseBullet">
     <defName>MX_Bullet_QH_LunarMirrorRetaliation</defName>
     <label>霜寒</label>
@@ -219,22 +218,10 @@
       <damageDef>MX_QH_NoteImpact</damageDef>
       <damageAmountBase>8</damageAmountBase>
       <armorPenetrationBase>1.50</armorPenetrationBase>
-      <speed>60</speed>
-      <arcHeightFactor>0.02</arcHeightFactor>
-      <spinRate>2.5</spinRate>
+      <speed>75</speed>
+      <arcHeightFactor>0.01</arcHeightFactor>
     </projectile>
     <comps>
-      <li Class="MiliraXian.Characters.Common.CompProperties_ProjectileContinuousTrail">
-        <trailTexPath>UI/Overlays/ThingLine</trailTexPath>
-        <trailMaxPoints>6</trailMaxPoints>
-        <trailMinPointDistance>0.25</trailMinPointDistance>
-        <trailSmoothSubdivisions>4</trailSmoothSubdivisions>
-        <trailWidthStart>0.12</trailWidthStart>
-        <trailWidthEnd>0.02</trailWidthEnd>
-        <trailAlpha>0.55</trailAlpha>
-        <trailAltitudeOffset>0.65</trailAltitudeOffset>
-        <useProjectileGraphicColor>true</useProjectileGraphicColor>
-      </li>
       <li Class="MiliraXian.Characters.QingHe.Things.Weapons.CompProperties_FlowerBellStatusOnHit">
         <abnormals>
           <li>MX_AbnormalCold</li>
@@ -260,36 +247,33 @@
     <useHitPoints>false</useHitPoints>
     <hasTooltip>false</hasTooltip>
     <drawOffscreen>true</drawOffscreen>
+    <!-- 图形全部由 LunarMirrorEmitter 负责（DontDrawParent），此处仅保留占位避免退化成 BadGraphic。 -->
     <graphicData>
       <graphicClass>Graphic_Single</graphicClass>
-      <shaderType>Transparent</shaderType>
-      <color>(0.70,0.90,1.00,0.18)</color>
       <texPath>Things/Mote/PsycastCast</texPath>
-      <drawSize>1.6</drawSize>
+      <drawSize>0.1</drawSize>
     </graphicData>
     <comps>
       <li Class="MiliraXian.Characters.QingHe.Things.CompProperties_LunarMirrorShield">
         <radius>4.0</radius>
+        <domeHeightRatio>0.52</domeHeightRatio>
         <startingEnergy>300</startingEnergy>
         <energyLossPerDamage>1.0</energyLossPerDamage>
-        <durationTicks>1200</durationTicks>
+        <durationTicks>2700</durationTicks>
         <fadeInTicks>30</fadeInTicks>
         <fadeOutTicks>45</fadeOutTicks>
         <breakOnEmp>false</breakOnEmp>
         <interceptGroundProjectiles>true</interceptGroundProjectiles>
         <interceptAirProjectiles>true</interceptAirProjectiles>
         <interceptOutgoingProjectiles>false</interceptOutgoingProjectiles>
-        <shieldTexPath>MiliraXianNeiyu/Effect/Neiyu_Shield/Shield</shieldTexPath>
-        <shieldDrawSizeFactor>1.1601562</shieldDrawSizeFactor>
-        <shieldAlpha>0.34</shieldAlpha>
-        <shieldColor>(0.70,0.90,1.00,1.00)</shieldColor>
-        <absorbFleckDefName>ExplosionFlash</absorbFleckDefName>
-        <absorbFleckScale>1.0</absorbFleckScale>
-        <breakEffectScale>3.6</breakEffectScale>
-        <breakFlashScale>8.0</breakFlashScale>
         <enhancedRetaliationProjectileDef>MX_Bullet_QH_LunarMirrorRetaliation</enhancedRetaliationProjectileDef>
-        <fearAccumulationPerSecond>15</fearAccumulationPerSecond>
-        <overloadAccumulationPerSecond>15</overloadAccumulationPerSecond>
+        <coldAccumulationPerSecond>10</coldAccumulationPerSecond>
+        <coldPulseIntervalTicks>10</coldPulseIntervalTicks>
+        <shatterRadius>5.5</shatterRadius>
+        <shatterDamage>28</shatterDamage>
+        <shatterArmorPenetration>1.5</shatterArmorPenetration>
+        <shatterWindupTicks>5</shatterWindupTicks>
+        <shatterSound>MX_QH_Kyouka_Suigetsu_Shatter</shatterSound>
       </li>
     </comps>
   </ThingDef>

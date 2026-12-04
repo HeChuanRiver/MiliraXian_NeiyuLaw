@@ -201,6 +201,24 @@
     <workerClass>MiliraXian.Characters.QingHe.Things.Projectiles.SweepDamageWorker_FlowerBell</workerClass>
   </MiliraXian.Characters.Common.SweepDamage.SweepDamageDef>
 
+  <!-- 霜月镜耐久归零碎镜爆发：5.5 格范围对敌方造成伤害与大量寒冷积累。 -->
+  <MiliraXian.Characters.Common.SweepDamage.SweepDamageDef>
+    <defName>MX_QH_LunarMirrorShatterWave</defName>
+    <damageDef>MX_QH_NoteImpact</damageDef>
+    <targetFaction>Hostile</targetFaction>
+    <hitPawns>true</hitPawns>
+    <hitBuildings>true</hitBuildings>
+    <requireLineOfSight>true</requireLineOfSight>
+    <skipDowned>true</skipDowned>
+    <damageDelayTicks>0</damageDelayTicks>
+    <workerClass>MiliraXian.Characters.QingHe.Things.Projectiles.SweepDamageWorker_LunarMirrorShatter</workerClass>
+    <modExtensions>
+      <li Class="MiliraXian.Characters.QingHe.Things.Projectiles.LunarMirrorShatterExtension">
+        <coldAccumulation>55</coldAccumulation>
+      </li>
+    </modExtensions>
+  </MiliraXian.Characters.Common.SweepDamage.SweepDamageDef>
+
   <ThingDef ParentName="MX_QH_BaseFlowerBellBullet">
     <defName>MX_Bullet_Qinghe_FlowerBell_None</defName>
     <label>铃音</label>

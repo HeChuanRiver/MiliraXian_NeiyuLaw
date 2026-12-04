@@ -1645,6 +1645,305 @@
   </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
 
   <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+    <defName>MX_Vfx_LunarMirror</defName>
+    <requireMaintain>true</requireMaintain>
+    <fadeOutSeconds>0.2</fadeOutSeconds>
+    <capacity>96</capacity>
+    <emitterClass>MiliraXian.Characters.QingHe.Things.LunarMirrorEmitter</emitterClass>
+
+    <!-- 霜月镜主视觉：地面接触白霜与雪花装饰（抓屏前）+ 3D 微雾面冰穹顶 + 穹顶内慢速飘雪 + 受击局部碎冰。 -->
+    <passes>
+      <li>
+        <name>ground_frost</name>
+        <renderer>Field</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_QH_LunarMirrorGround</shaderDef>
+        <layer>0</layer>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup>
+        <bloomIntensity>0.18</bloomIntensity>
+        <field>
+          <sizeChannel>groundQuad</sizeChannel>
+          <sizeUniform>_FieldSize</sizeUniform>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteLow</altitude>
+          <bindings>
+            <li><uniform>_Meta</uniform><vecChannel>groundMeta</vecChannel></li>
+            <li><uniform>_FrostParams</uniform><vecChannel>groundFrostParams</vecChannel></li>
+          </bindings>
+        </field>
+      </li>
+
+      <li>
+        <name>ice_dome</name>
+        <renderer>Field</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_QH_LunarMirrorDome</shaderDef>
+        <layer>0</layer>
+        <field>
+          <sizeChannel>domeQuad</sizeChannel>
+          <sizeUniform>_FieldSize</sizeUniform>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteOverhead</altitude>
+          <bindings>
+            <li><uniform>_DomeMeta</uniform><vecChannel>domeMeta</vecChannel></li>
+            <li><uniform>_DomeState</uniform><vecChannel>domeState</vecChannel></li>
+            <li><uniform>_CamOffset</uniform><vecChannel>domeCam</vecChannel></li>
+            <li><uniform>_SunLight</uniform><vecChannel>domeLight</vecChannel></li>
+            <li><uniform>_SkyColor</uniform><vecChannel>domeSky</vecChannel></li>
+            <li><uniform>_Impact0</uniform><vecChannel>impact0</vecChannel></li>
+            <li><uniform>_Impact1</uniform><vecChannel>impact1</vecChannel></li>
+            <li><uniform>_Impact2</uniform><vecChannel>impact2</vecChannel></li>
+            <li><uniform>_DistortScale</uniform><frame>screenPerCell</frame></li>
+          </bindings>
+        </field>
+      </li>
+
+      <li>
+        <name>dome_snow</name>
+        <renderer>Sprite</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_QH_SnowFlake</shaderDef>
+        <layer>0</layer>
+        <particleGroup>0</particleGroup>
+        <sprite>
+          <quadSize>(1, 1)</quadSize>
+          <useParticleSize>true</useParticleSize>
+          <useParticleRotation>true</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteOverhead</altitude>
+          <altitudeOffset>0.015</altitudeOffset>
+        </sprite>
+      </li>
+
+      <li>
+        <name>impact_shards</name>
+        <renderer>Sprite</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_QH_IceShard</shaderDef>
+        <layer>0</layer>
+        <particleGroup>1</particleGroup>
+        <sprite>
+          <quadSize>(1, 1)</quadSize>
+          <useParticleSize>true</useParticleSize>
+          <useParticleRotation>true</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteOverhead</altitude>
+          <altitudeOffset>0.025</altitudeOffset>
+          <bindings>
+            <li><uniform>_DistortScale</uniform><frame>screenPerCell</frame></li>
+          </bindings>
+        </sprite>
+      </li>
+    </passes>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+    <defName>MX_Vfx_LunarMirrorBolt</defName>
+    <requireMaintain>false</requireMaintain>
+    <lifetimeSeconds>15</lifetimeSeconds>
+    <fadeOutSeconds>0</fadeOutSeconds>
+    <capacity>16</capacity>
+    <emitterClass>MiliraXian.Characters.QingHe.Things.Projectiles.LunarMirrorBoltEmitter</emitterClass>
+
+    <!-- 霜月镜反击折射半光束：主凸镜折射笔 + 拆分泛光笔（克制微亮脊）+ 沿途微冰屑。 -->
+    <passes>
+      <li>
+        <name>beam_refract</name>
+        <renderer>Sprite</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_QH_FrostSemiBeam</shaderDef>
+        <layer>0</layer>
+        <particleGroup>0</particleGroup>
+        <sprite>
+          <quadSize>(0.24, 3.4)</quadSize>
+          <useParticleSize>true</useParticleSize>
+          <useParticleRotation>true</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteOverhead</altitude>
+          <altitudeOffset>0.03</altitudeOffset>
+          <bindings>
+            <li><uniform>_DistortScale</uniform><frame>screenPerCell</frame></li>
+            <li><uniform>_Time</uniform><frame>time</frame></li>
+            <li><uniform>_GlowOnly</uniform><floatValue>0</floatValue></li>
+          </bindings>
+        </sprite>
+      </li>
+
+      <li>
+        <name>beam_bloom</name>
+        <renderer>Sprite</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_QH_FrostSemiBeam</shaderDef>
+        <layer>0</layer>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup>
+        <bloomIntensity>0.55</bloomIntensity>
+        <bloomOnly>true</bloomOnly>
+        <particleGroup>0</particleGroup>
+        <sprite>
+          <quadSize>(0.24, 3.4)</quadSize>
+          <useParticleSize>true</useParticleSize>
+          <useParticleRotation>true</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteOverhead</altitude>
+          <altitudeOffset>0.03</altitudeOffset>
+          <bindings>
+            <li><uniform>_DistortScale</uniform><frame>screenPerCell</frame></li>
+            <li><uniform>_Time</uniform><frame>time</frame></li>
+            <li><uniform>_GlowOnly</uniform><floatValue>1</floatValue></li>
+          </bindings>
+        </sprite>
+      </li>
+
+      <li>
+        <name>trail_shards</name>
+        <renderer>Sprite</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_QH_IceShard</shaderDef>
+        <layer>0</layer>
+        <particleGroup>1</particleGroup>
+        <sprite>
+          <quadSize>(1, 1)</quadSize>
+          <useParticleSize>true</useParticleSize>
+          <useParticleRotation>true</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteOverhead</altitude>
+          <altitudeOffset>0.025</altitudeOffset>
+          <bindings>
+            <li><uniform>_DistortScale</uniform><frame>screenPerCell</frame></li>
+          </bindings>
+        </sprite>
+      </li>
+    </passes>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+    <defName>MX_Vfx_LunarMirrorImpact</defName>
+    <lifetimeSeconds>0.72</lifetimeSeconds>
+    <fadeOutSeconds>0</fadeOutSeconds>
+    <requireMaintain>false</requireMaintain>
+    <capacity>24</capacity>
+    <emitterClass>MiliraXian.Characters.QingHe.Things.Projectiles.LunarMirrorImpactEmitter</emitterClass>
+
+    <!-- 霜月镜反击命中：干冷局部寒雾团 + 14 片折射碎冰飞溅。 -->
+    <passes>
+      <li>
+        <name>impact_mist</name>
+        <renderer>Field</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_QH_FrostMist</shaderDef>
+        <layer>0</layer>
+        <field>
+          <sizeChannel>mistQuad</sizeChannel>
+          <sizeUniform>_FieldSize</sizeUniform>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteOverhead</altitude>
+          <altitudeOffset>0.01</altitudeOffset>
+          <bindings>
+            <li><uniform>_MistMeta</uniform><vecChannel>mistMeta</vecChannel></li>
+            <li><uniform>_MistExtra</uniform><vecChannel>mistExtra</vecChannel></li>
+          </bindings>
+        </field>
+      </li>
+
+      <li>
+        <name>impact_shards</name>
+        <renderer>Sprite</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_QH_IceShard</shaderDef>
+        <layer>0</layer>
+        <particleGroup>0</particleGroup>
+        <sprite>
+          <quadSize>(1, 1)</quadSize>
+          <useParticleSize>true</useParticleSize>
+          <useParticleRotation>true</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteOverhead</altitude>
+          <altitudeOffset>0.028</altitudeOffset>
+          <bindings>
+            <li><uniform>_DistortScale</uniform><frame>screenPerCell</frame></li>
+          </bindings>
+        </sprite>
+      </li>
+    </passes>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+    <defName>MX_Vfx_LunarMirrorShatter</defName>
+    <lifetimeSeconds>1.35</lifetimeSeconds>
+    <fadeOutSeconds>0</fadeOutSeconds>
+    <requireMaintain>false</requireMaintain>
+    <capacity>96</capacity>
+    <emitterClass>MiliraXian.Characters.QingHe.Things.LunarMirrorShatterEmitter</emitterClass>
+
+    <!-- 霜月镜碎镜爆发：5.5 格贴地翻涌寒雾气浪 + 吹散的飘雪 + 56 片 3D 折射冰镜碎片下坠。 -->
+    <passes>
+      <li>
+        <name>shatter_mist</name>
+        <renderer>Field</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_QH_FrostMist</shaderDef>
+        <layer>0</layer>
+        <field>
+          <sizeChannel>mistQuad</sizeChannel>
+          <sizeUniform>_FieldSize</sizeUniform>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteLow</altitude>
+          <altitudeOffset>0.015</altitudeOffset>
+          <bindings>
+            <li><uniform>_MistMeta</uniform><vecChannel>mistMeta</vecChannel></li>
+            <li><uniform>_MistExtra</uniform><vecChannel>mistExtra</vecChannel></li>
+          </bindings>
+        </field>
+      </li>
+
+      <li>
+        <name>scattered_snow</name>
+        <renderer>Sprite</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_QH_SnowFlake</shaderDef>
+        <layer>0</layer>
+        <particleGroup>1</particleGroup>
+        <sprite>
+          <quadSize>(1, 1)</quadSize>
+          <useParticleSize>true</useParticleSize>
+          <useParticleRotation>true</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteOverhead</altitude>
+          <altitudeOffset>0.018</altitudeOffset>
+        </sprite>
+      </li>
+
+      <li>
+        <name>shatter_shards</name>
+        <renderer>Sprite</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_QH_IceShard</shaderDef>
+        <layer>0</layer>
+        <particleGroup>0</particleGroup>
+        <sprite>
+          <quadSize>(1, 1)</quadSize>
+          <useParticleSize>true</useParticleSize>
+          <useParticleRotation>true</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteOverhead</altitude>
+          <altitudeOffset>0.032</altitudeOffset>
+          <bindings>
+            <li><uniform>_DistortScale</uniform><frame>screenPerCell</frame></li>
+          </bindings>
+        </sprite>
+      </li>
+    </passes>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
     <defName>MX_Vfx_WinterFrostPatch</defName>
     <requireMaintain>true</requireMaintain>
     <fadeOutSeconds>0.2</fadeOutSeconds>

@@ -176,7 +176,7 @@
   <MX_QH_FlowerBellResonanceDescriptionSpring>春季共鳴使鈴音帶有生發之意，命中血肉目標時會逐步擾動血氣，命中機械目標時則會累積漏電。</MX_QH_FlowerBellResonanceDescriptionSpring>
   <MX_QH_FlowerBellResonanceDescriptionSummer>夏季共鳴使鈴音熾盛而濃烈，命中血肉目標時會累積毒素，命中機械目標時則會侵蝕結構。</MX_QH_FlowerBellResonanceDescriptionSummer>
   <MX_QH_FlowerBellResonanceDescriptionAutumn>秋季共鳴使鈴音肅殺而清冷，命中血肉目標時會壓迫心神，命中機械目標時則會推動過載。</MX_QH_FlowerBellResonanceDescriptionAutumn>
-  <MX_QH_FlowerBellResonanceDescriptionWinter>冬季共鳴使鈴音沉入寒意，命中目標時會不斷累積寒冷，最終將其凍結。</MX_QH_FlowerBellResonanceDescriptionWinter>
+  <MX_QH_FlowerBellResonanceDescriptionWinter>冬季共鳴使鈴音沉入寒意，命中後會在地面短暫結霜，對經過的敵人持續積累寒冷。</MX_QH_FlowerBellResonanceDescriptionWinter>
   <!-- 花信風鈴的蓄力 -->
   <MX_QH_BellReleaseNow>立即發射</MX_QH_BellReleaseNow>
   <MX_QH_BellReleaseTip>立即發射：{0} 發鈴音。</MX_QH_BellReleaseTip>

@@ -176,7 +176,7 @@
   <MX_QH_FlowerBellResonanceDescriptionSpring>Spring resonance carries a living pulse. Hits disturb blood in flesh targets and build electric leakage in mechanoids.</MX_QH_FlowerBellResonanceDescriptionSpring>
   <MX_QH_FlowerBellResonanceDescriptionSummer>Summer resonance is heavy and fervent. Hits build toxins in flesh targets and corrode mechanical structure.</MX_QH_FlowerBellResonanceDescriptionSummer>
   <MX_QH_FlowerBellResonanceDescriptionAutumn>Autumn resonance is clear and severe. Hits pressure the mind of flesh targets and push mechanoids toward overload.</MX_QH_FlowerBellResonanceDescriptionAutumn>
-  <MX_QH_FlowerBellResonanceDescriptionWinter>Winter resonance sinks into cold. Hits build chill on the target until it is frozen in place.</MX_QH_FlowerBellResonanceDescriptionWinter>
+  <MX_QH_FlowerBellResonanceDescriptionWinter>Winter resonance sinks into cold, briefly frosting the ground on impact and steadily applying cold buildup to enemies within.</MX_QH_FlowerBellResonanceDescriptionWinter>
   <!-- Flower Bell charge -->
   <MX_QH_BellReleaseNow>Premature\nDischarge</MX_QH_BellReleaseNow>
   <MX_QH_BellReleaseTip>Release now: {0} notes.</MX_QH_BellReleaseTip>

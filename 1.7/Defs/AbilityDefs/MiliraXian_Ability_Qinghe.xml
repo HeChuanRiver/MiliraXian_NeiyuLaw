@@ -130,7 +130,7 @@
       </li>
     </modExtensions>
     <label>霜月镜</label>
-    <description>消耗2点花令，在目标地点召唤出冰雪般的护盾，短时间内拦截所有穿过范围边界的敌方投射物，并以冰霜子弹还击攻击者。护盾持续60秒，吸收一定量伤害后将会破碎。\n\n被反击命中的敌人会被附加冻结效果。</description>
+    <description>消耗2点花令，在目标地点凝成一座半径4格的冰晶穹顶护盾，持续45秒。护盾会拦截所有穿过边界的敌方投射物，并以高速霜寒光束反击攻击者，同时对踏入范围内的敌人持续施加寒冷积累。\n\n护盾因承受伤害而破碎时，会向周围5.5格迸碎并造成伤害与大量寒冷积累；自然到期时则会安静消融。</description>
     <iconPath>MiliraXianQinghe/UI/Icons/lunarfrost_mirror</iconPath>
     <category>MX_QH_Category_QingheSkill</category>
     <displayOrder>204</displayOrder>
@@ -171,8 +171,7 @@
       </li>
       <li Class="MiliraXian.Characters.QingHe.Abilities.CompProperties_AbilityLunarMirror">
         <shieldDef>MX_QH_LunarMirrorShield</shieldDef>
-        <durationTicks>7200</durationTicks>
-        <fallbackSummonFleckDefName>PsycastAreaEffect</fallbackSummonFleckDefName>
+        <durationTicks>2700</durationTicks>
       </li>
     </comps>
   </AbilityDef>
