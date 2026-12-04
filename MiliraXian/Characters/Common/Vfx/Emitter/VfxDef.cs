@@ -230,6 +230,9 @@ namespace MiliraXian.Characters.Common.Vfx.Emitter
 
         public float bloomIntensity = 1f;
 
+        /// <summary>When true, submits only to ScreenBloom and skips the main draw.</summary>
+        public bool bloomOnly;
+
         /// <summary>Which particle group this stroke draws, or -1 for every particle.</summary>
         public int particleGroup = -1;
 

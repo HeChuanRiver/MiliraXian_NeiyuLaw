@@ -63,6 +63,7 @@ namespace MiliraXian.Characters.Common.Vfx
         /// <summary>Everything one group needs on the render thread, copied on the main thread.</summary>
         private sealed class GroupFrame
         {
+            public int layer;
             public ScreenBloomGroupDef group;
             public int sceneDivisor;
             public int levels;
@@ -203,7 +204,7 @@ namespace MiliraXian.Characters.Common.Vfx
         }
 
         private readonly IRenderPass[] passes;
-        private readonly Dictionary<ScreenBloomGroupDef, GroupTargets> targets = new();
+        private readonly Dictionary<int, GroupTargets> targets = new();
         private readonly Dictionary<int, GroupFrame> scratchByLayer = new();
         private MeshBatchRenderer renderer;
         private VkRenderPass sceneRenderPass;
@@ -359,6 +360,7 @@ namespace MiliraXian.Characters.Common.Vfx
                         }
                         groupFrame = new GroupFrame
                         {
+                            layer = layer,
                             group = group,
                             sceneDivisor = Math.Max(1, group.sceneDivisor),
                             levels = Math.Clamp(group.levels, 1, MaxLevels),
@@ -449,7 +451,7 @@ namespace MiliraXian.Characters.Common.Vfx
             for (int g = 0; g < frame.groups.Count; g++)
             {
                 GroupFrame groupFrame = frame.groups[g];
-                if (!targets.TryGetValue(groupFrame.group, out GroupTargets t) || t.slots.Length == 0)
+                if (!targets.TryGetValue(groupFrame.layer, out GroupTargets t) || t.slots.Length == 0)
                 {
                     continue;
                 }
@@ -607,11 +609,12 @@ namespace MiliraXian.Characters.Common.Vfx
 
         private GroupTargets EnsureTargets(in FrameContext ctx, GroupFrame groupFrame)
         {
+            int layer = groupFrame.layer;
             ScreenBloomGroupDef group = groupFrame.group;
-            if (!targets.TryGetValue(group, out GroupTargets t))
+            if (!targets.TryGetValue(layer, out GroupTargets t))
             {
                 t = new GroupTargets();
-                targets[group] = t;
+                targets[layer] = t;
             }
 
             VkExtent2D screen = ctx.Extent;

@@ -394,10 +394,29 @@ namespace MiliraXian.Characters.Common.Vfx.Emitter
             return mesh;
         }
 
+        /// <summary>
+        /// Called once when the emitter is released back to the pool or dropped during map teardown.
+        /// Subclasses that hold external handles (such as a pawn capture id) override this to release them.
+        /// </summary>
+        protected virtual void OnRelease()
+        {
+        }
+
         /// <summary>Drops all references so a released emitter costs nothing until reused.</summary>
         internal void Clear()
         {
-            Released = true;
+            if (!Released)
+            {
+                Released = true;
+                try
+                {
+                    OnRelease();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("[MiliraXian] VFX emitter OnRelease failed: " + ex);
+                }
+            }
             Effect = null;
             Anchor = default;
             Position = default;

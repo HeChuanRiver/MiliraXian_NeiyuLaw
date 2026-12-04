@@ -95,13 +95,29 @@ namespace MiliraXian.Characters.Common.Vfx.Emitter
                     {
                         constants.SetVector(field.SizeUniform, new Vector4(size.x, height, extraHeight, 0f));
                     }
-                    for (int i = 0; i < field.Bindings.Count; i++)
+                    if (!VfxUniformBinding.ApplyAll(constants, emitter, field.Bindings, context.Engine.Frame))
                     {
-                        VfxUniformBinding.Apply(constants, emitter, field.Bindings[i], context.Engine.Frame);
+                        return;
                     }
                 }
 
                 context.Engine.AddInstance(pass, Matrix4x4.identity, instanceRow, 0);
+                return;
+            }
+
+            MaterialPropertyBlock block = context.Engine.Block;
+            block.Clear();
+            if (field.CenterUniform != 0)
+            {
+                block.SetVector(field.CenterUniform, new Vector4(center.x, center.z, 0f, 0f));
+            }
+            if (field.SizeUniform != 0)
+            {
+                block.SetVector(field.SizeUniform, new Vector4(size.x, height, extraHeight, 0f));
+            }
+            if (!VfxUniformBinding.ApplyAll(block, emitter, field.Bindings, context.Engine.Frame))
+            {
+                block.Clear();
                 return;
             }
 
@@ -120,31 +136,20 @@ namespace MiliraXian.Characters.Common.Vfx.Emitter
             Mesh mesh = emitter.MeshAt(passIndex);
             if (mesh == null)
             {
+                block.Clear();
                 return;
             }
             writer.Upload(mesh);
-
-            MaterialPropertyBlock block = context.Engine.Block;
-            block.Clear();
-            if (field.CenterUniform != 0)
-            {
-                block.SetVector(field.CenterUniform, new Vector4(center.x, center.z, 0f, 0f));
-            }
-            if (field.SizeUniform != 0)
-            {
-                block.SetVector(field.SizeUniform, new Vector4(size.x, height, extraHeight, 0f));
-            }
-            for (int i = 0; i < field.Bindings.Count; i++)
-            {
-                VfxUniformBinding.Apply(block, emitter, field.Bindings[i], context.Engine.Frame);
-            }
 
             ScreenBloomProperties bloom = context.Assets.Bloom(pass);
             if (bloom != null)
             {
                 context.Engine.Bloom(bloom, mesh, material);
             }
-            context.Engine.Draw(mesh, material, pass.Layer);
+            if (!pass.BloomOnly)
+            {
+                context.Engine.Draw(mesh, material, pass.Layer);
+            }
             block.Clear();
         }
     }

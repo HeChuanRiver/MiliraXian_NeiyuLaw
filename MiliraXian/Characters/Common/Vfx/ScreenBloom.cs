@@ -34,6 +34,12 @@ namespace MiliraXian.Characters.Common.Vfx
         public float gain = 1f;
 
         internal int layer = -1;
+
+        public override void PostLoad()
+        {
+            base.PostLoad();
+            ScreenBloom.InvalidateLayers();
+        }
     }
 
     /// <summary>
@@ -57,8 +63,9 @@ namespace MiliraXian.Characters.Common.Vfx
         private static readonly int BloomIntensityId = Shader.PropertyToID("_BloomIntensity");
         private static readonly ScreenBloomGroupDef[] GroupsByLayer = new ScreenBloomGroupDef[32];
 
-        private static bool layersReady;
+        private static volatile bool layersReady;
         private static bool disabled;
+        private static int routedMask;
         private static int pendingFrame = -1;
         private static int pendingMask;
 
@@ -91,7 +98,7 @@ namespace MiliraXian.Characters.Common.Vfx
             // submitted while it renders would end up inside the gravship image.
             ScreenBloomGroupDef group = bloom?.group;
             if (group == null || mesh == null || material == null
-                || GravshipCapturer.IsGravshipRenderInProgress || !EnsureLayers() || group.layer < 0)
+                || GravshipCapturer.IsGravshipRenderInProgress || !EnsureLayers(group) || group.layer < 0)
             {
                 return;
             }
@@ -135,7 +142,7 @@ namespace MiliraXian.Characters.Common.Vfx
 
             ScreenBloomGroupDef group = bloom?.group;
             if (group == null || mesh == null || material == null || matrices == null || count <= 0
-                || GravshipCapturer.IsGravshipRenderInProgress || !EnsureLayers() || group.layer < 0)
+                || GravshipCapturer.IsGravshipRenderInProgress || !EnsureLayers(group) || group.layer < 0)
             {
                 return;
             }
@@ -171,18 +178,28 @@ namespace MiliraXian.Characters.Common.Vfx
         internal static ScreenBloomGroupDef GroupForLayer(int layer) =>
             (uint)layer < (uint)GroupsByLayer.Length ? GroupsByLayer[layer] : null;
 
-        // Layers are allocated for every group up front and registered with one call: the router
-        // has only 8 slots and does not deduplicate, so one slot per group would waste them.
-        private static bool EnsureLayers()
+        internal static void InvalidateLayers()
         {
-            if (layersReady)
+            layersReady = false;
+        }
+
+        // Layers are allocated for every group up front and registered with one call: the router
+        // has only 8 slots and does not deduplicate, so one slot per group (or per Def reload) would waste them.
+        private static bool EnsureLayers(ScreenBloomGroupDef requested)
+        {
+            if (disabled)
             {
-                return !disabled;
+                return false;
+            }
+            if (layersReady && requested != null && requested.layer >= 0)
+            {
+                return true;
             }
             layersReady = true;
 
             try
             {
+                Array.Clear(GroupsByLayer, 0, GroupsByLayer.Length);
                 int mask = 0;
                 foreach (ScreenBloomGroupDef def in DefDatabase<ScreenBloomGroupDef>.AllDefs)
                 {
@@ -194,9 +211,21 @@ namespace MiliraXian.Characters.Common.Vfx
                         mask |= 1 << layer;
                     }
                 }
-                if (mask != 0)
+                if (requested != null && requested.layer < 0 && !requested.defName.NullOrEmpty())
                 {
-                    RouteToCaptureOnly(mask);
+                    int layer = LayerMask.NameToLayer(LayerNamePrefix + requested.defName);
+                    if (layer >= 0)
+                    {
+                        requested.layer = layer;
+                        GroupsByLayer[layer] ??= requested;
+                        mask |= 1 << layer;
+                    }
+                }
+                int unrouted = mask & ~routedMask;
+                if (unrouted != 0)
+                {
+                    RouteToCaptureOnly(unrouted);
+                    routedMask |= unrouted;
                 }
             }
             catch (Exception ex)

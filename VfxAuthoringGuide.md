@@ -139,7 +139,7 @@ internal sealed class MyBurstEmitter : VfxEmitter
 }
 ```
 
-**重写 `Reset` 和 `Advance` 时一定要先调用 `base`**：`base.Reset` 会初始化粒子数组与通道，`base.Advance` 会推进发射器寿命、淡出、锚点位置和所有粒子的速度积分。
+**重写 `Reset` 和 `Advance` 时一定要先调用 `base`**：`base.Reset` 会初始化粒子数组与通道，`base.Advance` 会推进发射器寿命、淡出、锚点位置和所有粒子的速度积分。如果子类持有外部资源句柄（例如 `GameComponent_MxVfxCaptures` 的抓拍编号），可重写 `protected override void OnRelease()` 在回收或地图销毁时统一释放。
 
 #### 用 `particleGroup` 让多个 Pass 同步
 
@@ -283,7 +283,7 @@ Emit(landingPoint, 0f, 1f, splashColor(phase, speed), particleGroup: 1);
   <!-- 6. 静态额外贴图（如溶解噪声图、扭曲法线图） -->
   <li><uniform>_NoiseTex</uniform><texture>MiliraXianQinghe/Effect/lotus_shield_dissolve_noise</texture></li>
 
-  <!-- 7. 动态贴图通道（如外部抓拍组件产出的 RenderTexture） -->
+  <!-- 7. 动态贴图通道（如外部抓拍组件产出的 RenderTexture；通道为空时该 Pass 自动跳过绘制） -->
   <li><uniform>_MainTex</uniform><texChannel>snapshotTex</texChannel></li>
 </bindings>
 ```
@@ -322,6 +322,7 @@ axisSlot = effect.RequireVectorSlot("rainWallAxis");
 | `<bloomGroup>` | 泛光组 `ScreenBloomGroupDef` 名称；不填则不进泛光 |
 | `<bloomTint>` | 泛光染色，默认纯白 `(1, 1, 1, 1)` |
 | `<bloomIntensity>` | 泛光强度，默认 `1` |
+| `<bloomOnly>` | 为 `true` 时仅提交泛光副本、跳过主场景绘制，适合主体与光晕颜色不同的精灵 |
 
 #### 接入泛光
 
@@ -425,6 +426,8 @@ GLSL 源码放在 `1.7/Shaders/Map/`，在 `*Shaders.xml` 里声明 `ShaderDef` 
 | 预热报 `unknown channel` / `unknown vec4 channel` | 通道名拼错，或没有在 `[StaticConstructorOnStartup]` 类里提前注册 |
 | 调了 `bloomIntensity` 但光晕亮度没变化 | Shader 里没有声明并乘上 `_BloomTint` / `_BloomIntensity` |
 | 日志报 `Tried to get a texture from a different thread` | 在后台线程（如 `ConfigErrors` 或地图生成期间）访问了 `ContentFinder` / 创建了材质 |
+| `Tick` 里生成的一次性特效首帧跳步、看不到起手过渡 | 宿主先执行 `TickFrame` 再 `DrawFrame`，首帧 `AgeSeconds` 已累加了 `deltaSeconds`；可在自定义发射器内维护 `animTime`（首帧固定按 `0` 绘制），并将 `<lifetimeSeconds>` 留出安全余量 |
+| 抓屏折射 Pass 挂了 `<bloomGroup>` 后画面发糊或异常 | 泛光捕获阶段无主场景抓屏背景；纯折射精灵请去掉泛光组，需局部发光时拆出 `<bloomOnly>true</bloomOnly>` Pass 并在 Shader 里跳过抓屏采样 |
 
 ---
 
@@ -478,5 +481,5 @@ GLSL 源码放在 `1.7/Shaders/Map/`，在 `*Shaders.xml` 里声明 `ShaderDef` 
 | 贴图绑定（静态额外贴图 + 动态贴图通道）、高度偏移与贴图翻转 | 已实现 |
 | 实例化支持 | `Field`（支持长方形与自动淡出）、`Sprite`（支持 `altitude`、长方形与 Shader 动画）已实现；`Streak` / `Ribbon` 尚未 |
 | 扩展渲染器（`Mesh`）、曲线参数（`SimpleCurve`） | 尚未 |
-| 已迁移特效 | 春泉边界光幕、荷雨（全部视觉层）、落华处决击杀、花铃冲击波与霜月镜反击 |
-| 仍为旧实现 | 清荷其余特效（斩铁剑、花铃弹道/蓄力/闪避、拔刀/受击、樱舞、镜花水月等） |
+| 已迁移特效 | 春泉涌流与春泉洗礼、荷雨与荷雨浸湿、落华处决击杀、红莲斩铁剑、花铃弹道/蓄力/冲击波/远程闪避、霜月镜反击 |
+| 仍为旧实现 | 清荷其余特效（拔刀/受击、樱舞、镜花水月等） |

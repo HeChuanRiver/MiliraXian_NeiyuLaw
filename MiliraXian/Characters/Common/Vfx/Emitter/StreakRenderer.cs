@@ -31,9 +31,10 @@ namespace MiliraXian.Characters.Common.Vfx.Emitter
 
             MaterialPropertyBlock block = context.Engine.Block;
             block.Clear();
-            for (int i = 0; i < streak.Bindings.Count; i++)
+            if (!VfxUniformBinding.ApplyAll(block, emitter, streak.Bindings, context.Engine.Frame))
             {
-                VfxUniformBinding.Apply(block, emitter, streak.Bindings[i], context.Engine.Frame);
+                block.Clear();
+                return;
             }
 
             writer.Clear();
@@ -106,7 +107,10 @@ namespace MiliraXian.Characters.Common.Vfx.Emitter
             {
                 context.Engine.Bloom(bloom, mesh, material);
             }
-            context.Engine.Draw(mesh, material, pass.Layer);
+            if (!pass.BloomOnly)
+            {
+                context.Engine.Draw(mesh, material, pass.Layer);
+            }
             block.Clear();
         }
     }

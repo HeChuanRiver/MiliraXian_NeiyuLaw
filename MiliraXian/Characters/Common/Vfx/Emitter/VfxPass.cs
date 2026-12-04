@@ -26,6 +26,7 @@ namespace MiliraXian.Characters.Common.Vfx.Emitter
             BloomGroup = null;
             BloomTint = Color.white;
             BloomIntensity = 1f;
+            BloomOnly = false;
             ParticleGroup = -1;
             Mesh = null;
             InstanceVectors = 0;
@@ -69,6 +70,9 @@ namespace MiliraXian.Characters.Common.Vfx.Emitter
         internal Color BloomTint;
 
         internal float BloomIntensity;
+
+        /// <summary>When true, submits only to ScreenBloom and skips the main draw.</summary>
+        internal bool BloomOnly;
 
         /// <summary>
         /// Which particles this stroke draws: a group id, or -1 for all of them. It lets one emitter

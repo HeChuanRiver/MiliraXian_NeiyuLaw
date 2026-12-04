@@ -125,6 +125,7 @@ namespace MiliraXian.Characters.Common.Vfx.Emitter
                 BloomGroup = source.bloomGroup.NullOrEmpty() ? null : source.bloomGroup,
                 BloomTint = source.bloomTint,
                 BloomIntensity = source.bloomIntensity,
+                BloomOnly = source.bloomOnly,
                 ParticleGroup = source.particleGroup,
                 Mesh = InstanceMesh(source.instanceMesh),
                 InstanceVectors = Mathf.Clamp(source.instanceVectors, 0, VfxInstanceBatch.MaxVectors),

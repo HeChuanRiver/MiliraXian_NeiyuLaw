@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MiliraXian.Characters.Common.Vfx.Emitter
@@ -134,24 +135,46 @@ namespace MiliraXian.Characters.Common.Vfx.Emitter
             };
         }
 
-        /// <summary>Writes this binding into the block, reading emitter-level channels.</summary>
-        internal static void Apply(MaterialPropertyBlock block, VfxEmitter emitter, in VfxUniformBinding binding,
+        /// <summary>
+        /// Writes all bindings into the block. Returns false when any dynamic texture channel is
+        /// currently null, signaling the renderer to skip submitting this pass rather than drawing a
+        /// white fallback quad.
+        /// </summary>
+        internal static bool ApplyAll(MaterialPropertyBlock block, VfxEmitter emitter,
+            List<VfxUniformBinding> bindings, VfxFrameUniforms frame)
+        {
+            for (int i = 0; i < bindings.Count; i++)
+            {
+                if (!Apply(block, emitter, bindings[i], frame))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Writes this binding into the block, reading emitter-level channels.
+        /// Returns false when a bound dynamic texture channel is null.
+        /// </summary>
+        internal static bool Apply(MaterialPropertyBlock block, VfxEmitter emitter, in VfxUniformBinding binding,
             VfxFrameUniforms frame)
         {
             if (binding.TextureChannel >= 0)
             {
                 Texture dynamicTex = emitter.TextureChannel(binding.TextureChannel);
-                if (dynamicTex != null)
+                if (dynamicTex == null)
                 {
-                    block.SetTexture(binding.Uniform, dynamicTex);
+                    return false;
                 }
-                return;
+                block.SetTexture(binding.Uniform, dynamicTex);
+                return true;
             }
 
             if (binding.Texture != null)
             {
                 block.SetTexture(binding.Uniform, binding.Texture);
-                return;
+                return true;
             }
 
             if (binding.Frame > 0)
@@ -160,17 +183,17 @@ namespace MiliraXian.Characters.Common.Vfx.Emitter
                 {
                     case Time:
                         block.SetFloat(binding.Uniform, frame.Time);
-                        return;
+                        return true;
                     default:
                         block.SetVector(binding.Uniform, frame.ScreenPerCell);
-                        return;
+                        return true;
                 }
             }
 
             if (binding.VecChannel >= 0)
             {
                 block.SetVector(binding.Uniform, emitter.VectorChannel(binding.VecChannel));
-                return;
+                return true;
             }
 
             if (binding.Channel < 0)
@@ -183,14 +206,14 @@ namespace MiliraXian.Characters.Common.Vfx.Emitter
                 {
                     block.SetVector(binding.Uniform, binding.Constant);
                 }
-                return;
+                return true;
             }
 
             float value = emitter.EmitterChannel(binding.Channel);
             if (binding.Component < 0)
             {
                 block.SetFloat(binding.Uniform, value);
-                return;
+                return true;
             }
 
             Vector4 vector = binding.Constant;
@@ -202,6 +225,7 @@ namespace MiliraXian.Characters.Common.Vfx.Emitter
                 default: vector.w = value; break;
             }
             block.SetVector(binding.Uniform, vector);
+            return true;
         }
     }
 }

@@ -46,9 +46,10 @@ namespace MiliraXian.Characters.Common.Vfx.Emitter
 
             MaterialPropertyBlock block = context.Engine.Block;
             block.Clear();
-            for (int i = 0; i < sprite.Bindings.Count; i++)
+            if (!VfxUniformBinding.ApplyAll(block, emitter, sprite.Bindings, context.Engine.Frame))
             {
-                VfxUniformBinding.Apply(block, emitter, sprite.Bindings[i], context.Engine.Frame);
+                block.Clear();
+                return;
             }
 
             writer.Clear();
@@ -114,7 +115,10 @@ namespace MiliraXian.Characters.Common.Vfx.Emitter
             {
                 context.Engine.Bloom(bloom, mesh, material);
             }
-            context.Engine.Draw(mesh, material, pass.Layer);
+            if (!pass.BloomOnly)
+            {
+                context.Engine.Draw(mesh, material, pass.Layer);
+            }
             block.Clear();
         }
 
@@ -135,9 +139,9 @@ namespace MiliraXian.Characters.Common.Vfx.Emitter
             Vector2 baseSize = ResolveQuadSize(sprite.QuadSize, material);
             float aspect = baseSize.x > 1e-4f ? baseSize.y / baseSize.x : 1f;
             constants.SetVector(VfxShaderIds.QuadSize, new Vector4(baseSize.x, baseSize.y, aspect, 0f));
-            for (int i = 0; i < sprite.Bindings.Count; i++)
+            if (!VfxUniformBinding.ApplyAll(constants, emitter, sprite.Bindings, context.Engine.Frame))
             {
-                VfxUniformBinding.Apply(constants, emitter, sprite.Bindings[i], context.Engine.Frame);
+                return;
             }
 
             float alpha = emitter.Alpha;
