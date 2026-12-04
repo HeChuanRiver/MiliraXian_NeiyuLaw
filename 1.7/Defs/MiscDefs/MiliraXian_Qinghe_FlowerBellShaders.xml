@@ -31,4 +31,22 @@
       </sceneGrab>
     </shaderProgram>
   </ShaderDef>
+  <!-- 程序化清透折射水滴：借 DistortionBackground 抓屏做凸透镜折射与微弱色散、聚焦月牙焦散和曲率高光，在 3153 队列画于水影之上。 -->
+  <ShaderDef>
+    <defName>MX_QH_WaterDroplet</defName>
+    <shaderProgram>
+      <vertexShaderFileName>MX_QH_SakuraTrail.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>MX_QH_WaterDroplet.frag.glsl</fragmentShaderFileName>
+      <flipTextureST>false</flipTextureST>
+      <transparent>true</transparent>
+      <blendMode>Alpha</blendMode>
+      <depthWrite>false</depthWrite>
+      <cullMode>None</cullMode>
+      <renderQueue>3153</renderQueue>
+      <sceneGrab>
+        <name>DistortionBackground</name>
+        <queue>3151</queue>
+      </sceneGrab>
+    </shaderProgram>
+  </ShaderDef>
 </Defs>

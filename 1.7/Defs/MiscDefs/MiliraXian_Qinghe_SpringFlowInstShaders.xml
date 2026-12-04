@@ -15,4 +15,18 @@
     </shaderProgram>
   </ShaderDef>
 
+  <!-- 春泉洗礼与荷雨浸湿的脚底水环/水花涟漪（纯解析径向坐标，无浮点 sin 哈希，加法进泛光）。 -->
+  <ShaderDef>
+    <defName>MX_QH_HediffWaterRing</defName>
+    <shaderProgram>
+      <vertexShaderFileName>MX_QH_SakuraTrail.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>MX_QH_HediffWaterRing.frag.glsl</fragmentShaderFileName>
+      <flipTextureST>false</flipTextureST>
+      <blendMode>Additive</blendMode>
+      <depthWrite>false</depthWrite>
+      <cullMode>None</cullMode>
+      <renderQueue>3154</renderQueue>
+    </shaderProgram>
+  </ShaderDef>
+
 </Defs>

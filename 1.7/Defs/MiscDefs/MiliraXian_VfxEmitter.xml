@@ -588,4 +588,190 @@
     </passes>
   </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
 
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+    <defName>MX_Vfx_SpringFlowHediff</defName>
+    <requireMaintain>true</requireMaintain>
+    <fadeOutSeconds>0.4</fadeOutSeconds>
+    <capacity>32</capacity>
+    <emitterClass>MiliraXian.Characters.QingHe.Vfx.SpringFlowHediffEmitter</emitterClass>
+
+    <!-- 春泉洗礼（小人身上）：脚底五瓣呼吸水光环、明亮祝福光晕、缓升露珠与旋升粉白花瓣。 -->
+    <passes>
+      <li>
+        <name>foot_ring</name>
+        <renderer>Field</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_QH_HediffWaterRing</shaderDef>
+        <layer>0</layer>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup>
+        <bloomIntensity>0.26</bloomIntensity>
+        <field>
+          <quadSize>(1.56, 2.08)</quadSize>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteLow</altitude>
+          <altitudeOffset>0.025</altitudeOffset>
+          <bindings>
+            <li><uniform>_Color</uniform><value>(1.00, 0.48, 0.74, 1)</value></li>
+            <li><uniform>_AccentColor</uniform><value>(1.00, 0.76, 0.90, 1)</value></li>
+            <li><uniform>_State</uniform><vecChannel>hediffState</vecChannel></li>
+          </bindings>
+        </field>
+      </li>
+
+      <li>
+        <name>glows</name>
+        <renderer>Sprite</renderer>
+        <texture>MiliraXianQinghe/Effect/SakuraDance/Glow</texture>
+        <shaderDef>MX_QH_SakuraTrailAdd</shaderDef>
+        <layer>0</layer>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup>
+        <bloomIntensity>0.45</bloomIntensity>
+        <particleGroup>2</particleGroup>
+        <sprite>
+          <quadSize>(1, 1)</quadSize>
+          <useParticleSize>true</useParticleSize>
+          <useParticleRotation>false</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <useAltitude>true</useAltitude>
+          <altitude>Pawn</altitude>
+          <altitudeOffset>0.026</altitudeOffset>
+          <bindings>
+            <li><uniform>_Brightness</uniform><floatValue>1.0</floatValue></li>
+            <li><uniform>_Additive</uniform><floatValue>1</floatValue></li>
+          </bindings>
+        </sprite>
+      </li>
+
+      <li>
+        <name>droplets</name>
+        <renderer>Sprite</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_QH_WaterDroplet</shaderDef>
+        <layer>0</layer>
+        <particleGroup>1</particleGroup>
+        <sprite>
+          <quadSize>(1, 1)</quadSize>
+          <useParticleSize>true</useParticleSize>
+          <useParticleRotation>true</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <useAltitude>true</useAltitude>
+          <altitude>Pawn</altitude>
+          <altitudeOffset>0.032</altitudeOffset>
+          <bindings>
+            <li><uniform>_DistortScale</uniform><frame>screenPerCell</frame></li>
+            <li><uniform>_Time</uniform><frame>time</frame></li>
+            <li><uniform>_AccentColor</uniform><value>(0.62, 0.96, 0.92, 0)</value></li>
+            <li><uniform>_CrestColor</uniform><value>(1.00, 0.96, 0.98, 1)</value></li>
+          </bindings>
+        </sprite>
+      </li>
+
+      <li>
+        <name>petals</name>
+        <renderer>Sprite</renderer>
+        <texture>MiliraXianQinghe/Effect/SakuraDance/SakuraPetals</texture>
+        <shaderDef>MX_QH_SakuraPetal</shaderDef>
+        <layer>0</layer>
+        <particleGroup>0</particleGroup>
+        <sprite>
+          <quadSize>(1, 1)</quadSize>
+          <useParticleSize>true</useParticleSize>
+          <useParticleRotation>true</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <flipV>true</flipV>
+          <atlasColumns>8</atlasColumns>
+          <atlasRows>8</atlasRows>
+          <frameChannel>frame</frameChannel>
+          <useAltitude>true</useAltitude>
+          <altitude>Pawn</altitude>
+          <altitudeOffset>0.036</altitudeOffset>
+          <bindings>
+            <li><uniform>_Brightness</uniform><floatValue>1.12</floatValue></li>
+            <li><uniform>_Additive</uniform><floatValue>0</floatValue></li>
+          </bindings>
+        </sprite>
+      </li>
+    </passes>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+    <defName>MX_Vfx_RainDrenchedHediff</defName>
+    <requireMaintain>true</requireMaintain>
+    <fadeOutSeconds>0.35</fadeOutSeconds>
+    <capacity>32</capacity>
+    <emitterClass>MiliraXian.Characters.QingHe.Vfx.RainDrenchedHediffEmitter</emitterClass>
+
+    <!-- 荷雨浸湿（敌人身上）：偏毒绿青翠荧光的脚底水花涟漪、沿身下滑的雨滴与落点荧光水花，随干透倒计时自然变稀。 -->
+    <passes>
+      <li>
+        <name>puddle_ring</name>
+        <renderer>Field</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_QH_HediffWaterRing</shaderDef>
+        <layer>0</layer>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup>
+        <bloomIntensity>0.28</bloomIntensity>
+        <field>
+          <quadSize>(1.50, 2.00)</quadSize>
+          <useAltitude>true</useAltitude>
+          <altitude>MoteLow</altitude>
+          <altitudeOffset>0.025</altitudeOffset>
+          <bindings>
+            <li><uniform>_Color</uniform><value>(0.14, 0.86, 0.40, 1)</value></li>
+            <li><uniform>_AccentColor</uniform><value>(0.58, 1.00, 0.52, 1)</value></li>
+            <li><uniform>_State</uniform><vecChannel>hediffState</vecChannel></li>
+          </bindings>
+        </field>
+      </li>
+
+      <li>
+        <name>splashes_and_mist</name>
+        <renderer>Sprite</renderer>
+        <texture>MiliraXianQinghe/Effect/SakuraDance/Glow</texture>
+        <shaderDef>MX_QH_SakuraTrailAdd</shaderDef>
+        <layer>0</layer>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup>
+        <bloomIntensity>0.36</bloomIntensity>
+        <particleGroup>1</particleGroup>
+        <sprite>
+          <quadSize>(1, 1)</quadSize>
+          <useParticleSize>true</useParticleSize>
+          <useParticleRotation>false</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <useAltitude>true</useAltitude>
+          <altitude>Pawn</altitude>
+          <altitudeOffset>0.026</altitudeOffset>
+          <bindings>
+            <li><uniform>_Brightness</uniform><floatValue>1.0</floatValue></li>
+            <li><uniform>_Additive</uniform><floatValue>1</floatValue></li>
+          </bindings>
+        </sprite>
+      </li>
+
+      <li>
+        <name>droplets</name>
+        <renderer>Sprite</renderer>
+        <texture>White</texture>
+        <shaderDef>MX_QH_WaterDroplet</shaderDef>
+        <layer>0</layer>
+        <particleGroup>0</particleGroup>
+        <sprite>
+          <quadSize>(1, 1)</quadSize>
+          <useParticleSize>true</useParticleSize>
+          <useParticleRotation>true</useParticleRotation>
+          <useParticleColor>true</useParticleColor>
+          <useAltitude>true</useAltitude>
+          <altitude>Pawn</altitude>
+          <altitudeOffset>0.035</altitudeOffset>
+          <bindings>
+            <li><uniform>_DistortScale</uniform><frame>screenPerCell</frame></li>
+            <li><uniform>_Time</uniform><frame>time</frame></li>
+            <li><uniform>_AccentColor</uniform><value>(0.26, 0.96, 0.44, 0.85)</value></li>
+            <li><uniform>_CrestColor</uniform><value>(0.86, 1.00, 0.88, 1)</value></li>
+          </bindings>
+        </sprite>
+      </li>
+    </passes>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+
 </Defs>

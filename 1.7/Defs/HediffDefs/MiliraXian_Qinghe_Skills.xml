@@ -61,8 +61,8 @@
                 <healAmountPerTrigger>1.0</healAmountPerTrigger>
                 <healPermanentInjuries>false</healPermanentInjuries>
             </li>
-            <li Class="HediffCompProperties_Effecter">
-                <stateEffecter>MX_QH_Effecter_SpringFlowHediff</stateEffecter>
+            <li Class="MiliraXian.Characters.Common.Vfx.Emitter.HediffCompProperties_VfxEmitter">
+                <vfxDef>MX_Vfx_SpringFlowHediff</vfxDef>
             </li>
         </comps>
     </HediffDef>
@@ -89,6 +89,9 @@
             <li Class="HediffCompProperties_Disappears">
                 <disappearsAfterTicks>360</disappearsAfterTicks>
                 <showRemainingTime>false</showRemainingTime>
+            </li>
+            <li Class="MiliraXian.Characters.Common.Vfx.Emitter.HediffCompProperties_VfxEmitter">
+                <vfxDef>MX_Vfx_RainDrenchedHediff</vfxDef>
             </li>
         </comps>
     </HediffDef>
