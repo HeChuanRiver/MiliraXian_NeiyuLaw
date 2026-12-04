@@ -105,7 +105,7 @@
     <shortDescOverride>在荷池旁举行七夕节的庆祝仪式。</shortDescOverride>
     <ritualExplanation>七夕节必须由清荷在荷池旁主持。仪式品质会影响参与者的心情；完成后会获得手工和艺术经验值，较好的结果还可能带来手工或艺术灵感。仪式参与者必须是女性或无性别。</ritualExplanation>
     <beginRitualOverride>开始七夕节</beginRitualOverride>
-    <iconPathOverride>UI/Icons/Rituals/CelebrationPartySkylanterns</iconPathOverride>
+    <iconPathOverride>MiliraXianQinghe/UI/Icons/qixi</iconPathOverride>
     <ritualOnlyForIdeoMembers>false</ritualOnlyForIdeoMembers>
     <alwaysStartAnytime>true</alwaysStartAnytime>
     <playsIdeoMusic>true</playsIdeoMusic>
