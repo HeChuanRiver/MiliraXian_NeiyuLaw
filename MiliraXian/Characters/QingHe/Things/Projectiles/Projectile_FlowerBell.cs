@@ -1,5 +1,7 @@
 using MiliraXian.Characters.Common;
 using MiliraXian.Characters.Common.SweepDamage;
+using MiliraXian.Characters.Common.Vfx.Emitter;
+using MiliraXian.Characters.QingHe.Defs;
 using MiliraXian.Characters.QingHe.Things.Weapons;
 using MiliraXian.Characters.QingHe.Verbs;
 using RimWorld;
@@ -10,9 +12,9 @@ namespace MiliraXian.Characters.QingHe.Things.Projectiles
 {
     /// <summary>
     /// A Flower Bell note. It flies the homing curve of <see cref="ProjectileHomingCurveBase"/>
-    /// unchanged; it does not draw itself but reports its place (with the vanilla arc height) to
-    /// <see cref="FlowerBellVfx"/> every tick. On impact it starts the expanding damage ring
-    /// (<see cref="FlowerBellWave"/>).
+    /// unchanged; it does not draw itself but pushes its place (with the vanilla arc height) to
+    /// <see cref="FlowerBellNoteEmitter"/> every tick. On impact it starts the expanding damage ring
+    /// (<see cref="FlowerBellWave"/>) and its wave emitter (<see cref="BellWaveEmitter"/>).
     /// </summary>
     public class Projectile_FlowerBell : ProjectileHomingCurveBase
     {
@@ -27,7 +29,9 @@ namespace MiliraXian.Characters.QingHe.Things.Projectiles
         private float noteAbnormalFactor = 1f;
         private float liftStart;
         private int launchTick;
-        private FlowerBellVfx.Note note;
+        private VfxEmitterHandle visual;
+        private Map visualMap;
+        private bool impactNotified;
         private const int LiftTicks = 9;
 
         /// <summary>The note's degree in the run's mode; rung on impact. -1 = none.</summary>
@@ -97,13 +101,56 @@ namespace MiliraXian.Characters.QingHe.Things.Projectiles
             Scribe_Values.Look(ref noteAbnormalFactor, "mx_noteAbnormal", 1f);
         }
 
+        private Color NoteColor =>
+            def.GetModExtension<FlowerBellNoteExtension>()?.color ?? new Color(0.95f, 0.92f, 0.95f, 1f);
+
+        private void SpawnVisual()
+        {
+            Map map = Map;
+            MapComponent_VfxEmitterHost host = map?.GetComponent<MapComponent_VfxEmitterHost>();
+            if (host == null || VfxDefOf.MX_Vfx_FlowerBellNote == null)
+            {
+                return;
+            }
+            if (!visual.IsNone)
+            {
+                visualMap?.GetComponent<MapComponent_VfxEmitterHost>()?.Destroy(visual);
+                visual = default;
+                visualMap = null;
+            }
+            int now = Find.TickManager.TicksGame;
+            Vector3 initial = VisualPosition;
+            VfxEmitterHandle handle = host.Spawn(VfxDefOf.MX_Vfx_FlowerBellNote, VfxAnchor.At(initial));
+            if (host.TryGetEmitter(handle, out FlowerBellNoteEmitter emitter))
+            {
+                emitter.Configure(NoteColor, Gen.HashCombineInt(thingIDNumber, now), now, LaunchDirection, initial);
+                visual = handle;
+                visualMap = map;
+            }
+            else
+            {
+                host.Destroy(handle);
+            }
+        }
+
+        private bool TryGetVisual(out FlowerBellNoteEmitter emitter)
+        {
+            emitter = null;
+            if (visual.IsNone || visualMap == null)
+            {
+                return false;
+            }
+            MapComponent_VfxEmitterHost host = visualMap.GetComponent<MapComponent_VfxEmitterHost>();
+            return host != null && host.TryGetEmitter(visual, out emitter);
+        }
+
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
         {
             base.SpawnSetup(map, respawningAfterLoad);
             if (respawningAfterLoad)
             {
                 // The picture is not saved: a loaded note starts its trail where it is.
-                note = FlowerBellVfx.Track(this);
+                SpawnVisual();
             }
         }
 
@@ -134,21 +181,30 @@ namespace MiliraXian.Characters.QingHe.Things.Projectiles
             }
             launchTick = Find.TickManager.TicksGame;
             base.Launch(launcher, origin, usedTarget, intendedTarget, hitFlags, preventFriendlyFire, equipment, targetCoverDef);
-            note = FlowerBellVfx.Track(this);
+            SpawnVisual();
         }
 
         protected override void TickInterval(int delta)
         {
             base.TickInterval(delta);
-            if (!Destroyed && note != null)
+            if (!Destroyed && TryGetVisual(out FlowerBellNoteEmitter emitter))
             {
-                note.AddPoint(VisualPosition, Find.TickManager.TicksGame);
+                emitter.AddPoint(VisualPosition, Find.TickManager.TicksGame);
             }
+        }
+
+        public override void Destroy(DestroyMode mode = DestroyMode.Vanish)
+        {
+            if (!impactNotified && TryGetVisual(out FlowerBellNoteEmitter emitter))
+            {
+                emitter.EndFlight();
+            }
+            base.Destroy(mode);
         }
 
         protected override void DrawAt(Vector3 drawLoc, bool flip = false)
         {
-            // Drawn by FlowerBellVfx.
+            // Drawn by FlowerBellNoteEmitter.
         }
 
         protected override void Impact(Thing hitThing, bool blockedByShield = false)
@@ -167,7 +223,15 @@ namespace MiliraXian.Characters.QingHe.Things.Projectiles
             {
                 centre = pawn.DrawPos.Yto0() + Vector3.back * PawnFootOffset;
             }
-            note?.Impact(seenAt.Yto0(), centre, now);
+            impactNotified = true;
+            if (TryGetVisual(out FlowerBellNoteEmitter emitter))
+            {
+                emitter.OnImpact(seenAt.Yto0(), now);
+            }
+            if (map != null)
+            {
+                BellWaveEmitter.SpawnNoteWave(map, centre, noteRadius, NoteColor);
+            }
             if (map != null && map == Find.CurrentMap)
             {
                 Find.CameraDriver.shaker.DoShake(ImpactShake);
@@ -201,6 +265,12 @@ namespace MiliraXian.Characters.QingHe.Things.Projectiles
                         // selected target.
                         primaryTarget = intendedTarget.Thing,
                     });
+                }
+
+                // 冬季共鸣额外效果：音符爆炸后在地面短暂结霜（4 秒），对经过的敌人持续施加寒冷积累。
+                if (def == MX_QHDefOf.MX_Bullet_Qinghe_FlowerBell_Winter)
+                {
+                    CompWinterFrostPatch.SpawnOrRefresh(map, launcher as Pawn, centre, noteRadius, 240);
                 }
             }
 

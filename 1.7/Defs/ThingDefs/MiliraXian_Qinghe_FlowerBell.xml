@@ -139,8 +139,8 @@
       <drawSize>(0.36,1.05)</drawSize>
       <shaderType>TransparentPostLight</shaderType>
     </graphicData>
-    <!-- 铃音不画自己的图形（graphicData 只为满足弹丸 Def 的要求）：弹体、声纹、花瓣、冲击波和扭曲都由
-         FlowerBellVfx 合批绘制。命中后的扩张环出伤见 MX_QH_FlowerBellWave。
+    <!-- 铃音不画自己的图形（graphicData 只为满足弹丸 Def 的要求）：弹体、声纹、花瓣和闪光由
+         FlowerBellNoteEmitter 绘制，命中冲击波与扭曲由 BellWaveEmitter 绘制；扩张环出伤见 MX_QH_FlowerBellWave。
          伤害、穿甲由蓄力按颗算（CompProperties_FlowerBellCharge），这里的 damageAmountBase 只在没有蓄力数据时使用。 -->
     <projectile>
       <damageDef>MX_QH_NoteImpact</damageDef>

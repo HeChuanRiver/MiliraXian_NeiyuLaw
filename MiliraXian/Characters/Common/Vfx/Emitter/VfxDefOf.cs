@@ -19,6 +19,8 @@ namespace MiliraXian.Characters.Common.Vfx.Emitter
 
         public static VfxDef MX_Vfx_FlowerBellEvade;
 
+        public static VfxDef MX_Vfx_FlowerBellNote;
+
         public static VfxDef MX_Vfx_FlowerBellCharge;
 
         public static VfxDef MX_Vfx_SpringFlowHediff;
