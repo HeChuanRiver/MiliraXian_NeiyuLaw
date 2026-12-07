@@ -22,11 +22,13 @@ namespace MiliraXian.Characters.Common
             RestoreMissingParts(pawn);
             List<Hediff> toRemove = new();
             foreach (Hediff hediff in pawn.health.hediffSet.hediffs)
-                if (hediff != null && hediff.def != preserved
-                    && (hediff is Hediff_Injury || hediff is Hediff_MissingPart || hediff.def.isBad || hediff.def.defName == "BloodLoss"))
+                if (CanClearForRebirth(hediff) && hediff.def != preserved)
                     toRemove.Add(hediff);
             foreach (Hediff hediff in toRemove) pawn.health.RemoveHediff(hediff);
         }
+
+        internal static bool CanClearForRebirth(Hediff hediff) =>
+            hediff != null && (hediff is Hediff_Injury or Hediff_MissingPart || hediff.def.isBad || hediff.def.defName == "BloodLoss");
 
         internal static int RestoreMissingParts(Pawn pawn)
         {

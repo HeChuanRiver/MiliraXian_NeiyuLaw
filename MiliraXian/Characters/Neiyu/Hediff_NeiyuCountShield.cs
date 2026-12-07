@@ -1220,6 +1220,12 @@ namespace MiliraXian.Characters.Neiyu
                 return;
             }
 
+            if (NeiyuEquipmentUtility.IsNeiyu(__instance) && NeiyuSoulRecoveryUtility.IsRecovering(__instance))
+            {
+                absorbed = true;
+                return;
+            }
+
             HediffComp_MXNeiyuCountShield shield;
             if (!MXNeiyuShieldUtility.TryGetShieldComp(__instance, out shield))
             {

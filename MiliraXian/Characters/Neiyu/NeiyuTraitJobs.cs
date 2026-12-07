@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
-using UnityEngine;
 using Verse;
 using Verse.AI;
 
@@ -11,20 +10,49 @@ namespace MiliraXian.Characters.Neiyu
     {
         protected override Job TryGiveJob(Pawn pawn)
         {
-            if (!pawn.IsColonistPlayerControlled || pawn.Drafted || pawn.Downed || pawn.InMentalState
+            if (!pawn.Spawned || !pawn.IsColonistPlayerControlled || pawn.Drafted || pawn.Downed || pawn.InMentalState
                 || pawn.needs?.food == null || pawn.needs.food.CurLevelPercentage < 0.95f
                 || Hediff_NeiyuSoulRemnant.Get(pawn) is not { AutomaticNutritionWanted: > 0.0001f } soul) return null;
             Job job = base.TryGiveJob(pawn);
-            if (job?.def != JobDefOf.Ingest) return job;
-            Thing food = job.targetA.Thing;
-            ThingDef foodDef = food is Building_NutrientPasteDispenser ? ThingDefOf.MealNutrientPaste : food.def;
-            float nutrition = FoodUtility.GetNutrition(pawn, food, foodDef);
-            if (nutrition <= 0f) { JobMaker.ReturnToPool(job); return null; }
-            job.def = NeiyuTraitDefOf.MX_Neiyu_ExtraNutrition;
-            job.count = Mathf.Max(1, Mathf.CeilToInt((pawn.needs.food.NutritionWanted + soul.AutomaticNutritionWanted) / nutrition));
-            if (foodDef.ingestible.maxNumToIngestAtOnce > 0)
-                job.count = Mathf.Min(job.count, foodDef.ingestible.maxNumToIngestAtOnce);
+            if (job != null)
+            {
+                Thing food = job.targetA.Thing;
+                int count = job.def == JobDefOf.Ingest ? ServingCount(pawn, soul, food) : 0;
+                if (count > 0)
+                {
+                    job.def = NeiyuTraitDefOf.MX_Neiyu_ExtraNutrition;
+                    job.count = count;
+                    return job;
+                }
+                JobMaker.ReturnToPool(job);
+            }
+
+            FoodPreferability minPreference = pawn.genes?.DontMindRawFood == true
+                ? FoodPreferability.RawBad : FoodPreferability.MealAwful;
+            bool FitsRemainingAllowance(Thing food) => food.def.IsNutritionGivingIngestible && food.IngestibleNow
+                && food is not Corpse && food.def.ingestible.preferability >= minPreference && !food.def.IsDrug
+                && pawn.WillEat(food, pawn, careIfNotAcceptableForTitle: true) && ServingCount(pawn, soul, food) > 0;
+
+            Thing alternative = pawn.inventory?.innerContainer.InnerListForReading.Find(FitsRemainingAllowance)
+                ?? GenClosest.ClosestThingReachable(pawn.Position, pawn.Map, ThingRequest.ForGroup(ThingRequestGroup.FoodSourceNotPlantOrTree),
+                    PathEndMode.ClosestTouch, TraverseParms.For(pawn), validator: food => FitsRemainingAllowance(food)
+                        && !food.IsNotFresh() && !food.IsForbidden(pawn) && food.IsSociallyProper(pawn) && pawn.CanReserve(food, 10, 1));
+            if (alternative == null) return null;
+
+            job = JobMaker.MakeJob(NeiyuTraitDefOf.MX_Neiyu_ExtraNutrition, alternative);
+            job.count = ServingCount(pawn, soul, alternative);
             return job;
+        }
+
+        private static int ServingCount(Pawn pawn, Hediff_NeiyuSoulRemnant soul, Thing food)
+        {
+            if (food == null || food is Corpse) return 0;
+            ThingDef foodDef = FoodUtility.GetFinalIngestibleDef(food);
+            if (!foodDef.IsNutritionGivingIngestible) return 0;
+
+            int servings = food is Building_NutrientPasteDispenser ? 1 : food.stackCount;
+            float nutrition = FoodUtility.GetNutrition(pawn, food, foodDef);
+            return soul.AutomaticServingCount(nutrition, servings, foodDef.ingestible.maxNumToIngestAtOnce);
         }
     }
 
@@ -54,12 +82,6 @@ namespace MiliraXian.Characters.Neiyu
         }
     }
 
-    public class JobGiver_NeiyuSoulRecovery : ThinkNode_JobGiver
-    {
-        protected override Job TryGiveJob(Pawn pawn) =>
-            NeiyuSoulRecoveryUtility.IsRecovering(pawn) ? NeiyuSoulRecoveryUtility.MakeRecoveryJob(pawn) : null;
-    }
-
     public class JobDriver_NeiyuSoulRecovery : JobDriver_LayDown
     {
         public override bool LookForOtherJobs => false;
@@ -69,9 +91,19 @@ namespace MiliraXian.Characters.Neiyu
         protected override IEnumerable<Toil> MakeNewToils()
         {
             this.AddEndCondition(() => NeiyuSoulRecoveryUtility.IsRecovering(pawn) ? JobCondition.Ongoing : JobCondition.Succeeded);
-            // Recovery has already teleported the pawn into a free slot. Do not claim
-            // another pawn's bed, path while unconscious, or restart a saved duration.
-            yield return LayDownToil(Bed != null);
+            if (Bed is not { } bed || bed.IsOwner(pawn))
+            {
+                yield return LayDownToil(Bed != null);
+                yield break;
+            }
+
+            // Recovery already placed the pawn in a free slot. The ordinary bed toil would evict a non-owner.
+            Toil borrowedBed = Toils_LayDown.LayDown(TargetIndex.A, hasBed: false, lookForOtherJobs: false,
+                noBedLayingPosture: PawnPosture.LayingInBed);
+            borrowedBed.FailOn(() => !bed.Spawned || bed.Map != pawn.Map || bed.IsBurning()
+                || !bed.OccupiedRect().Contains(pawn.Position)
+                || bed.GetCurOccupantAt(pawn.Position) is { } occupant && occupant != pawn);
+            yield return borrowedBed;
         }
     }
 }

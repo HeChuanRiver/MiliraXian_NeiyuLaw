@@ -72,7 +72,7 @@
         <dailyStorageLimit>5</dailyStorageLimit>
         <dailyAutomaticNutrition>2</dailyAutomaticNutrition>
         <extraNutritionLabel>额外进食</extraNutritionLabel>
-        <extraNutritionDescription>允许在日常饮食之外额外进食，每日自动存储至2点营养。每日总存储量最多5点。</extraNutritionDescription>
+        <extraNutritionDescription>剩余额度大于食物营养值时才会额外进食。每日自动存储至2点营养，总存储量最多5点。</extraNutritionDescription>
         <nutritionStatusFormat>累计营养：{0}/{1}&#10;今日存储：{2}/{3}</nutritionStatusFormat>
       </li>
     </modExtensions>
@@ -80,7 +80,7 @@
   <HediffDef>
     <defName>MX_Neiyu_SoulRecovery</defName>
     <label>残魂休眠</label>
-    <description>霓羽正在处于肉体重塑期间，持续时间12小时。期间处于无敌与不可移动和操控状态。</description>
+    <description>霓羽休眠12小时重塑肉身。期间免受伤害、清除伤病，无法行动或操控。</description>
     <hediffClass>MiliraXian.Characters.Neiyu.Hediff_NeiyuSoulRecovery</hediffClass>
     <isBad>false</isBad>
     <scenarioCanAdd>false</scenarioCanAdd>
@@ -92,6 +92,9 @@
       <li>
         <hungerRateFactor>0</hungerRateFactor>
         <blocksMentalBreaks>true</blocksMentalBreaks>
+        <statFactors>
+          <IncomingDamageFactor>0</IncomingDamageFactor>
+        </statFactors>
         <capMods>
           <li><capacity>Consciousness</capacity><setMax>0.1</setMax></li>
         </capMods>

@@ -49,7 +49,18 @@ namespace MiliraXian.Characters.Neiyu
         private int CurrentDay => GenLocalDate.Year(pawn) * GenDate.DaysPerYear + GenLocalDate.DayOfYear(pawn);
         public float StoredToday => CurrentDay > nutritionDay ? 0f : nutritionStoredToday;
         public float AutomaticNutritionWanted => Active && allowExtraNutrition && !NeiyuSoulRecoveryUtility.IsRecovering(pawn)
-            ? Mathf.Max(0f, Mathf.Min(Rules.dailyAutomaticNutrition - StoredToday, def.maxSeverity - Severity)) : 0f;
+            ? Mathf.Max(0f, Mathf.Min(Mathf.Min(Rules.dailyAutomaticNutrition, Rules.dailyStorageLimit) - StoredToday, def.maxSeverity - Severity)) : 0f;
+
+        internal int AutomaticServingCount(float nutritionPerServing, int availableServings, int maxPerMeal)
+        {
+            float remaining = AutomaticNutritionWanted;
+            if (availableServings <= 0 || !float.IsFinite(nutritionPerServing)
+                || nutritionPerServing <= 0f || nutritionPerServing >= remaining) return 0;
+
+            int available = maxPerMeal > 0 ? Math.Min(availableServings, maxPerMeal) : availableServings;
+            int count = (int)Math.Min(available, Math.Ceiling(remaining / (double)nutritionPerServing) - 1d);
+            return count * nutritionPerServing < remaining ? count : count - 1;
+        }
 
         public void RecordSurplus(float nutrition, bool automatic)
         {
@@ -113,7 +124,7 @@ namespace MiliraXian.Characters.Neiyu
     [HarmonyPatch(typeof(Thing), nameof(Thing.Ingested))]
     internal static class Patch_NeiyuSoulNutrition
     {
-        private static void Prefix(Pawn ingester, ref float nutritionWanted,
+        private static bool Prefix(Thing __instance, Pawn ingester, ref float nutritionWanted, ref float __result,
             out (Hediff_NeiyuSoulRemnant soul, float foodDeficit, bool automatic) __state)
         {
             var soul = Hediff_NeiyuSoulRemnant.Get(ingester);
@@ -121,8 +132,23 @@ namespace MiliraXian.Characters.Neiyu
             bool automatic = ingester?.CurJobDef == NeiyuTraitDefOf.MX_Neiyu_ExtraNutrition;
             float deficit = food == null ? 0f : Mathf.Max(0f, food.MaxLevel - food.CurLevel);
             __state = (soul, deficit, automatic);
-            if (automatic && soul?.Active == true)
-                nutritionWanted = Mathf.Max(nutritionWanted, deficit + soul.AutomaticNutritionWanted);
+            if (!automatic) return true;
+
+            if (soul != null && __instance is not Corpse && __instance.def.IsNutritionGivingIngestible && __instance.IngestibleNow)
+            {
+                float nutrition = FoodUtility.NutritionForEater(ingester, __instance);
+                int available = Math.Min(__instance.stackCount, ingester.CurJob.count);
+                int count = soul.AutomaticServingCount(nutrition, available, __instance.def.ingestible.maxNumToIngestAtOnce);
+                if (count > 0)
+                {
+                    // Vanilla rounds the requested nutrition up to a whole serving count.
+                    nutritionWanted = (count - 0.5f) * nutrition;
+                    return true;
+                }
+            }
+
+            __result = 0f;
+            return false;
         }
 
         private static void Postfix(Thing __instance, Pawn ingester, float __result,
@@ -137,6 +163,20 @@ namespace MiliraXian.Characters.Neiyu
 
     public class Hediff_NeiyuSoulRecovery : HediffWithComps
     {
+        // HealthTick removes hediffs by index. Finish cleaning in the tick phase before it can remove this protection.
+        public override bool ShouldRemove => base.ShouldRemove && !HasRebirthDamage;
+
+        private bool HasRebirthDamage => pawn.health.hediffSet.hediffs.Exists(CharacterHealthUtility.CanClearForRebirth);
+
+        public override void PostTick()
+        {
+            base.PostTick();
+            if (!base.ShouldRemove && !pawn.IsHashIntervalTick(60)) return;
+
+            if (HasRebirthDamage) CharacterHealthUtility.RestoreForRebirth(pawn);
+            CharacterHealthUtility.ClearControlStates(pawn);
+        }
+
         public override void PostRemoved()
         {
             base.PostRemoved();
@@ -164,23 +204,18 @@ namespace MiliraXian.Characters.Neiyu
             if (pawn.needs?.food is { } food) food.CurLevel = Mathf.Max(food.CurLevel, food.MaxLevel * 0.5f);
             pawn.jobs?.StopAll();
             if (pawn.drafter != null) pawn.drafter.Drafted = false;
-            Building_Bed bed = FindRecoveryBed(pawn, out IntVec3 slot);
-            if (bed != null) MoveToBed(pawn, bed, slot);
+            Building_Bed bed = FindRecoveryBed(pawn, out IntVec3 cell, out bool useBed);
+            if (bed != null) MoveToRecoveryPosition(pawn, bed.Map, cell);
             // Without any usable bed, recovery still preserves the pawn and runs on the
             // ground (or in its world holder) rather than silently allowing death.
             pawn.health.AddHediff(NeiyuTraitDefOf.MX_Neiyu_SoulRecovery);
             if (pawn.Spawned && pawn.jobs != null)
-                pawn.jobs.StartJob(MakeRecoveryJob(pawn), JobCondition.InterruptForced);
+                pawn.jobs.StartJob(MakeRecoveryJob(pawn, useBed ? bed : null), JobCondition.InterruptForced);
             return true;
         }
 
-        internal static Job MakeRecoveryJob(Pawn pawn)
+        private static Job MakeRecoveryJob(Pawn pawn, Building_Bed bed)
         {
-            Building_Bed bed = pawn.CurrentBed();
-            // Immediately after teleport the posture has not changed to InBed yet.
-            if (bed == null && pawn.Spawned)
-                foreach (Thing thing in pawn.Position.GetThingList(pawn.Map))
-                    if (thing is Building_Bed candidate) { bed = candidate; break; }
             Job job = bed != null
                 ? JobMaker.MakeJob(NeiyuTraitDefOf.MX_Neiyu_RecoverSoul, bed)
                 : JobMaker.MakeJob(NeiyuTraitDefOf.MX_Neiyu_RecoverSoul, pawn.Position);
@@ -189,13 +224,16 @@ namespace MiliraXian.Characters.Neiyu
             return job;
         }
 
-        private static Building_Bed FindRecoveryBed(Pawn pawn, out IntVec3 slot)
+        private static Building_Bed FindRecoveryBed(Pawn pawn, out IntVec3 cell, out bool useBed)
         {
             Building_Bed owned = pawn.ownership?.OwnedBed;
-            if (UsableSlot(owned, pawn, out slot)) return owned;
+            if (owned is { Spawned: true } && !owned.IsBurning() && TryGetRecoveryCell(owned, pawn, out cell, out useBed))
+                return owned;
+
             Building_Bed best = null;
             float distance = float.MaxValue;
-            slot = IntVec3.Invalid;
+            cell = IntVec3.Invalid;
+            useBed = false;
             foreach (Map map in Find.Maps)
             {
                 bool comparableTiles = pawn.Tile.Valid && map.Tile.Valid && pawn.Tile.Layer == map.Tile.Layer;
@@ -203,23 +241,41 @@ namespace MiliraXian.Characters.Neiyu
                     : 1000000f + (comparableTiles ? Find.WorldGrid.ApproxDistanceInTiles(pawn.Tile, map.Tile) * 1000f : 1000000f);
                 foreach (Thing thing in map.listerThings.ThingsInGroup(ThingRequestGroup.Bed))
                 {
-                    var bed = (Building_Bed)thing;
-                    if (!UsableSlot(bed, pawn, out IntVec3 candidate)) continue;
-                    float candidateDistance = mapDistance + (pawn.MapHeld == map ? pawn.PositionHeld.DistanceToSquared(candidate) : 0f);
-                    if (candidateDistance >= distance) continue;
+                    if (thing is not Building_Bed bed || bed.Faction != Faction.OfPlayer
+                        || !bed.def.BuildableByPlayer || bed.IsBurning()) continue;
+
+                    float candidateDistance = mapDistance + (pawn.MapHeld == map ? pawn.PositionHeld.DistanceToSquared(bed.Position) : 0f);
+                    if (candidateDistance >= distance || !TryGetRecoveryCell(bed, pawn, out IntVec3 candidate, out bool canUseBed)) continue;
                     best = bed;
-                    slot = candidate;
+                    cell = candidate;
+                    useBed = canUseBed;
                     distance = candidateDistance;
                 }
             }
             return best;
         }
 
-        private static bool UsableSlot(Building_Bed bed, Pawn pawn, out IntVec3 slot)
+        private static bool TryGetRecoveryCell(Building_Bed bed, Pawn pawn, out IntVec3 cell, out bool useBed)
+        {
+            useBed = TryGetFreeSlot(bed, pawn, out cell);
+            if (useBed) return true;
+
+            Map map = bed.Map;
+            CellRect bedRect = bed.OccupiedRect();
+            foreach (IntVec3 candidate in GenRadial.RadialCellsAround(bed.Position, 5f, useCenter: false))
+            {
+                if (!candidate.InBounds(map) || bedRect.Contains(candidate) || !candidate.Standable(map)
+                    || candidate.GetFirstPawn(map) is { } occupant && occupant != pawn || candidate.ContainsStaticFire(map)) continue;
+                cell = candidate;
+                return true;
+            }
+            return false;
+        }
+
+        private static bool TryGetFreeSlot(Building_Bed bed, Pawn pawn, out IntVec3 slot)
         {
             slot = IntVec3.Invalid;
-            if (bed == null || !bed.Spawned || bed.IsBurning() || bed.Faction != pawn.Faction
-                || bed.ForPrisoners != pawn.IsPrisoner || bed.ForSlaves != pawn.IsSlave
+            if (bed.ForPrisoners != pawn.IsPrisoner || bed.ForSlaves != pawn.IsSlave
                 || !RestUtility.CanUseBedEver(pawn, bed.def)) return false;
             if (bed.IsOwner(pawn, out int? assigned))
             {
@@ -229,7 +285,6 @@ namespace MiliraXian.Characters.Neiyu
                 slot = bed.GetSleepingSlotPos(index);
                 return true;
             }
-            if (!bed.Medical && bed.OwnersForReading.Count > 0) return false;
             for (int i = 0; i < bed.SleepingSlotsCount; i++)
             {
                 if (bed.GetCurOccupant(i) is { } occupant && occupant != pawn) continue;
@@ -239,11 +294,11 @@ namespace MiliraXian.Characters.Neiyu
             return false;
         }
 
-        private static void MoveToBed(Pawn pawn, Building_Bed bed, IntVec3 slot)
+        private static void MoveToRecoveryPosition(Pawn pawn, Map map, IntVec3 cell)
         {
-            if (pawn.Spawned && pawn.Map == bed.Map)
+            if (pawn.Spawned && pawn.Map == map)
             {
-                pawn.Position = slot;
+                pawn.Position = cell;
                 pawn.Notify_Teleported();
                 return;
             }
@@ -251,7 +306,7 @@ namespace MiliraXian.Characters.Neiyu
             if (pawn.Spawned) pawn.DeSpawn();
             pawn.holdingOwner?.Remove(pawn);
             if (pawn.IsWorldPawn()) Find.WorldPawns.RemovePawn(pawn);
-            GenSpawn.Spawn(pawn, slot, bed.Map);
+            GenSpawn.Spawn(pawn, cell, map);
             pawn.Notify_Teleported();
         }
     }
