@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
     <JobDef ParentName="CastAbilityOnThing">
+        <defName>MX_Mingyuan_CastTimeBurn</defName>
+        <driverClass>MiliraXian.Characters.Mingyuan.JobDriver_MingyuanTimeBurn</driverClass>
+        <reportString>燃烧时间。</reportString>
+        <tryStartFlying>false</tryStartFlying>
+        <neverShowWeapon>false</neverShowWeapon>
+        <casualInterruptible>false</casualInterruptible>
+    </JobDef>
+    <JobDef ParentName="CastAbilityOnThing">
         <defName>MX_Mingyuan_CastInstantCombustion</defName>
         <driverClass>MiliraXian.Characters.Mingyuan.JobDriver_MingyuanCombustion</driverClass>
         <tryStartFlying>false</tryStartFlying>

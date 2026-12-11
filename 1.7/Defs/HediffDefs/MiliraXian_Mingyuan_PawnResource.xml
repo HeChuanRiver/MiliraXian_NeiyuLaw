@@ -549,20 +549,9 @@
         <isBad>true</isBad>
         <scenarioCanAdd>false</scenarioCanAdd>
         <everCurableByItem>false</everCurableByItem>
-        <renderNodeProperties>
-            <li>
-                <debugLabel>MX_Mingyuan_TimeBurnMark</debugLabel>
-                <workerClass>PawnRenderNodeWorker_Hediff</workerClass>
-                <texPath>MiliraXianMingyuan/Effect/TimeBurnMark</texPath>
-                <shaderTypeDef>MoteGlow</shaderTypeDef>
-                <overrideMeshSize>(1.58,1.58)</overrideMeshSize>
-                <color>(0.92,0.70,1.00,0.64)</color>
-                <parentTagDef>Root</parentTagDef>
-                <pawnType>Any</pawnType>
-                <rotDrawMode>Fresh, Rotting</rotDrawMode>
-                <baseLayer>76</baseLayer>
-            </li>
-        </renderNodeProperties>
+        <comps>
+            <li Class="MiliraXian.Characters.Mingyuan.HediffCompProperties_MingyuanTimeBurnVisual" />
+        </comps>
     </HediffDef>
 
 </Defs>

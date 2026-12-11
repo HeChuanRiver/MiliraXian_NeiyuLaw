@@ -1,7 +1,6 @@
 using HarmonyLib;
 using MiliraXian.Characters.Common.Vfx.BladeBody;
 using MiliraXian.Characters.Common.Vfx.BladeMotion;
-using MiliraXian.Characters.Mingyuan;
 using MiliraXian.Characters.Neiyu;
 using MiliraXian.Characters.Zhaoli;
 using RimWorld;
@@ -37,19 +36,14 @@ internal static class Patch_CharacterBladeBodyRendering
         {
             return true;
         }
-        // Mingyuan's time burn warmup hides the held weapon (its own effect is drawn instead).
-        if (pawn.stances?.curStance is not Stance_Warmup { verb: Verb_MingyuanTimeBurn }
-            || MingyuanPowerBalance.Sealed)
+        // The playing motion's own blade, else the held weapon's calibration.
+        BladeGraphicExtension ext = BladeMotionPlayer.DrawnBlade(pawn);
+        if (ext == null || pawn.CurJob?.def?.neverShowWeapon != false || !TryGetBladePose(pawn, out BladePose pose))
         {
-            // The playing motion's own blade, else the held weapon's calibration (or its whole-texture default).
-            BladeGraphicExtension ext = BladeMotionPlayer.DrawnBlade(pawn);
-            if (ext == null || pawn.CurJob?.def?.neverShowWeapon != false || !TryGetBladePose(pawn, out BladePose pose))
-            {
-                return true;
-            }
-            Vector3 body = pawn.DrawPos;
-            BladeRenderer.Draw(ext, pose, body, BladeOpacity.For(pawn));
+            return true;
         }
+        Vector3 body = pawn.DrawPos;
+        BladeRenderer.Draw(ext, pose, body, BladeOpacity.For(pawn));
         if (pawn.apparel != null)
         {
             foreach (Apparel apparel in pawn.apparel.WornApparel)

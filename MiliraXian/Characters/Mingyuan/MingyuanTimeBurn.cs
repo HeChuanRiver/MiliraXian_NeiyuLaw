@@ -12,7 +12,7 @@ public class CompProperties_AbilityMingyuanTimeBurn : CompProperties_AbilityEffe
 {
     public int openingTicks = 10;
     public int enchantTicks = 32;
-    public int chargeTicks = 21;
+    public int chargeTicks = 42;
     public int swingTicks = 12;
     public int durationTicks = 1200;
     public int tickIntervalTicks = 6;
@@ -20,8 +20,34 @@ public class CompProperties_AbilityMingyuanTimeBurn : CompProperties_AbilityEffe
     public ThingDef startMoteDef;
     public ThingDef collapseMoteDef;
     public SoundDef effectSoundDef;
+    public SoundDef finisherSoundDef;
     public float startMoteScale = 2.2f;
     public float collapseMoteScale = 2.4f;
+    public int dashTicks = 9;
+    public int preparationTicks = 18;
+    public int finisherTicks = 18;
+    public int fractureTicks = 12;
+    public int rewindTicks = 36;
+    public float radius = 3.6f;
+    public float directDamage = 6f;
+    public float armorPenetration = 1.5f;
+    public MingyuanTimeBurnVfxDef vfx;
+
+    internal int PrepareAt => chargeTicks + dashTicks;
+    internal int FinisherAt => PrepareAt + preparationTicks;
+    internal int CutAt => FinisherAt + Mathf.RoundToInt(finisherTicks * .28f);
+    internal int RewindAt => FinisherAt + finisherTicks + fractureTicks;
+    internal int EndAt => RewindAt + rewindTicks;
+
+    public override IEnumerable<string> ConfigErrors(AbilityDef parentDef)
+    {
+        foreach (string error in base.ConfigErrors(parentDef)) yield return error;
+        if (chargeTicks < 1 || dashTicks < 1 || preparationTicks < 1
+            || finisherTicks < 10 || fractureTicks < 1 || rewindTicks < 6
+            || !float.IsFinite(radius) || radius <= 0f || radius >= GenRadial.MaxRadialPatternRadius
+            || !float.IsFinite(directDamage) || directDamage < 0f || vfx == null)
+            yield return "时间燃烧的阶段时长、范围、伤害或视觉定义无效。";
+    }
 
     public CompProperties_AbilityMingyuanTimeBurn() => compClass = typeof(CompAbilityEffect_MingyuanTimeBurn);
 }
@@ -30,13 +56,25 @@ public class CompAbilityEffect_MingyuanTimeBurn : CompAbilityEffect_MingyuanPowe
 {
     internal new CompProperties_AbilityMingyuanTimeBurn Props => (CompProperties_AbilityMingyuanTimeBurn)props;
 
+    public override bool CanCast => base.CanCast && MingyuanTimeBurnUtility.HasSword(parent.pawn);
+
+    public override bool GizmoDisabled(out string reason)
+    {
+        if (base.GizmoDisabled(out reason)) return true;
+        if (MingyuanTimeBurnUtility.HasSword(parent.pawn)) return false;
+        reason = "需要持有尘烬的剑形态。";
+        return true;
+    }
+
     public override bool Valid(LocalTargetInfo target, bool throwMessages = false)
     {
         if (!base.Valid(target, throwMessages)) return false;
         Pawn caster = parent.pawn;
-        if (MingyuanTimeBurnUtility.IsTarget(target.Pawn, caster, caster.Map)) return true;
-        if (throwMessages && target.HasThing)
-            Messages.Message("请选择一个会衰老的敌对生物。", target.Thing, MessageTypeDefOf.RejectInput, false);
+        string reason = !MingyuanTimeBurnUtility.HasSword(caster) ? "需要持有尘烬的剑形态。"
+            : !MingyuanTimeBurnUtility.IsTarget(target.Pawn, caster, caster.Map) ? "请选择一个会衰老的敌对生物。"
+            : !MingyuanTimeBurnUtility.TryLanding(caster, caster.Position, target.Cell, out _) ? "目标身边没有可抵达的落点。" : null;
+        if (reason == null) return true;
+        if (throwMessages) Messages.Message(reason, MessageTypeDefOf.RejectInput, false);
         return false;
     }
 
@@ -45,24 +83,27 @@ public class CompAbilityEffect_MingyuanTimeBurn : CompAbilityEffect_MingyuanPowe
 
     public override void Apply(LocalTargetInfo target, LocalTargetInfo dest)
     {
-        if (!Valid(target) || Props.projectileDef == null) return;
-        Pawn caster = parent.pawn;
-        Map map = caster.Map;
-        Vector3 origin = caster.Position.ToVector3Shifted();
-        Vector3 direction = (target.CenterVector3 - origin).Yto0().normalized;
-        if (direction.sqrMagnitude < 0.001f) return;
-
+        if (!Valid(target)) return;
         base.Apply(target, dest);
-        var wave = (Projectile_MingyuanTimeBurnWave)GenSpawn.Spawn(Props.projectileDef, caster.Position, map);
-        wave.LaunchWave(caster, target, direction, parent.verb.EffectiveRange);
-        Props.effectSoundDef?.PlayOneShot(new TargetInfo(caster.Position, map));
+        if (parent.pawn.jobs?.curDriver is not JobDriver_MingyuanTimeBurn)
+        {
+            // Direct activation and an old saved CastAbility job have already paid the cast cost.
+            parent.pawn.jobs.TryTakeOrderedJob(parent.GetJob(target, dest));
+        }
+        if (parent.pawn.jobs?.curDriver is JobDriver_MingyuanTimeBurn driver) driver.Release(target.Pawn);
+    }
+
+    public override void DrawEffectPreview(LocalTargetInfo target)
+    {
+        if (target.IsValid && Valid(target) && parent.verb.CanHitTarget(target))
+            GenDraw.DrawRadiusRing(target.Cell, Props.radius, new Color(0.71f, 0.42f, 1f, 0.65f));
     }
 }
 
 public class Verb_MingyuanTimeBurn : Verb_CastAbility
 {
     internal CompProperties_AbilityMingyuanTimeBurn Props => Ability?.CompOfType<CompAbilityEffect_MingyuanTimeBurn>()?.Props;
-    internal int CastTicks => Props is { } p ? p.openingTicks + p.enchantTicks + p.chargeTicks + p.swingTicks : 1;
+    internal int CastTicks => Props?.chargeTicks ?? 42;
     public override float WarmupTime => Mathf.Max(1, CastTicks) / 60f;
 
     public override bool TryStartCastOn(LocalTargetInfo castTarg, LocalTargetInfo destTarg, bool surpriseAttack = false,
@@ -75,7 +116,6 @@ public class Verb_MingyuanTimeBurn : Verb_CastAbility
         if (WarmupStance is { } stance)
         {
             stance.ticksLeft = CastTicks;
-            MingyuanFireVfx.PlayWarmup(CasterPawn, Ability.def, stance, castTarg.Cell);
         }
         return true;
     }
@@ -85,6 +125,31 @@ public class Verb_MingyuanTimeBurn : Verb_CastAbility
 
 internal static class MingyuanTimeBurnUtility
 {
+    internal static bool HasSword(Pawn pawn) => pawn?.equipment?.Primary is { Destroyed: false } weapon
+        && weapon.TryGetComp<CompMingyuanSwordForm>() != null;
+
+    internal static bool TryLanding(Pawn caster, IntVec3 from, IntVec3 center, out IntVec3 landing)
+    {
+        landing = IntVec3.Invalid;
+        Map map = caster.Map;
+        if (map == null || !center.InBounds(map)) return false;
+        float best = float.MaxValue;
+        foreach (IntVec3 offset in GenAdj.AdjacentCells)
+        {
+            IntVec3 cell = center + offset;
+            if (!LegalCell(caster, cell, map) || !GenSight.LineOfSight(from, cell, map, skipFirstCell: true,
+                    validator: c => c.Standable(map)) || !GenSight.LineOfSight(cell, center, map)) continue;
+            float distance = from.DistanceToSquared(cell);
+            if (distance >= best) continue;
+            best = distance;
+            landing = cell;
+        }
+        return landing.IsValid;
+    }
+
+    internal static bool LegalCell(Pawn pawn, IntVec3 cell, Map map) => cell.InBounds(map)
+        && cell.Standable(map) && (cell.GetFirstPawn(map) is not { } other || other == pawn);
+
     internal static bool CanAge(Pawn pawn) => pawn is { Dead: false, Destroyed: false, ageTracker: not null }
         && pawn.RaceProps.IsFlesh && !pawn.RaceProps.IsMechanoid;
 
@@ -306,7 +371,9 @@ public class GameComponent_MingyuanTimeBurn : GameComponent
         return removed;
     }
 
-    public void Register(Pawn pawn, Pawn caster)
+    public void Register(Pawn pawn, Pawn caster) => Register(pawn, caster, playStartMote: true);
+
+    internal void Register(Pawn pawn, Pawn caster, bool playStartMote)
     {
         var props = MingyuanTimeBurnUtility.PropsFor(caster);
         if (MingyuanPowerBalance.Sealed || !MingyuanTimeBurnUtility.CanAge(pawn) || props == null || props.durationTicks <= 0) return;
@@ -330,7 +397,7 @@ public class GameComponent_MingyuanTimeBurn : GameComponent
             collapseMoteDef = props.collapseMoteDef, collapseMoteScale = props.collapseMoteScale, effectSoundDef = props.effectSoundDef
         });
         nextProcessTick = Math.Min(nextProcessTick, tick + interval);
-        MingyuanUtility.TryMakeStaticMote(pawn.PositionHeld, pawn.MapHeld, props.startMoteDef, props.startMoteScale);
+        if (playStartMote) MingyuanUtility.TryMakeStaticMote(pawn.PositionHeld, pawn.MapHeld, props.startMoteDef, props.startMoteScale);
     }
 
     internal bool HoldsLifeBurn(Pawn pawn)

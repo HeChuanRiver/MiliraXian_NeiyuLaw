@@ -142,10 +142,11 @@
     <AbilityDef>
         <defName>MX_Mingyuan_TimeBurn</defName>
         <label>&lt;color=#C95CFF&gt;时间燃烧&lt;/color&gt;</label>
-        <description>向40格内会衰老的敌人挥出剑气，造成44点基础割伤，破甲150%。剑气遇到阻挡、命中选中的敌人或击中3名敌人后消散。&#10;被剑气伤到的敌人会在20秒内逐渐衰老，单次最多增加500年生物年龄。达到种族寿命时老死。&#10;冷却300秒。</description>
+        <description>持有尘烬时，蓄势后突进至40格内会衰老的敌人身前。挥出一记斜斩，斩碎时间沙漏，再回溯到施法前的位置。&#10;斩击命中时，对目标周围3.6格内的敌人各造成一次6点基础割伤，破甲150%。伤到的敌人会在20秒内逐渐衰老，单次最多增加500年生物年龄。达到种族寿命时老死，重复命中不刷新期限。&#10;冷却300秒。</description>
         <iconPath>MiliraXianMingyuan/UI/Ability_TimeBurn</iconPath>
         <category>MX_MingyuanSkill</category>
         <displayOrder>130</displayOrder>
+        <jobDef>MX_Mingyuan_CastTimeBurn</jobDef>
         <cooldownTicksRange>18000</cooldownTicksRange>
         <targetRequired>true</targetRequired>
         <hostile>true</hostile>
@@ -167,17 +168,22 @@
         </verbProperties>
         <comps>
             <li Class="MiliraXian.Characters.Mingyuan.CompProperties_AbilityMingyuanTimeBurn">
-                <!-- 演出时长与老化时长为暂定参数。 -->
-                <openingTicks>10</openingTicks>
-                <enchantTicks>32</enchantTicks>
-                <chargeTicks>21</chargeTicks>
-                <swingTicks>12</swingTicks>
+                <chargeTicks>42</chargeTicks>
+                <dashTicks>9</dashTicks>
+                <preparationTicks>18</preparationTicks>
+                <finisherTicks>18</finisherTicks>
+                <fractureTicks>12</fractureTicks>
+                <rewindTicks>36</rewindTicks>
+                <radius>3.6</radius>
+                <directDamage>6</directDamage>
+                <armorPenetration>1.5</armorPenetration>
+                <vfx>MX_Mingyuan_TimeBurnVfx</vfx>
                 <durationTicks>1200</durationTicks>
                 <tickIntervalTicks>6</tickIntervalTicks>
-                <projectileDef>MX_Mingyuan_TimeBurnWave</projectileDef>
                 <startMoteDef>MX_Mingyuan_Mote_TimeBurnStart</startMoteDef>
                 <collapseMoteDef>MX_Mingyuan_Mote_TimeBurnCollapse</collapseMoteDef>
                 <effectSoundDef>Psycast_Skip_Entry</effectSoundDef>
+                <finisherSoundDef>MX_Mingyuan_TimeBurnImpact</finisherSoundDef>
                 <startMoteScale>2.2</startMoteScale>
                 <collapseMoteScale>2.4</collapseMoteScale>
             </li>

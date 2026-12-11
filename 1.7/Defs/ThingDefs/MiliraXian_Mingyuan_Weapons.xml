@@ -14,6 +14,15 @@
         </graphicData>
         <uiIconPath>MiliraXianMingyuan/Items/CinderSword</uiIconPath>
         <equippedAngleOffset>90</equippedAngleOffset>
+        <modExtensions>
+            <li Class="MiliraXian.Characters.Common.Vfx.BladeBody.BladeGraphicExtension">
+                <texPath>MiliraXianMingyuan/Items/CinderSword</texPath>
+                <pommelUV>(0.5,0.015)</pommelUV>
+                <tipUV>(0.5,0.985)</tipUV>
+                <gripUV>(0.5,0.19)</gripUV>
+                <length>1.9</length>
+            </li>
+        </modExtensions>
         <generateCommonality>0</generateCommonality>
         <scatterableOnMapGen>false</scatterableOnMapGen>
         <tradeability>Sellable</tradeability>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <SoundDef>
+    <defName>MX_Mingyuan_TimeBurnImpact</defName>
+    <context>MapOnly</context>
+    <maxSimultaneous>4</maxSimultaneous>
+    <subSounds>
+      <li>
+        <grains>
+          <li Class="AudioGrain_Clip"><clipPath>MiliraXianQinghe/AscentSlash/ascendslash_slash</clipPath></li>
+        </grains>
+        <volumeRange>32~36</volumeRange><pitchRange>0.80~0.88</pitchRange><distRange>3~30</distRange>
+        <muteWhenPaused>true</muteWhenPaused><tempoAffectedByGameSpeed>true</tempoAffectedByGameSpeed>
+      </li>
+      <li>
+        <grains>
+          <li Class="AudioGrain_Clip"><clipPath>MiliraXianNeiyu/SwordFight/ExecutionSwordImpact</clipPath></li>
+        </grains>
+        <volumeRange>20~24</volumeRange><pitchRange>1.12~1.20</pitchRange><distRange>3~28</distRange>
+        <muteWhenPaused>true</muteWhenPaused><tempoAffectedByGameSpeed>true</tempoAffectedByGameSpeed>
+      </li>
+    </subSounds>
+  </SoundDef>
+</Defs>

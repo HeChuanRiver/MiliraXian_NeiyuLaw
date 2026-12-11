@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <MiliraXian.Characters.Mingyuan.MingyuanTimeBurnVfxDef>
+    <defName>MX_Mingyuan_TimeBurnVfx</defName>
+    <scene>MX_MY_TimeBurnScene</scene><marker>MX_MY_TimeBurnMarker</marker>
+    <finisherWidth>2.15</finisherWidth><finisherReachFactor>1.18</finisherReachFactor>
+    <hourglassSize>4.4</hourglassSize><markerSize>1.25</markerSize>
+    <particleCount>42</particleCount><fragmentColumns>4</fragmentColumns><fragmentRows>4</fragmentRows>
+    <core>(0.97,0.9,1,1)</core><flame>(0.58,0.16,1,1)</flame><shadow>(0.16,0.035,0.28,1)</shadow>
+  </MiliraXian.Characters.Mingyuan.MingyuanTimeBurnVfxDef>
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef Name="MX_MY_TimeBurnBase" Abstract="True">
+    <vfxClass>MiliraXian.Characters.Mingyuan.MingyuanTimeBurnEffect</vfxClass>
+    <requireMaintain>true</requireMaintain><fadeOutSeconds>0</fadeOutSeconds>
+    <passes>
+      <li>
+        <name>contrast</name><renderer>Sprite</renderer><sprite />
+        <texture>White</texture><shaderDef>MX_Mingyuan_TimeBurnContrast</shaderDef>
+      </li>
+      <li>
+        <name>energy</name><renderer>Sprite</renderer><sprite />
+        <texture>White</texture><shaderDef>MX_Mingyuan_TimeBurnEnergy</shaderDef>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup><bloomIntensity>0.22</bloomIntensity>
+      </li>
+      <li>
+        <name>hourglass</name><renderer>Sprite</renderer><sprite />
+        <texture>White</texture><shaderDef>MX_Mingyuan_TimeBurnGlass</shaderDef>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup><bloomIntensity>0.14</bloomIntensity>
+      </li>
+      <li>
+        <name>body</name><renderer>Sprite</renderer><sprite />
+        <texture>White</texture><shaderDef>MX_Mingyuan_TimeBurnBody</shaderDef>
+      </li>
+      <li>
+        <name>returningBody</name><renderer>Sprite</renderer><sprite />
+        <texture>White</texture><shaderDef>MX_Mingyuan_TimeBurnBody</shaderDef>
+      </li>
+      <li>
+        <name>cuttingEdge</name><renderer>Sprite</renderer><sprite />
+        <texture>White</texture><shaderDef>MX_Mingyuan_TimeBurnAccent</shaderDef>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup><bloomIntensity>0.26</bloomIntensity>
+      </li>
+    </passes>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_MY_TimeBurnBase">
+    <defName>MX_MY_TimeBurnScene</defName>
+    <emitterClass>MiliraXian.Characters.Mingyuan.MingyuanTimeBurnEmitter</emitterClass>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+  <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_MY_TimeBurnBase">
+    <defName>MX_MY_TimeBurnMarker</defName>
+    <emitterClass>MiliraXian.Characters.Mingyuan.MingyuanTimeBurnMarkerEmitter</emitterClass>
+  </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
+  <ShaderDef Name="MX_MY_TimeBurnShaderBase" Abstract="True">
+    <shaderProgram>
+      <vertexShaderFileName>MX_Mingyuan_TimeBurn.vert.glsl</vertexShaderFileName>
+      <flipTextureST>false</flipTextureST>
+      <blendMode>Custom</blendMode><blendSrcFactor>One</blendSrcFactor><blendDstFactor>OneMinusSrcAlpha</blendDstFactor>
+      <transparent>true</transparent><depthWrite>false</depthWrite><cullMode>None</cullMode>
+      <renderQueue>3198</renderQueue>
+    </shaderProgram>
+  </ShaderDef>
+  <ShaderDef ParentName="MX_MY_TimeBurnShaderBase">
+    <defName>MX_Mingyuan_TimeBurnContrast</defName>
+    <shaderProgram><fragmentShaderFileName>MX_Mingyuan_TimeBurnEnergy.frag.glsl</fragmentShaderFileName><renderQueue>3196</renderQueue></shaderProgram>
+  </ShaderDef>
+  <ShaderDef ParentName="MX_MY_TimeBurnShaderBase">
+    <defName>MX_Mingyuan_TimeBurnEnergy</defName>
+    <shaderProgram><fragmentShaderFileName>MX_Mingyuan_TimeBurnEnergy.frag.glsl</fragmentShaderFileName></shaderProgram>
+  </ShaderDef>
+  <ShaderDef ParentName="MX_MY_TimeBurnShaderBase">
+    <defName>MX_Mingyuan_TimeBurnGlass</defName>
+    <shaderProgram><fragmentShaderFileName>MX_Mingyuan_TimeBurnGlass.frag.glsl</fragmentShaderFileName><renderQueue>3199</renderQueue></shaderProgram>
+  </ShaderDef>
+  <ShaderDef ParentName="MX_MY_TimeBurnShaderBase">
+    <defName>MX_Mingyuan_TimeBurnBody</defName>
+    <shaderProgram><fragmentShaderFileName>MX_Mingyuan_TimeBurnBody.frag.glsl</fragmentShaderFileName><renderQueue>3200</renderQueue></shaderProgram>
+  </ShaderDef>
+  <ShaderDef ParentName="MX_MY_TimeBurnShaderBase">
+    <defName>MX_Mingyuan_TimeBurnAccent</defName>
+    <shaderProgram><fragmentShaderFileName>MX_Mingyuan_TimeBurnEnergy.frag.glsl</fragmentShaderFileName><renderQueue>3202</renderQueue></shaderProgram>
+  </ShaderDef>
+</Defs>
