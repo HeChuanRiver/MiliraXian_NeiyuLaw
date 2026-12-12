@@ -637,6 +637,7 @@ namespace MiliraXian.Characters.Mingyuan
         private int ticksToOverburnRelease = 600;
 
         public HediffCompProperties_MingyuanSelfBurn PropsSelfBurn => (HediffCompProperties_MingyuanSelfBurn)props;
+        internal int OverburnReleaseSeconds => Mathf.CeilToInt(ticksToOverburnRelease / 60f);
 
         public override string CompLabelInBracketsExtra
         {
@@ -682,7 +683,7 @@ namespace MiliraXian.Characters.Mingyuan
                 builder.AppendLine("MX_Mingyuan_SelfBurn_TipBonuses".Translate(FormatPercent(damage), FormatPercent(rangedWeaponDamage), FormatPercent(move), FormatPercent(attackSpeed), FormatPercent(work)));
                 builder.AppendLine("MX_Mingyuan_SelfBurn_TipLifeBurnBonus".Translate(FormatNumber(meleeLifeBurn), FormatNumber(rangedLifeBurn)));
                 builder.AppendLine("MX_Mingyuan_SelfBurn_TipOverburnEffect".Translate(FormatPercent((PropsSelfBurn.overburnDamageFactor - 1f) * 100f), FormatPercent((PropsSelfBurn.overburnLifeBurnFactor - 1f) * 100f)));
-                builder.AppendLine("MX_Mingyuan_SelfBurn_TipRelease".Translate(Mathf.CeilToInt(ticksToOverburnRelease / 60f)));
+                builder.AppendLine("MX_Mingyuan_SelfBurn_TipRelease".Translate(OverburnReleaseSeconds));
                 builder.AppendLine("MX_Mingyuan_SelfBurn_TipRhythm".Translate(
                     PropsSelfBurn.combatRegenIntervalTicks.ToStringCached(),
                     FormatNumber(PropsSelfBurn.combatRegenLayers),
@@ -1054,7 +1055,13 @@ namespace MiliraXian.Characters.Mingyuan
             energy = Mathf.Clamp(energy, 0f, PropsShield.maxEnergy + bonus);
         }
 
-        public float Energy => Mathf.Clamp(energy < 0f ? MaxEnergy : energy, 0f, MaxEnergy);
+        public float Energy => GetEnergy(out _);
+
+        internal float GetEnergy(out float capacity)
+        {
+            capacity = MaxEnergy;
+            return Mathf.Clamp(energy < 0f ? capacity : energy, 0f, capacity);
+        }
 
         internal void RestoreEnergy(float amount)
         {

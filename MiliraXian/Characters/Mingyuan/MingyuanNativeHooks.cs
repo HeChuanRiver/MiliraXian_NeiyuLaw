@@ -145,6 +145,21 @@ namespace MiliraXian.Characters.Mingyuan
 
     public class CompMingyuanDamageResponder : ThingComp
     {
+        private MingyuanResourceOverlay resourceOverlay;
+
+        public override void DrawGUIOverlay()
+        {
+            if (parent is not Pawn pawn || pawn.Dead || pawn.Faction != Faction.OfPlayer
+                || MingyuanPowerBalance.Sealed || Find.ScreenshotModeHandler.Active
+                || WorldComponent_GravshipController.CutsceneInProgress || !MingyuanUtility.IsMingyuan(pawn)) return;
+
+            bool selected = Find.Selector.IsSelected(pawn);
+            if (!selected && !pawn.Drafted && MingyuanEmberBook.For(pawn)?.InCombat != true
+                && !MingyuanUtility.IsOverburning(pawn)) return;
+
+            (resourceOverlay ??= new MingyuanResourceOverlay()).Draw(pawn, selected);
+        }
+
         public override void PostPreApplyDamage(ref DamageInfo dinfo, out bool absorbed)
         {
             absorbed = false;
