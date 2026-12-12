@@ -97,21 +97,28 @@ namespace MiliraXian.Characters.Neiyu
     {
         private bool neiyuTraitsMigrated;
         private bool neiyuCultivationMigrated;
+        private bool mingyuanRebirthApparelMigrated;
 
         public GameComponent_NeiyuSpecialPawnIntegration(Game game)
         {
         }
 
-        public override void StartedNewGame() => neiyuTraitsMigrated = neiyuCultivationMigrated = true;
+        public override void StartedNewGame() =>
+            neiyuTraitsMigrated = neiyuCultivationMigrated = mingyuanRebirthApparelMigrated = true;
 
         public override void LoadedGame()
         {
             foreach (Pawn pawn in PawnsFinder.AllMapsWorldAndTemporary_Alive.ToArray())
             {
+                // Saves through c439c11 cannot identify the origin of taint on other clothing.
+                if (!mingyuanRebirthApparelMigrated && pawn.kindDef?.defName == MingyuanUtility.PawnKindDefName)
+                    CharacterApparelUtility.NotifyResurrected(pawn, requiredOnly: true);
+
                 if (pawn.Faction != Faction.OfPlayer) continue;
                 NeiyuSpecialPawnIntegration.TryRegister(pawn);
                 GameComponent_SpecialPawnPrimaryCultureConversion.NotifyPawnAvailable(pawn);
             }
+            mingyuanRebirthApparelMigrated = true;
             if (neiyuTraitsMigrated && neiyuCultivationMigrated) return;
             // A one-time upgrade for pre-trait saves, including caravans/world pawns.
             // Generation uses CharacterIdentityExtension; this is not another ongoing repair loop.
@@ -131,6 +138,7 @@ namespace MiliraXian.Characters.Neiyu
         {
             Scribe_Values.Look(ref neiyuTraitsMigrated, "neiyuTraitsMigrated", false);
             Scribe_Values.Look(ref neiyuCultivationMigrated, "neiyuCultivationMigrated", false);
+            Scribe_Values.Look(ref mingyuanRebirthApparelMigrated, "mingyuanRebirthApparelMigrated", false);
         }
     }
 }

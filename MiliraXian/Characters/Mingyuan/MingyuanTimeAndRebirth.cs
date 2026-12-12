@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using MiliraXian.CharacterLib;
+using MiliraXian.Characters.Common;
 using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
@@ -264,6 +265,9 @@ namespace MiliraXian.Characters.Mingyuan
                 {
                     return false;
                 }
+
+                // With dontSpawn, TryResurrect skips the worn apparel notifications.
+                CharacterApparelUtility.NotifyResurrected(pawn);
             }
 
             if (pawn.IsWorldPawn())

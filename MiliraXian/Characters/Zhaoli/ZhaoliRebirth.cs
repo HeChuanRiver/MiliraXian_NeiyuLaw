@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using HarmonyLib;
+using MiliraXian.Characters.Common;
 using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
@@ -251,36 +252,8 @@ namespace MiliraXian.Characters.Zhaoli
             ClearDeadMansApparel(pawn);
         }
 
-        public static void ClearDeadMansApparel(Pawn pawn)
-        {
-            if (pawn?.apparel == null)
-            {
-                return;
-            }
-
-            bool changed = false;
-            List<Apparel> wornApparel = pawn.apparel.WornApparel;
-            for (int i = 0; i < wornApparel.Count; i++)
-            {
-                Apparel apparel = wornApparel[i];
-                if (apparel == null)
-                {
-                    continue;
-                }
-
-                apparel.Notify_PawnResurrected(pawn);
-                if (apparel.WornByCorpse)
-                {
-                    apparel.WornByCorpse = false;
-                    changed = true;
-                }
-            }
-
-            if (changed)
-            {
-                pawn.apparel.Notify_ApparelChanged();
-            }
-        }
+        public static void ClearDeadMansApparel(Pawn pawn) =>
+            CharacterApparelUtility.NotifyResurrected(pawn, forceClear: true);
 
         private static bool TryFindCellOnMap(Map map, out IntVec3 cell)
         {

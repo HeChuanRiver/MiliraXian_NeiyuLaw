@@ -5,6 +5,29 @@ namespace MiliraXian.Characters.Common;
 
 internal static class CharacterApparelUtility
 {
+    internal static void NotifyResurrected(Pawn pawn, bool forceClear = false, bool requiredOnly = false)
+    {
+        if (pawn?.apparel == null) return;
+        bool changed = false;
+        foreach (Apparel apparel in pawn.apparel.WornApparel)
+        {
+            if (apparel is not { WornByCorpse: true }) continue;
+            if (requiredOnly && pawn.kindDef.apparelRequired?.Contains(apparel.def) != true) continue;
+
+            apparel.Notify_PawnResurrected(pawn);
+            // Vanilla keeps the flag for mutants still considered corpses.
+            if (apparel.WornByCorpse)
+            {
+                if (!forceClear) continue;
+                apparel.WornByCorpse = false;
+            }
+            changed = true;
+        }
+        if (!changed || pawn.Dead) return;
+        pawn.Drawer.renderer.SetAllGraphicsDirty();
+        pawn.needs?.mood?.thoughts.situational.Notify_SituationalThoughtsDirty();
+    }
+
     internal static Apparel FindWornApparel(Pawn pawn, string defName)
     {
         var wornApparel = pawn?.apparel?.WornApparel;
