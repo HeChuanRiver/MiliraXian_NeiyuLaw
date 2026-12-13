@@ -13,7 +13,7 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
         public Dialog_NeiyuCultivation(Pawn pawn)
         {
             model = new CultivationViewModel(pawn);
-            view = new CultivationView();
+            view = new CultivationView(model);
             forcePause = true;
             absorbInputAroundWindow = true;
             closeOnClickedOutside = false;
@@ -43,7 +43,7 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
                 windowRect = new Rect((Verse.UI.screenWidth - fit.x) / 2f, (Verse.UI.screenHeight - fit.y) / 2f, fit.x, fit.y);
                 return;
             }
-            if (view.Draw(inRect, model)) Close();
+            if (view.Draw(inRect)) Close();
         }
     }
 }

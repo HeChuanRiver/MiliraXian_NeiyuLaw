@@ -132,13 +132,16 @@ public sealed partial class Hediff_NeiyuCultivation
                 && p.Position.DistanceToSquared(pawn.Position) <= 1600)) return;
         Combat();
         if (lastCastCount != Now) { Count(CultivationTrial.Skill); lastCastCount = Now; }
-        switch (ability.def.defName)
-        {
-            case "MX_Neiyu_Flower_BlessingField": case "MX_Neiyu_Flower_ToxinGarden": spellForms |= 1; break;
-            case "MX_Neiyu_Sword_Skyfall": case "MX_Neiyu_Sword_ExecuteHead": spellForms |= 2; break;
-            case "MX_Neiyu_Bow_ArrowBarrage": case "MX_Neiyu_ThunderMarkedStorm": spellForms |= 4; break;
-        }
+        spellForms |= SpellForm(ability.def);
     }
+
+    internal static int SpellForm(AbilityDef ability) => ability.defName switch
+    {
+        "MX_Neiyu_Flower_BlessingField" or "MX_Neiyu_Flower_ToxinGarden" => 1,
+        "MX_Neiyu_Sword_Skyfall" or "MX_Neiyu_Sword_ExecuteHead" => 2,
+        "MX_Neiyu_Bow_ArrowBarrage" or "MX_Neiyu_ThunderMarkedStorm" => 4,
+        _ => 0
+    };
     public override void Notify_PawnPostApplyDamage(DamageInfo dinfo, float totalDamageDealt)
     {
         base.Notify_PawnPostApplyDamage(dinfo, totalDamageDealt);

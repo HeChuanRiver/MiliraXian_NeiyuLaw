@@ -163,6 +163,7 @@
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Blessing1</defName><label>花阵·祈生 · 1级</label>
+    <bookSummary>施法 1.1 秒，治疗 24 格内选区中非敌对血肉目标的伤口和旧伤，提高心情。祝福期间移速提高 20%，承伤降低 10%，免疫增长速度提高 70%。</bookSummary>
     <position>(580, 775)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>1</rank><displayOrder>1</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Flower_BlessingField</iconActive>
     <description>需要花形态。施法1.1秒，治愈24格内选区中非敌对血肉目标的伤口与旧伤，并提高心情。&#10;祝福期间移动速度提高20%，承伤降低10%，免疫增长速度提高70%。&#10;作用范围4格，buff持续时间30s，冷却120s。</description>
     <ability>MX_Neiyu_Flower_BlessingField</ability><abilityValues><radius>4</radius><durationTicks>1800</durationTicks><cooldownTicks>7200</cooldownTicks></abilityValues><grantedAbilities><li>MX_Neiyu_Flower_BlessingField</li></grantedAbilities><initiallyLearned>true</initiallyLearned>
@@ -187,6 +188,7 @@
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Skyfall1</defName><label>剑势·天坠 · 1级</label>
+    <bookSummary>施法 1 秒，跃向 35 格内的指定位置。对落点附近的敌人造成无视护甲的伤害，使其承伤提高 25%。</bookSummary>
     <position>(580, 975)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>1</rank><displayOrder>1</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Sword_Skyfall</iconActive>
     <description>需要剑形态。施法1秒，跃向35格内指定位置，对落点周围敌人造成无视护甲伤害，并使其承伤提高25%。&#10;作用半径2格，落地伤害60点，buff持续时间为15s。</description>
     <ability>MX_Neiyu_Sword_Skyfall</ability><abilityValues><radius>2</radius><damage>60</damage><durationTicks>900</durationTicks><cooldownTicks>9000</cooldownTicks></abilityValues><grantedAbilities><li>MX_Neiyu_Sword_Skyfall</li></grantedAbilities><initiallyLearned>true</initiallyLearned>
@@ -211,6 +213,7 @@
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Barrage1</defName><label>流羽裂界 · 1级</label>
+    <bookSummary>蓄力后向指定方向射出箭幕，射程 55 格，每支箭基础伤害 30 点。</bookSummary>
     <position>(580, 1175)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>1</rank><displayOrder>1</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Bow_ArrowBarrage</iconActive>
     <prerequisites><li><node>MX_Neiyu_FeatherLaw_k1</node></li></prerequisites>
     <description>以弓形态蓄力2秒，沿选定方向释放箭幕。每支箭基础伤害30，射程55格。发射32支箭矢，冷却32秒。</description>
@@ -237,6 +240,7 @@
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Toxin1</defName><label>花阵·瘴庭 · 1级</label>
+    <bookSummary>展开毒庭，使范围内的敌人食物中毒，并有 10% 概率使其狂暴。</bookSummary>
     <position>(580, 1375)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>1</rank><displayOrder>1</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Flower_ToxinGarden</iconActive>
     <prerequisites><li><node>MX_Neiyu_FeatherLaw_k1</node></li></prerequisites>
     <description>以花形态展开毒庭，使范围内敌人食物中毒，并有10%概率使其狂暴。作用半径5格。</description>
@@ -264,6 +268,7 @@
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Thunder1</defName><label>雷锁印域 · 1级</label>
+    <bookSummary>施法 1.2 秒，无视视线，标记 30 格内指定位置周围 3 格的非同派系单位，排除自身。雷击预算按目标平分，次数向上取整。首次雷击在 2～3 秒后落下。</bookSummary>
     <position>(580, 1575)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>1</rank><displayOrder>1</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_ThunderMarkedStorm</iconActive>
     <prerequisites><li><node>MX_Neiyu_FeatherLaw_k1</node></li></prerequisites>
     <description>施法1.2秒，无视视线标记30格内选定位置周围3格的非同派系单位，不包括自身。&#10;每个目标的雷击次数为雷击预算除以目标数，向上取整。首次等待2～3秒，后续间隔0.75～1.25秒；每击造成25点无视护甲伤害与15点EMP。雷击预算为72次。</description>
@@ -291,6 +296,7 @@
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
     <defName>MX_Neiyu_Cultivation_Execution1</defName><label>剑势·断首 · 1级</label>
+    <bookSummary>后撤 2 格再突进，斩去目标的头部。若目标没有可移除的头部，改为造成无视护甲的伤害。</bookSummary>
     <position>(580, 1775)</position><category>MX_Neiyu_FeatherLaw_skill</category><rank>1</rank><displayOrder>1</displayOrder><iconActive>MiliraXianNeiyu/UI/MX_Neiyu_Sword_ExecuteHead</iconActive>
     <prerequisites><li><node>MX_Neiyu_FeatherLaw_k1</node></li></prerequisites>
     <description>以剑形态后撤2格后突进，斩去目标头部；没有可移除头部时，造成75点无视护甲伤害。释放距离为20格，冷却105s。</description>

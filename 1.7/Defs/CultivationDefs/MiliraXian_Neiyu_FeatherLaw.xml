@@ -39,6 +39,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>401</displayOrder>
     <effect>SwordFocus</effect>
+    <bookSummary>剑形态普攻命中敌人后，对同一目标的后续普攻伤害提高。更换目标或武器时重置。</bookSummary>
     <activeSummary>对同一目标的剑形态普攻伤害 +{0:0%}</activeSummary>
     <position>(350, 175)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
@@ -68,6 +69,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>402</displayOrder>
     <effect>BowFocus</effect>
+    <bookSummary>弓形态普攻命中敌人后，对同一目标的后续普攻伤害提高。更换目标或武器时重置。</bookSummary>
     <activeSummary>对同一目标的弓形态普攻伤害 +{0:0%}</activeSummary>
     <position>(580, 100)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
@@ -97,6 +99,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>403</displayOrder>
     <effect>MoveSpeed</effect>
+    <bookSummary>提高霓羽的移动速度。</bookSummary>
     <activeSummary>移动速度 +{0:0.##} 格/秒</activeSummary>
     <position>(580, 250)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
@@ -126,6 +129,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>404</displayOrder>
     <effect>ArmorFocus</effect>
+    <bookSummary>剑形态普攻命中敌人后，对同一目标的后续普攻穿甲提高。更换目标或武器时重置。</bookSummary>
     <activeSummary>对同一目标的剑形态普攻穿甲 +{0:0%}</activeSummary>
     <position>(810, 100)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
@@ -182,6 +186,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>406</displayOrder>
     <effect>BowCooldown</effect>
+    <bookSummary>弓形态普攻命中敌人后缩短射击间隔。连续 10 秒未命中敌人后失效。</bookSummary>
     <activeSummary>弓形态普攻间隔缩短 {0:0%}</activeSummary>
     <position>(1040, 100)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>

@@ -32,7 +32,6 @@ internal static class CharacterUiSymbols
     // separate tiny GUI strokes. Every use shares the same proportions and padding.
     private static Texture2D MakeSymbol(PerkNodeVisual state)
     {
-        const int size = 64;
         (Vector2 a, Vector2 b)[] strokes = state switch
         {
             PerkNodeVisual.Available => new[]
@@ -59,6 +58,13 @@ internal static class CharacterUiSymbols
             },
             _ => System.Array.Empty<(Vector2, Vector2)>()
         };
+        return Bake("Perk status " + state, strokes, state == PerkNodeVisual.Locked ? .055f : .075f,
+            state == PerkNodeVisual.Learned);
+    }
+
+    internal static Texture2D Bake(string name, (Vector2 a, Vector2 b)[] strokes, float radius, bool diamond = false)
+    {
+        const int size = 64;
         Color[] pixels = new Color[size * size];
         for (int y = 0; y < size; y++)
             for (int x = 0; x < size; x++)
@@ -71,14 +77,14 @@ internal static class CharacterUiSymbols
                     Vector2 nearest = a + delta * Mathf.Clamp01(Vector2.Dot(p - a, delta) / delta.sqrMagnitude);
                     distance = Mathf.Min(distance, (p - nearest).magnitude);
                 }
-                float coverage = state == PerkNodeVisual.Learned
+                float coverage = diamond
                     ? (.28f - Mathf.Abs(p.x - .5f) - Mathf.Abs(p.y - .5f)) * size
-                    : ((state == PerkNodeVisual.Locked ? .055f : .075f) - distance) * size;
+                    : (radius - distance) * size;
                 pixels[y * size + x] = new Color(1, 1, 1, Mathf.Clamp01(coverage + .5f));
             }
         Texture2D texture = new(size, size, TextureFormat.RGBA32, false)
         {
-            name = "Perk status " + state,
+            name = name,
             filterMode = FilterMode.Bilinear,
             wrapMode = TextureWrapMode.Clamp
         };

@@ -6,228 +6,362 @@ using MiliraXian.Characters.Common.UI;
 using UnityEngine;
 using Verse;
 using static MiliraXian.Characters.Neiyu.Cultivation.CultivationArt;
+using static MiliraXian.Characters.Neiyu.Cultivation.CultivationViewModel;
+using Node = MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef;
+using Branch = MiliraXian.Characters.Common.PerkSystem.CharacterPerkCategoryDef;
 
 namespace MiliraXian.Characters.Neiyu.Cultivation;
 
-internal sealed class CultivationView
+internal sealed partial class CultivationView
 {
-    private CharacterPerkCanvas<NeiyuCultivationNodeDef> canvas;
-    private Vector2 detailsScroll, lastSize;
-    private bool fitted, detailOnly;
-    private string search = "", lastSelected;
-    private float contentHeight = 600;
-    private static string CompleteContents => "MX_Cultivation_CompleteContents".Translate().ToString();
+    private readonly CultivationViewModel model;
+    private readonly CharacterPerkCanvas<Node> canvas;
+    private readonly ThingDef[] stock;
+    private Vector2 detailsScroll, listScroll, windowScroll;
+    private bool narrow, detailOnly, trials, expanded;
+    private string search = "";
+    private Vector2 lastSize;
+    private Node confirmation;
+    private int confirmLevel;
+    private float selectedAt = -10, learnedAt = -10;
+    private float contentHeight;
+    private Node Selected => model.Selected;
+    private Branch Current => Selected.category;
+    private bool Overview => Selected == model.Origin;
+    private bool Foundation => !Selected.OnMainTree;
+    private static bool Repaint => Event.current.type == EventType.Repaint;
 
-    internal bool Draw(Rect rect, CultivationViewModel model)
+    internal CultivationView(CultivationViewModel model)
     {
-        Color color = GUI.color; GameFont font = Text.Font; TextAnchor anchor = Text.Anchor; bool wrap = Text.WordWrap;
+        this.model = model;
+        stock = new[] { "Milira_Feather", "Jade", "ComponentSpacer" }.Select(s => DefDatabase<ThingDef>.GetNamed(s)).ToArray();
+        canvas = new(model.Nodes, n => model.Positions[n],
+            n => new PerkCanvasState(model.States[n].Rank, model.State.Tree.EffectiveNodeLevel(n) > 0),
+            n => n.LabelCap + "  " + model.States[n].Rank + "/" + n.maxLevel + " · " + model.States[n].Status
+                + "\n" + n.EffectText(Math.Max(1, model.States[n].Rank)),
+            (r, n, chosen, dim, pointer) => Theme.Node(r, Icon(n), model.States[n].Visual, chosen, dim, pointer),
+            Ink, Muted, Rule, Accent, horizontal: true, focusColor: Pink);
+        canvas.Select(Selected);
+    }
+
+    internal bool Draw(Rect rect)
+    {
+        Color color = GUI.color;
+        GameFont font = Text.Font;
+        TextAnchor anchor = Text.Anchor;
+        bool wrap = Text.WordWrap;
+        bool scroll = rect.width < 480 || rect.height < 560;
         try
         {
-            GUI.color = Color.white; Text.Font = GameFont.Small; Text.Anchor = TextAnchor.UpperLeft; Text.WordWrap = true;
-            if (model.State == null) { Theme.Label(rect.ContractedBy(30), "MX_Cultivation_NotReady".Translate().ToString(), Ink); return false; }
-            canvas ??= new(model.Nodes, n => model.Positions[n],
-                n => new PerkCanvasState(model.States[n].Rank, model.State.Tree.EffectiveNodeLevel(n) > 0),
-                n => n.LabelCap + "  " + model.States[n].Rank + "/" + n.maxLevel + " · " + model.States[n].Status + "\n" + n.EffectText(Math.Max(1, model.States[n].Rank)),
-                (r, n, chosen, dim, pointer) => Theme.Node(r, Icon(n), model.States[n].Visual, chosen, dim, pointer),
-                Ink, Muted, Rule, Accent, horizontal: true, focusColor: Pink);
-            if (lastSelected != model.Selected?.defName)
-            { lastSelected = model.Selected?.defName; detailsScroll = Vector2.zero; canvas.Select(model.Selected); }
-            GUI.DrawTexture(rect, TreeBackdrop, ScaleMode.ScaleAndCrop);
-            Widgets.DrawBoxSolid(rect.ContractedBy(4), new Color(.04f, .08f, .14f, .36f));
-            if (Header(new Rect(rect.x, rect.y, rect.width, 76), model)) return true;
-            Rect body = new(rect.x + 18, rect.y + 86, rect.width - 36, rect.height - 104);
-            bool narrow = body.width < 740;
-            float side = body.width < 1060 ? 0 : 160;
-            float detail = Mathf.Clamp(body.width * .26f, 280, 350);
-            if (side > 0) Sidebar(new Rect(body.x, body.y, side, body.height), model);
-            Rect graph = new(body.x + side, body.y, body.width - side - (narrow ? 0 : detail + 16), body.height);
-            if (narrow && detailOnly)
+            GUI.color = Color.white;
+            Text.Font = GameFont.Small;
+            Text.Anchor = TextAnchor.UpperLeft;
+            Text.WordWrap = true;
+            if (scroll)
             {
-                if (Theme.Button(new Rect(body.x, body.y, 100, 30), "MX_Cultivation_BackToTree".Translate().ToString(), quiet: true)) detailOnly = false;
-                Details(new Rect(body.x, body.y + 38, body.width, body.height - 38), model);
+                Rect area = new(0, 0, Mathf.Max(480, rect.width - 20), Mathf.Max(560, rect.height - 20));
+                Widgets.BeginScrollView(rect, ref windowScroll, area);
+                rect = area;
             }
-            else
+            return Book(rect);
+        }
+        finally
+        {
+            if (scroll) Widgets.EndScrollView();
+            GUI.color = color;
+            Text.Font = font;
+            Text.Anchor = anchor;
+            Text.WordWrap = wrap;
+        }
+    }
+
+    private bool Book(Rect rect)
+    {
+        if (Repaint)
+        {
+            GUI.DrawTexture(rect, TreeBackdrop, ScaleMode.StretchToFill);
+            Widgets.DrawBoxSolid(rect.ContractedBy(5), new Color(.027f, .066f, .13f, .47f));
+        }
+        if (model.State == null || Selected == null)
+        {
+            Center(rect, "MX_Cultivation_NotReady".Translate(), Ink);
+            return Button(new Rect(rect.xMax - 60, 20, 36, 32), "×");
+        }
+        float pad = rect.width < 950 ? 14 : 22;
+        float header = Mathf.Clamp(rect.height * .103f, 69, 90);
+        Rect body = new(rect.x + pad, rect.y + header + 9, rect.width - 2 * pad, rect.height - header - 9 - pad);
+        narrow = body.width < 765;
+        if (Header(new Rect(body.x, rect.y, body.width, header))) return true;
+        if (narrow && detailOnly)
+        {
+            if (Button(new Rect(body.x, body.y, 120, 31), "MX_Cultivation_BackToTree".Translate()))
             {
-                Graph(graph, model, side == 0, narrow);
-                if (!narrow) Details(new Rect(body.xMax - detail, body.y, detail, body.height), model);
+                detailOnly = false;
+                confirmation = null;
             }
+            Details(new Rect(body.x, body.y + 38, body.width, body.height - 38));
             return false;
         }
-        finally { GUI.color = color; Text.Font = font; Text.Anchor = anchor; Text.WordWrap = wrap; }
-    }
-    private bool Header(Rect rect, CultivationViewModel model)
-    {
-        Rect closeButton = new(rect.xMax - 47, rect.y + 22, 28, 32);
-        float trialWidth = Mathf.Clamp(rect.width * .15f, 68, 104);
-        Rect trialButton = new(closeButton.x - trialWidth - 10, closeButton.y, trialWidth, closeButton.height);
-        Theme.Texture(new Rect(rect.x + 22, rect.y + 15, 42, 42), Emblem, Color.white);
-        float titleWidth = Mathf.Min(220, trialButton.x - rect.x - 88);
-        Theme.Label(new Rect(rect.x + 76, rect.y + 13, titleWidth, 32), "MX_Cultivation_BookTitle".Translate().ToString(), Ink, GameFont.Medium);
-        Theme.Label(new Rect(rect.x + 78, rect.y + 46, titleWidth, 22), model.Pawn.LabelShortCap, Muted, GameFont.Tiny);
-        if (rect.width > 840)
+        float side = Mathf.Clamp(body.width * .317f, 286, 450);
+        Rect chart = new(body.x, body.y, narrow ? body.width : body.width - side - 14, body.height);
+        if (expanded) FullTree(chart);
+        else
         {
-            string[] names = { "Milira_Feather", "Jade", "ComponentSpacer" };
-            for (int i = 0; i < names.Length; i++)
+            float tabHeight = Mathf.Clamp(chart.height * .08f, 38, 52);
+            Tabs(new Rect(chart.x, chart.y, chart.width, tabHeight));
+            Rect stage = new(chart.x, chart.y + tabHeight, chart.width, chart.height - tabHeight - 40);
+            if (trials) TrialList(stage.ContractedBy(7));
+            else if (Overview) Index(stage);
+            else Graph(stage);
+            Footer(new Rect(chart.x, chart.yMax - 38, chart.width, 38));
+        }
+        if (!narrow) Details(new Rect(body.xMax - side, body.y, side, body.height));
+        return false;
+    }
+
+    private bool Header(Rect r)
+    {
+        float d = Mathf.Min(56, r.height * .65f);
+        Theme.Texture(new Rect(r.x + 3, r.center.y - d * .5f, d, d), Emblem, Color.white);
+        float x = r.x + d + 14;
+        Theme.Label(new Rect(x, r.center.y - 29, 200, 35), "MX_Cultivation_BookTitle".Translate(), Ink,
+            GameFont.Medium, TextAnchor.MiddleLeft);
+        Theme.Label(new Rect(x, r.center.y + 5, 203, 24), model.Pawn.LabelShortCap + "  ·  " + "MX_Cultivation_Path".Translate(), Muted, GameFont.Tiny);
+        Rect close = new(r.xMax - 38, r.center.y - 18, 36, 36);
+        Rect trial = new(close.x - 137, close.y, 125, 36);
+        Rect lookup = new(trial.x - 46, close.y, 36, 36);
+        if (Button(lookup, "", expanded, icon: Search))
+        {
+            expanded = !expanded;
+            trials = detailOnly = false;
+            lastSize = Vector2.zero;
+            search = "";
+            confirmation = null;
+        }
+        TooltipHandler.TipRegion(lookup, expanded ? "MX_Cultivation_BackToTree".Translate().ToString()
+            : Caption("SearchTree", "查找节点 · 完整图谱"));
+        if (Button(trial, trials ? "MX_Cultivation_BackToTree".Translate() : "MX_Cultivation_TrialLog".Translate(), trials, icon: Scroll))
+        {
+            expanded = detailOnly = false;
+            trials = !trials;
+            listScroll = Vector2.zero;
+            confirmation = null;
+            if (trials && (Overview || Foundation || Selected.trial == CultivationTrial.None))
+                Choose(Overview || Foundation ? model.Categories[0] : Current);
+        }
+        float slot = Mathf.Min(158, (lookup.x - x - 188) / stock.Length);
+        if (slot > 66)
+        {
+            for (int i = 0; i < stock.Length; i++)
             {
-                var def = DefDatabase<ThingDef>.GetNamed(names[i]);
-                Theme.Label(new Rect(trialButton.x - 366 + i * 118, rect.y + 25, 116, 25), def.LabelCap + "  " + model.InventoryText(model.Available(def)), i == 0 ? Accent : Muted, GameFont.Tiny);
+                ThingDef def = stock[i];
+                Rect cell = new(lookup.x - slot * (stock.Length - i) - 6, close.y, slot - 5, 36);
+                Theme.Texture(new Rect(cell.x, cell.y + 8, 20, 20), MaterialIcon(def), i == 0 ? Pink : Accent);
+                string count = model.InventoryText(model.Available(def));
+                string name = def.LabelCap;
+                LineText(new Rect(cell.x + 24, cell.y, cell.width - 24, 36), slot > 129 ? name + "  " + count : count, Ink);
+                TooltipHandler.TipRegion(cell, name + "  " + count);
             }
         }
-        if (Theme.Button(trialButton, "MX_Cultivation_Trials".Translate().ToString(), quiet: true))
-            Find.WindowStack.Add(new Dialog_NeiyuCultivationTrials(model));
-        bool close = Theme.Button(closeButton, "×", quiet: true);
-        Widgets.DrawLine(new(rect.x + 20, rect.yMax), new(rect.xMax - 20, rect.yMax), Rule, .8f);
-        return close;
+        RuleAt(r.x, r.yMax, r.width);
+        return Button(close, "×");
     }
-    private void Choose(CultivationViewModel model, CharacterPerkCategoryDef category, bool foundation = false)
-    { model.Choose(category, foundation); search = ""; fitted = false; }
-    private void FoundationMenu(CultivationViewModel model)
+
+    private void Tabs(Rect r)
     {
-        Find.WindowStack.Add(new FloatMenu(model.Foundations.Select(c => new FloatMenuOption(c.LabelCap, () => Choose(model, c, true))).ToList()));
-    }
-    private void Sidebar(Rect rect, CultivationViewModel model)
-    {
-        Theme.Label(new Rect(rect.x + 10, rect.y + 10, 140, 24), "MX_Cultivation_Path".Translate().ToString(), Muted, GameFont.Tiny);
-        float y = rect.y + 45;
-        if (Theme.Button(new Rect(rect.x, y, 144, 42), CompleteContents, !model.Foundation && model.Category == null)) Choose(model, null);
-        y += 52;
-        foreach (var category in model.Categories)
+        RuleAt(r.x, r.yMax - 1, r.width);
+        int count = model.Categories.Count + (trials ? 0 : 2);
+        float w = r.width / count;
+        for (int i = 0; i < count; i++)
         {
-            if (Theme.Button(new Rect(rect.x, y, 144, 42), category.LabelCap, model.Category == category, quiet: true)) Choose(model, category);
-            y += 50;
+            int index = trials ? i : i - 1;
+            bool all = index < 0, basePage = index == model.Categories.Count;
+            Branch branch = all || basePage ? null : model.Categories[index];
+            bool active = all ? Overview : basePage ? Foundation : !Overview && Current == branch;
+            Rect hit = new(r.x + w * i, r.y, w, r.height);
+            string label = all ? Caption("Overview", "总览") : basePage ? "MX_Cultivation_Foundation".Translate() : branch.LabelCap;
+            bool clicked = PerkButtonInput.Button(hit, true, out var pointer);
+            if (Repaint && (active || pointer != PerkPointer.Idle))
+            {
+                GUI.color = Alpha(Accent, active ? .18f : .08f);
+                GUI.DrawTexture(hit, Wash, ScaleMode.StretchToFill);
+                GUI.color = Color.white;
+                if (active)
+                {
+                    RuleAt(hit.x + 6, hit.yMax - 2, w - 12, Accent, 2);
+                    Vector2 p = new(hit.center.x, hit.yMax - 1);
+                    Theme.Texture(Square(p, 36), Glow, Alpha(Accent, .42f));
+                    Theme.Symbol(Square(p, 16), PerkNodeVisual.Learned, Ink);
+                }
+            }
+            LineText(hit.ContractedBy(3), label, active ? Ink : Muted, TextAnchor.MiddleCenter);
+            if (!clicked || active) continue;
+            if (all) Pick(model.Origin, inspect: false);
+            else Choose(branch);
+            return;
         }
-        y += 15;
-        Widgets.DrawLine(new(rect.x + 12, y), new(rect.x + 134, y), Rule, .6f); y += 16;
-        if (Theme.Button(new Rect(rect.x, y, 144, 42), model.Foundation ? "MX_Cultivation_FoundationBranch".Translate(model.Category.LabelCap).ToString() : "MX_Cultivation_Foundation".Translate().ToString(), model.Foundation, quiet: true)) FoundationMenu(model);
-        y += 80;
-        Theme.Label(new Rect(rect.x + 12, y, 132, 24), "MX_Cultivation_Invested".Translate().ToString(), Muted, GameFont.Tiny);
-        Theme.Label(new Rect(rect.x + 12, y + 28, 132, 32), model.Investment, Ink, GameFont.Medium);
-        Widgets.DrawLine(new(rect.xMax - 5, rect.y + 5), new(rect.xMax - 5, rect.yMax - 5), Rule, .5f);
     }
-    private bool Matches(NeiyuCultivationNodeDef node) => string.IsNullOrWhiteSpace(search)
-        || (node.label + " " + node.description).IndexOf(search.Trim(), StringComparison.OrdinalIgnoreCase) >= 0;
-    private void Graph(Rect rect, CultivationViewModel model, bool compact, bool narrow)
+
+    private void Choose(Branch branch)
     {
-        GUI.BeginGroup(rect);
+        listScroll = Vector2.zero;
+        var nodes = model.Branches[branch ?? model.Foundations[0]];
+        Node n = trials ? TrialNodes(branch).FirstOrDefault() :
+            branch == model.Root?.category ? model.DefaultSpell
+            : nodes.FirstOrDefault(t => model.States[model.At(t, model.Next(t))].CanLearn)
+                ?? nodes.FirstOrDefault(t => model.Rank(t) < model.Max(t));
+        Pick(n ?? nodes.FirstOrDefault(), inspect: false);
+    }
+
+    private void Pick(Node node, int level = 0, bool inspect = true)
+    {
+        if (node == null) return;
+        model.Select(node, level);
+        ResetSelection();
+        detailOnly = narrow && inspect;
+    }
+
+    private void ResetSelection()
+    {
+        canvas.Select(Selected);
+        detailsScroll = Vector2.zero;
+        contentHeight = 0;
+        confirmation = null;
+        selectedAt = Time.realtimeSinceStartup;
+        learnedAt = -10;
+    }
+
+    private void Footer(Rect r)
+    {
+        RuleAt(r.x, r.y, r.width);
+        if (trials)
+        {
+            if (Button(new Rect(r.x + 3, r.y + 5, 154, 30), Caption("Locate", "在图谱中查看"))) trials = false;
+        }
+        else
+        {
+            int marks = r.width >= 535 && !Foundation ? 5 : 4;
+            float step = Mathf.Min(102, (r.width - 127) / marks);
+            for (int i = 0; i < marks; i++)
+            {
+                float x = r.x + step * i + 3;
+                var mark = (Mark)i;
+                Symbol(Square(new Vector2(x + 8, r.center.y), 17), mark, Tint(mark));
+                string text = mark switch
+                {
+                    Mark.Done => "MX_Cultivation_Mastered".Translate(),
+                    Mark.Upgrade => "MX_Cultivation_UpgradeAvailable".Translate(),
+                    Mark.Learn => Caption("Ready", "可领悟"),
+                    Mark.Trial => "MX_Cultivation_TrialRequired".Translate(),
+                    _ => "MX_Cultivation_Locked".Translate()
+                };
+                Theme.Label(new Rect(x + 19, r.y, step - 19, r.height), text, Muted, GameFont.Tiny, TextAnchor.MiddleLeft);
+            }
+        }
+        if (!Overview)
+            Theme.Label(new Rect(r.xMax - 130, r.y, 126, r.height), "MX_Cultivation_Invested".Translate()
+                + "  " + model.Investment(Foundation ? null : Current), Accent, GameFont.Tiny, TextAnchor.MiddleRight);
+    }
+
+    private bool Matches(Node node) => string.IsNullOrWhiteSpace(search)
+        || (node.label + " " + node.description + " " + node.category.label).Contains(search.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    private void FullTree(Rect r)
+    {
+        GUI.BeginGroup(r);
         try
         {
-            float toolbar = compact ? 40 : 0;
-            if (compact && Theme.Button(new Rect(8, 0, 150, 32), model.Foundation ? "MX_Cultivation_FoundationBranch".Translate(model.Category.LabelCap).ToString() : model.Category?.LabelCap ?? CompleteContents, quiet: true))
+            Rect viewport = new(0, 43, r.width, r.height - 84);
+            canvas.Size = viewport.size;
+            if (lastSize != viewport.size)
             {
-                List<FloatMenuOption> options = new() { new(CompleteContents, () => Choose(model, null)) };
-                foreach (var c in model.Categories) options.Add(new(c.LabelCap, () => Choose(model, c)));
-                foreach (var c in model.Foundations) options.Add(new("MX_Cultivation_FoundationBranch".Translate(c.LabelCap).ToString(), () => Choose(model, c, true)));
-                Find.WindowStack.Add(new FloatMenu(options));
+                lastSize = viewport.size;
+                canvas.Fit(model.Nodes);
             }
-            if (compact) Theme.Label(new Rect(175, 6, rect.width - 190, 24), "MX_Cultivation_Invested".Translate() + "  " + model.Investment, Muted, GameFont.Tiny);
-            Theme.Label(new Rect(12, toolbar + 3, 46, 25), "MX_Cultivation_Search".Translate().ToString(), Muted, GameFont.Tiny);
-            string entered = Widgets.TextField(new Rect(58, toolbar, Mathf.Max(70, rect.width - 70), 27), search);
+            LineText(new Rect(3, 0, 49, 32), "MX_Cultivation_Search".Translate(), Muted);
+            string entered = Widgets.TextField(new Rect(54, 2, r.width - 178, 30), search);
             if (entered != search)
             {
                 search = entered;
-                var match = model.Nodes.FirstOrDefault(n => model.Shown(n) && Matches(n));
-                if (!string.IsNullOrWhiteSpace(search) && match != null) { model.Select(match); canvas.Focus(match); }
+                var match = model.Nodes.FirstOrDefault(Matches);
+                if (string.IsNullOrWhiteSpace(search)) canvas.Fit(model.Nodes);
+                else if (match != null)
+                {
+                    Pick(match, match.ability == null ? 0 : match.rank, inspect: false);
+                    canvas.Focus(match);
+                }
             }
-            Rect viewport = new(0, toolbar + 40, rect.width, Mathf.Max(40, rect.height - toolbar - 103));
-            canvas.Size = viewport.size;
-            if (lastSize != viewport.size) { lastSize = viewport.size; fitted = false; }
-            if (!fitted) { canvas.Fit(model.Nodes.Where(model.InBranch)); fitted = true; }
+            if (Button(new Rect(r.width - 114, 2, 112, 30), "MX_Cultivation_BackToTree".Translate())) expanded = false;
             GUI.BeginGroup(viewport);
             try
             {
-                var clicked = canvas.Draw(model.Selected, n => !model.InBranch(n) || !Matches(n) && !canvas.SelectedPath.Contains(n),
-                    out var devClicked, model.Shown);
-                if (devClicked != null) model.LearnForDev(devClicked);
-                else if (clicked != null) { model.Select(clicked); if (narrow) detailOnly = true; }
+                var clicked = canvas.Draw(Selected, n => !Matches(n) && !canvas.SelectedPath.Contains(n), out var devClicked, _ => true);
+                if (devClicked != null) DevLearn(devClicked);
+                else if (clicked != null) Pick(clicked, clicked.ability == null ? 0 : clicked.rank);
             }
             finally { GUI.EndGroup(); }
-            string[] labels =
-            {
-                "MX_Cultivation_Locked".Translate().ToString(), "MX_Cultivation_Available".Translate().ToString(), "MX_Cultivation_Learned".Translate().ToString(), "MX_Cultivation_Mastered".Translate().ToString()
-            };
-            float slot = Mathf.Min(92, (rect.width - 20) / 4);
-            for (int i = 0; i < 4; i++)
-            {
-                Theme.Symbol(new Rect(10 + i * slot, rect.height - 55, 14, 14), (PerkNodeVisual)i, i < 2 ? Accent : Pink);
-                Theme.Label(new Rect(32 + i * slot, rect.height - 59, slot - 23, 23), labels[i], Muted, GameFont.Tiny);
-            }
-            Theme.Label(new Rect(10, rect.height - 28, rect.width - 155, 23), "MX_Cultivation_PanZoomHint".Translate().ToString(), Muted, GameFont.Tiny);
-            if (Theme.Button(new Rect(rect.width - 139, rect.height - 30, 32, 27), "−", quiet: true)) canvas.ZoomAt(.83f, canvas.Size * .5f);
-            if (Theme.Button(new Rect(rect.width - 103, rect.height - 30, 62, 27), "MX_Cultivation_Fit".Translate().ToString(), quiet: true)) canvas.Fit(model.Nodes.Where(model.InBranch));
-            if (Theme.Button(new Rect(rect.width - 37, rect.height - 30, 29, 27), "+", quiet: true)) canvas.ZoomAt(1.2f, canvas.Size * .5f);
+            Theme.Label(new Rect(4, r.height - 30, r.width - 154, 28), "MX_Cultivation_PanZoomHint".Translate(), Muted, GameFont.Tiny);
+            if (Button(new Rect(r.width - 141, r.height - 34, 32, 30), "−")) canvas.ZoomAt(.83f, canvas.Size * .5f);
+            if (Button(new Rect(r.width - 104, r.height - 34, 66, 30), "MX_Cultivation_Fit".Translate())) canvas.Fit(model.Nodes);
+            if (Button(new Rect(r.width - 33, r.height - 34, 32, 30), "+")) canvas.ZoomAt(1.2f, canvas.Size * .5f);
         }
         finally { GUI.EndGroup(); }
     }
-    private void Details(Rect rect, CultivationViewModel model)
+
+    private static void RuleAt(float x, float y, float width, Color? color = null, float height = 1)
     {
-        Theme.Frame(rect, Color.white, 24);
-        var node = model.Selected;
-        if (node == null || !model.States.TryGetValue(node, out var state)) return;
-        Rect scroll = new(rect.x + 20, rect.y + 24, rect.width - 40, Mathf.Max(20, rect.height - 112));
-        Rect content = new(0, 0, scroll.width - 16, Mathf.Max(scroll.height, contentHeight));
-        Widgets.BeginScrollView(scroll, ref detailsScroll, content);
-        try
+        if (Repaint) Widgets.DrawBoxSolid(new Rect(x, y, width, height), color ?? Rule);
+    }
+    private static void Border(Rect rect, Color color, int thickness = 1)
+    {
+        if (!Repaint) return;
+        Color old = GUI.color;
+        GUI.color = color;
+        Widgets.DrawBox(rect, thickness);
+        GUI.color = old;
+    }
+    private static void Center(Rect r, string label, Color color, GameFont font = GameFont.Small) =>
+        Theme.Label(r, label, color, font, TextAnchor.MiddleCenter);
+
+    private static void LineText(Rect r, string label, Color color, TextAnchor anchor = TextAnchor.MiddleLeft)
+    {
+        bool small = Text.CalcSize(label).x > r.width - 1;
+        if (small) TooltipHandler.TipRegion(r, label);
+        Theme.Label(r, label, color, small ? GameFont.Tiny : GameFont.Small, anchor);
+    }
+
+    private static bool Button(Rect r, string label, bool active = false, bool enabled = true,
+        Texture2D icon = null, bool filled = false, Color? tint = null)
+    {
+        bool click = PerkButtonInput.Button(r, enabled, out var pointer);
+        bool hover = pointer != PerkPointer.Idle;
+        Color edge = tint ?? (active ? Pink : Accent);
+        if (pointer == PerkPointer.Pressed) r = r.ContractedBy(1);
+        if (Repaint)
         {
-            float y = 0, width = content.width;
-            Theme.TextBlock(width, ref y, node.OnMainTree ? node.category.LabelCap.ToString() : "MX_Cultivation_FoundationCategory".Translate(node.category.LabelCap).ToString(), Muted, GameFont.Tiny);
-            y += 5;
-            Theme.Texture(new Rect(0, y, 48, 48), Icon(node), Color.white);
-            float titleHeight = Theme.Height(node.LabelCap, width - 60, GameFont.Medium);
-            Theme.Label(new Rect(60, y, width - 60, titleHeight), node.LabelCap, Ink, GameFont.Medium);
-            Theme.Label(new Rect(60, y + titleHeight + 3, width - 60, 24), "MX_Cultivation_Rank".Translate(state.Rank, node.maxLevel).ToString(), Muted, GameFont.Tiny);
-            y += Mathf.Max(58, titleHeight + 33) + 14;
-            Theme.Symbol(new Rect(0, y + 5, 14, 14), state.Visual, state.CanLearn ? Accent : Pink);
-            Theme.Label(new Rect(23, y, width - 23, 26), state.Status, state.CanLearn ? Accent : Ink); y += 32;
-            if (!string.IsNullOrEmpty(model.Result)) Theme.TextBlock(width, ref y, model.Result, Accent, GameFont.Tiny);
-            else if (!state.HasTrialReason && !state.CanLearn && state.Rank < node.maxLevel && !string.IsNullOrEmpty(state.Reason))
-                Theme.TextBlock(width, ref y, state.Reason, Muted, GameFont.Tiny);
-            if (node.trial != CultivationTrial.None)
+            Color fill = filled && enabled ? Color.Lerp(edge, Ink, hover ? .58f : .16f)
+                : Color.Lerp(Navy, edge, hover ? .24f : active ? .16f : .044f);
+            Widgets.DrawBoxSolid(r, fill);
+            if (filled && enabled)
             {
-                y += Dialog_NeiyuCultivationTrials.Card(model.State, node).Draw(Theme, new Rect(0, y, width, 0), Pink);
+                GUI.color = Alpha(Color.white, .38f);
+                GUI.DrawTexture(r.ContractedBy(1), Wash, ScaleMode.StretchToFill);
+                GUI.color = Color.white;
+                Border(r.ContractedBy(3), Alpha(Navy, .2f));
             }
-            Divider(width, ref y);
-            Theme.TextBlock(width, ref y, "MX_Cultivation_Effects".Translate().ToString(), Muted, GameFont.Tiny);
-            if (node.IsExtension)
-            {
-                if (node.maxLevel > 1 && state.Rank > 0 && state.Rank < node.maxLevel)
-                    Theme.TextBlock(width, ref y, "MX_Cultivation_CurrentEffect".Translate(node.EffectText(state.Rank)).ToString(), Ink);
-                string nextEffect = node.EffectText(Math.Min(node.maxLevel, state.Rank + 1));
-                if (node.maxLevel > 1 && state.Rank < node.maxLevel)
-                    nextEffect = "MX_Cultivation_NextEffect".Translate(nextEffect).ToString();
-                Theme.TextBlock(width, ref y, nextEffect, Ink);
-            }
+            Border(r, hover ? Ink : active || filled && enabled ? edge : Rule);
+        }
+        Color text = !enabled ? Muted : filled ? Navy : active ? edge : hover ? Ink : Accent;
+        if (icon != null)
+        {
+            if (label.NullOrEmpty()) Theme.Texture(Square(r.center, 20), icon, text);
             else
             {
-                Theme.TextBlock(width, ref y, node.description, Ink);
-                foreach (var effect in model.FoundationEffects)
-                    Theme.TextBlock(width, ref y, effect.Heading || effect.Before == null ? effect.Label : effect.Label + "  " + effect.Before + " → " + effect.After,
-                        effect.Heading ? Muted : Accent, GameFont.Tiny);
+                Theme.Texture(new Rect(r.x + 10, r.center.y - 10, 20, 20), icon, text);
+                r.xMin += 24;
             }
-            if (state.Rank < node.maxLevel && node.CostsAt(state.Rank) is { Count: > 0 } costs)
-            {
-                Divider(width, ref y);
-                foreach (var cost in costs)
-                {
-                    int? count = model.Available(cost.thingDef);
-                    Color color = count.HasValue ? count.Value >= cost.count ? Accent : Pink : Muted;
-                    Theme.TextBlock(width, ref y, cost.thingDef.LabelCap + "  " + model.InventoryText(count) + " / " + cost.count,
-                        color, GameFont.Tiny);
-                }
-            }
-            if (!node.story.NullOrEmpty())
-            {
-                Divider(width, ref y);
-                Theme.TextBlock(width, ref y, node.story, Muted, GameFont.Tiny);
-            }
-            contentHeight = y + 12;
         }
-        finally { Widgets.EndScrollView(); }
-        Rect button = new(rect.x + 22, rect.yMax - 64, rect.width - 44, 42);
-        string actionKey = state.Rank >= node.maxLevel ? "MX_Cultivation_AlreadyMastered"
-            : state.Rank > 0 ? "MX_Cultivation_Upgrade" : "MX_Cultivation_Learn";
-        if (Theme.Button(button, actionKey.Translate(), state.CanLearn, state.CanLearn)) model.ConfirmLearn();
-        if (!state.CanLearn && !string.IsNullOrEmpty(state.Reason)) TooltipHandler.TipRegion(button, state.Reason);
+        if (!label.NullOrEmpty()) LineText(r.ContractedBy(2), label, text, TextAnchor.MiddleCenter);
+        return click;
     }
-    private static void Divider(float width, ref float y)
-    { y += 8; Widgets.DrawLine(new(0, y), new(width, y), Rule, .6f); y += 18; }
 }

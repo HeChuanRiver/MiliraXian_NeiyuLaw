@@ -34,10 +34,14 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
         private readonly Dictionary<ThingDef, InventoryScan> byMaterial = new();
         private readonly Queue<InventoryScan> pendingInventory = new();
         internal NeiyuCultivationNodeDef Selected { get; private set; }
-        internal CharacterPerkCategoryDef Category { get; private set; }
-        internal bool Foundation { get; private set; }
+        private readonly Dictionary<AbilityDef, NeiyuCultivationNodeDef[]> spells;
+        internal readonly NeiyuCultivationNodeDef[] Spokes;
+        internal readonly NeiyuCultivationNodeDef Origin, Root, Finale, DefaultSpell;
+        internal int Preview { get; private set; }
+        internal int Version { get; private set; }
+        internal readonly Dictionary<CharacterPerkCategoryDef, NeiyuCultivationNodeDef[]> Branches = new();
         internal readonly Hediff_NeiyuCultivation State;
-        internal List<CultivationEffectRow> FoundationEffects { get; private set; } = new();
+        internal List<CultivationEffectRow> Effects { get; private set; } = new();
         internal string Result { get; private set; }
         private Map inventoryMap;
         private float nextInventoryScan;
@@ -51,28 +55,73 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
             Nodes = CultivationService.Nodes.Where(n => !n.displayOnly && State?.Tree.IsRelevantNode(n) == true).ToList();
             Categories = Nodes.Where(n => n.IsExtension && n.effect != CultivationEffect.Origin).Select(n => n.category).Distinct().OrderBy(c => c.displayOrder).ToList();
             Foundations = Nodes.Where(n => !n.OnMainTree).Select(n => n.category).Distinct().OrderBy(c => c.displayOrder).ToList();
-            foreach (var node in Nodes.Where(n => n.OnMainTree)) Positions[node] = node.position;
-            foreach (var node in Nodes.Where(n => !n.OnMainTree))
-                Positions[node] = new Vector2(180 + (node.rank - 1) * 240, 150);
+            Origin = Nodes.FirstOrDefault(n => n.effect == CultivationEffect.Origin);
+            Root = Nodes.FirstOrDefault(n => n.effect == CultivationEffect.SpellRoot);
+            Finale = Nodes.FirstOrDefault(n => n.effect == CultivationEffect.Finale);
+            spells = Nodes.Where(n => n.ability != null).GroupBy(n => n.ability)
+                .ToDictionary(g => g.Key, g => g.OrderBy(n => n.rank).ToArray());
+            Spokes = spells.Values.Select(tiers => tiers[0])
+                .OrderBy(n => Hediff_NeiyuCultivation.SpellForm(n.ability)).ThenBy(n => n.position.y).ToArray();
+            DefaultSpell = Spokes.FirstOrDefault(n => n.ability.defName == "MX_Neiyu_Bow_ArrowBarrage") ?? Root;
+            foreach (var category in Categories)
+                Branches[category] = category == Root?.category
+                    ? new[] { Root }.Concat(Spokes).Append(Finale).Where(n => n != null).ToArray()
+                    : Nodes.Where(n => n.category == category && n != Origin).OrderBy(n => n.displayOrder).ToArray();
+            foreach (var category in Foundations)
+                Branches[category] = Nodes.Where(n => n.category == category).OrderBy(n => n.rank).ToArray();
+
+            float bottom = Nodes.Where(n => n.OnMainTree).Select(n => n.position.y).DefaultIfEmpty().Max();
+            foreach (var node in Nodes)
+                Positions[node] = node.OnMainTree ? node.position
+                    : new Vector2(350 + (node.rank - 1) * 230, bottom + (1 + Foundations.IndexOf(node.category)) * 170);
             foreach (var def in Nodes.Where(n => n.costs != null).SelectMany(n => n.costs).Select(c => c.thingDef).Distinct())
                 byMaterial.Add(def, new InventoryScan(def));
-            Selected = Nodes.FirstOrDefault(n => n.effect == CultivationEffect.SwordFocus) ?? Nodes.FirstOrDefault();
             inventoryMap = pawn?.Map;
             RefreshStates(inventoryChanged: true);
+            Select(DefaultSpell ?? Nodes.FirstOrDefault());
         }
-        internal bool Shown(NeiyuCultivationNodeDef node) => Foundation ? !node.OnMainTree && node.category == Category : node.OnMainTree;
-        internal bool InBranch(NeiyuCultivationNodeDef node) => Shown(node) && (Foundation || Category == null || node.category == Category || node.effect == CultivationEffect.Origin);
-        internal void Choose(CharacterPerkCategoryDef category, bool foundation = false)
+
+        // Only group the display. Every purchase and prerequisite still points to a concrete Def.
+        internal static bool Same(NeiyuCultivationNodeDef a, NeiyuCultivationNodeDef b) =>
+            a == b || a?.ability != null && a.ability == b?.ability;
+        internal static string Name(NeiyuCultivationNodeDef n) => (n.ability?.LabelCap ?? n.LabelCap).ToString();
+        internal int Max(NeiyuCultivationNodeDef n) => n.ability == null ? n.maxLevel : spells[n.ability].Length;
+        internal int Rank(NeiyuCultivationNodeDef n)
         {
-            Category = category; Foundation = foundation;
-            Select(Nodes.FirstOrDefault(n => InBranch(n) && !n.initiallyLearned) ?? Nodes.FirstOrDefault(InBranch));
+            if (n.ability == null) return States[n].Rank;
+            int rank = 0;
+            foreach (var tier in spells[n.ability])
+                if (States[tier].Rank > 0) rank = tier.rank;
+            return rank;
         }
-        internal void Select(NeiyuCultivationNodeDef node)
-        { Selected = node; Result = null; RefreshFoundationEffects(); }
-        private void RefreshFoundationEffects() => FoundationEffects = Selected?.IsExtension == false
-            ? CultivationEffectText.Build(Pawn, Selected) : new();
-        internal string Investment => Nodes.Where(n => Shown(n) && !n.initiallyLearned).Sum(n => State?.Tree.GetNodeLevel(n) ?? 0)
-            + " / " + Nodes.Where(n => Shown(n) && !n.initiallyLearned).Sum(n => n.maxLevel);
+        internal int Next(NeiyuCultivationNodeDef n) => Math.Min(Rank(n) + 1, Max(n));
+        internal NeiyuCultivationNodeDef At(NeiyuCultivationNodeDef n, int level) =>
+            n.ability == null ? n : spells[n.ability][level - 1];
+        internal bool Met(CharacterPerkNodeRef requirement) => State.Tree.GetNodeLevel(requirement.node) >= requirement.minLevel;
+        internal bool CanBuy => Selected != null && Preview == Rank(Selected) + 1 && States[Selected].CanLearn;
+        internal void Select(NeiyuCultivationNodeDef node, int level = 0)
+        {
+            if (node == null || !States.ContainsKey(node)) return;
+            Preview = level == 0 ? Next(node) : Mathf.Clamp(level, 1, Max(node));
+            Selected = At(node, Preview);
+            Result = null;
+            RefreshEffects();
+        }
+        private void RefreshEffects()
+        {
+            if (Selected != null) Effects = CultivationEffectText.Build(Pawn, Selected, Preview, Rank(Selected));
+        }
+        internal string Investment(CharacterPerkCategoryDef branch)
+        {
+            int invested = 0, total = 0;
+            foreach (var node in Nodes)
+            {
+                if (node.initiallyLearned || (branch == null ? node.OnMainTree : node.category != branch)) continue;
+                invested += States[node].Rank;
+                total += node.maxLevel;
+            }
+            return invested + " / " + total;
+        }
         internal int? Available(ThingDef def) => byMaterial.TryGetValue(def, out var row) ? row.Count : null;
         internal string InventoryText(int? count) => count?.ToString() ?? (inventoryMap == null ? "—" : InventoryPendingKey.Translate().ToString());
 
@@ -159,7 +208,7 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
             trialRevision = progressRevision;
             conditionTick = tick;
             lastEligibility = eligibility;
-            if (effectsChanged) RefreshFoundationEffects();
+            Version++;
 
             foreach (var node in Nodes)
             {
@@ -171,7 +220,7 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
                 string statusKey = rank >= node.maxLevel ? "MX_Cultivation_Mastered"
                     : !can ? "MX_Cultivation_RequirementsUnmet"
                     : rank > 0 ? "MX_Cultivation_UpgradeAvailable" : "MX_Cultivation_Available";
-                if (!eligible && rank < node.maxLevel && node.IsExtension)
+                if (!eligible && rank < node.maxLevel)
                     statusKey = hasTrialReason
                         ? "MX_Cultivation_TrialRequired"
                         : node.prerequisites?.Any(p => State.Tree.GetNodeLevel(p.node) < p.minLevel) == true
@@ -196,6 +245,7 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
                     : can ? Common.UI.PerkNodeVisual.Available : Common.UI.PerkNodeVisual.Locked;
                 States[node] = new(rank, can, statusKey.Translate(), reason, hasTrialReason, visual);
             }
+            if (effectsChanged) RefreshEffects();
         }
 
         private MaterialStatus CheckMaterials(NeiyuCultivationNodeDef node, int rank)
@@ -213,27 +263,33 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
             return status;
         }
 
-        internal void LearnForDev(NeiyuCultivationNodeDef node)
+        internal bool LearnForDev(NeiyuCultivationNodeDef node)
         {
+            if (!Prefs.DevMode || !State.Events.TryLearnForDev(node))
+            {
+                Result = "无法学习该节点。";
+                return false;
+            }
+            RefreshStates(inventoryChanged: false);
             Select(node);
-            if (State.Events.TryLearnForDev(node)) RefreshStates(inventoryChanged: false);
-            else Result = "无法学习该节点。";
+            return true;
         }
 
-        internal void ConfirmLearn()
+        internal bool ConfirmLearn(NeiyuCultivationNodeDef node, int level)
         {
-            var node = Selected;
-            if (node == null || !States[node].CanLearn) return;
-            int level = State.Tree.GetNodeLevel(node);
-            string costs = string.Join(" · ", node.CostsAt(level)?.Select(c => c.thingDef.LabelCap + " × " + c.count) ?? System.Array.Empty<string>());
-            Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(node.LabelCap + "  " + level + " → " + (level + 1) + "\n\n" + costs, () =>
+            if (node != Selected || Preview != level || !CanBuy
+                || State.Tree.GetNodeLevel(node) != (node.ability != null ? 0 : level - 1))
             {
-                if (State.Tree.GetNodeLevel(node) != level) { Result = "MX_Cultivation_NodeChanged".Translate().ToString(); return; }
-                bool success = CultivationService.TryLearn(Pawn, node, out string message);
-                Result = message;
-                InvalidateInventory();
-                if (success) SoundDefOf.Tick_High.PlayOneShotOnCamera(); else SoundDefOf.ClickReject.PlayOneShotOnCamera();
-            }));
+                Result = "MX_Cultivation_NodeChanged".Translate().ToString();
+                return false;
+            }
+            bool success = CultivationService.TryLearn(Pawn, node, out string message);
+            InvalidateInventory();
+            RefreshStates(inventoryChanged: true);
+            if (success) Select(node);
+            Result = message;
+            (success ? SoundDefOf.Tick_High : SoundDefOf.ClickReject).PlayOneShotOnCamera();
+            return success;
         }
     }
 
@@ -246,51 +302,88 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
 
     internal static class CultivationEffectText
     {
-        private static readonly (string field, string labelKey, string formatKey, float scale)[] SkillFields =
+        private readonly record struct SkillField(string Label, Func<CultivationAbilityValues, float> Read,
+            string Unit = null)
         {
-            ("radius", "MX_Cultivation_Radius", "MX_Cultivation_Tiles", 1f),
-            ("range", "MX_Cultivation_Range", "MX_Cultivation_Tiles", 1f),
-            ("damage", "MX_Cultivation_LandingDamage", null, 1f),
-            ("durationTicks", "MX_Cultivation_Duration", "MX_Cultivation_Seconds", 1f / 60f),
-            ("shotCount", "MX_Cultivation_ArrowCount", "MX_Cultivation_Arrows", 1f),
-            ("strikeBudget", "MX_Cultivation_StrikeBudget", null, 1f),
-            ("cooldownTicks", "MX_Cultivation_Cooldown", "MX_Cultivation_Seconds", 1f / 60f)
-        };
-        private static float SkillValue(CultivationAbilityValues v, string field) => v == null ? -1f : field switch
+            internal string Format(CultivationAbilityValues values) =>
+                values == null || Read(values) < 0 ? "—" : FormatValue(Read(values), Unit);
+        }
+
+        private static readonly SkillField[] SkillFields =
         {
-            "radius" => v.radius, "range" => v.range, "damage" => v.damage, "durationTicks" => v.durationTicks,
-            "shotCount" => v.shotCount, "strikeBudget" => v.strikeBudget, "cooldownTicks" => v.cooldownTicks, _ => -1f
+            new("MX_Cultivation_Radius", v => v.radius, "MX_Cultivation_Tiles"),
+            new("MX_Cultivation_Range", v => v.range, "MX_Cultivation_Tiles"),
+            new("MX_Cultivation_LandingDamage", v => v.damage),
+            new("MX_Cultivation_Duration", v => v.durationTicks / 60f, "MX_Cultivation_Seconds"),
+            new("MX_Cultivation_ArrowCount", v => v.shotCount, "MX_Cultivation_Arrows"),
+            new("MX_Cultivation_StrikeBudget", v => v.strikeBudget)
         };
+        private static readonly SkillField Cooldown =
+            new("MX_Cultivation_Cooldown", v => v.cooldownTicks / 60f, "MX_Cultivation_Seconds");
+
         internal static string SkillSummary(CultivationAbilityValues values)
         {
             if (values == null) return "MX_Cultivation_UnlearnedHint".Translate().ToString();
-            return string.Join("\n", SkillFields.Where(f => SkillValue(values, f.field) >= 0)
-                .Select(f => "MX_Cultivation_StatAndValue".Translate(
-                    f.labelKey.Translate(), FormatValue(SkillValue(values, f.field) * f.scale, f.formatKey))));
+            return string.Join("\n", SkillFields.Append(Cooldown).Where(f => f.Read(values) >= 0)
+                .Select(f => "MX_Cultivation_StatAndValue".Translate(f.Label.Translate(), f.Format(values))));
         }
-        public static List<CultivationEffectRow> Build(Pawn pawn, NeiyuCultivationNodeDef selected)
+
+        private static void SpellRows(List<CultivationEffectRow> rows, CultivationAbilityValues before, CultivationAbilityValues after)
+        {
+            void Add(SkillField field)
+            {
+                if (field.Read(after) >= 0)
+                    rows.Add(new() { Label = field.Label.Translate(), Before = field.Format(before), After = field.Format(after) });
+            }
+            void Extra(string id, string label, Func<CultivationAbilityValues, string> format) =>
+                rows.Add(new() { Label = CultivationArt.Caption(id, label),
+                    Before = before == null ? "—" : format(before), After = format(after) });
+
+            foreach (var field in SkillFields) Add(field);
+            if (after.warmupSeconds >= 0)
+                Extra("Warmup", "蓄力时间", v => FormatValue(v.warmupSeconds, "MX_Cultivation_Seconds"));
+            if (after.headlessDamage > 0)
+                Extra("HeadlessDamage", "无头伤害", v => v.headlessDamage.ToString());
+            if (after.strikeBudget > 0)
+            {
+                Extra("StrikeDamage", "每击伤害", v => v.strikeDamage.ToString());
+                Extra("EmpDamage", "电磁伤害", v => v.empDamage.ToString());
+                Extra("StrikeInterval", "雷击间隔", v => (v.strikeInterval.min / 60f).ToString("0.##")
+                    + "–" + FormatValue(v.strikeInterval.max / 60f, "MX_Cultivation_Seconds"));
+                Extra("Ignite", "点燃目标", v => v.ignite ? CultivationArt.Caption("Yes", "是") : CultivationArt.Caption("No", "否"));
+            }
+            Add(Cooldown);
+        }
+
+        public static List<CultivationEffectRow> Build(Pawn pawn, NeiyuCultivationNodeDef selected, int preview, int learned)
         {
             List<CultivationEffectRow> rows = new();
             if (selected == null) return rows;
             if (NeiyuPowerBalance.PassivesDisabled)
             { rows.Add(new() { Label = "MX_Cultivation_SealedEffects".Translate().ToString() }); return rows; }
-            int rank = CultivationService.Rank(pawn, selected.category, selected.ability);
-            int target = Math.Max(rank, selected.rank);
+            if (selected.IsExtension)
+            {
+                if (selected.valuesByLevel == null) return rows;
+                string stat = selected.effect switch
+                {
+                    CultivationEffect.MoveSpeed => CultivationArt.Caption("MoveSpeed", "移动速度"),
+                    CultivationEffect.ArmorFocus => "MX_Cultivation_ArmorPenetration".Translate().ToString(),
+                    CultivationEffect.BowCooldown => CultivationArt.Caption("AttackInterval", "射击间隔"),
+                    _ => CultivationArt.Caption("HitDamage", "普攻伤害")
+                };
+                string Value(int level) => level == 0 ? "—" : selected.effect == CultivationEffect.MoveSpeed
+                    ? "+" + selected.ValueAt(level).ToString("0.##") + " " + CultivationArt.Caption("TilesPerSec", "格/秒")
+                    : (selected.effect == CultivationEffect.BowCooldown ? "−" : "+")
+                        + FormatValue(selected.ValueAt(level) * 100, "MX_Cultivation_Percent");
+                rows.Add(new() { Label = stat, Before = Value(learned), After = Value(preview) });
+                return rows;
+            }
+            int rank = selected.ability != null ? learned : CultivationService.Rank(pawn, selected.category);
+            int target = selected.rank;
             if (selected.ability != null)
             {
                 var before = CultivationService.Nodes.FirstOrDefault(n => n.ability == selected.ability && n.rank == rank)?.abilityValues;
-                var after = CultivationService.Nodes.FirstOrDefault(n => n.ability == selected.ability && n.rank == target)?.abilityValues;
-                foreach (var field in SkillFields)
-                {
-                    float b = SkillValue(after, field.field), a = SkillValue(before, field.field);
-                    if (b < 0) continue;
-                    rows.Add(new()
-                    {
-                        Label = field.labelKey.Translate(),
-                        Before = a < 0 ? "MX_Cultivation_Unlearned".Translate().ToString() : FormatValue(a * field.scale, field.formatKey),
-                        After = FormatValue(b * field.scale, field.formatKey)
-                    });
-                }
+                SpellRows(rows, before, selected.abilityValues);
                 return rows;
             }
             if (selected.category == CultivationDefOf.MX_Neiyu_Cultivation_Halo)

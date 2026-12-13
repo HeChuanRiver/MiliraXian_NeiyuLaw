@@ -15,6 +15,8 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
         public List<CultivationEquipmentEffect> equipmentEffects;
         public CultivationAbilityValues abilityValues;
         [MustTranslate] public string story;
+        // 术式共用首级的说明，各级数值由详情表读取。
+        [MustTranslate] public string bookSummary;
         public CultivationEffect effect;
         public Vector2 position;
         public CultivationTrial trial;

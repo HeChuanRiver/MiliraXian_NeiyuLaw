@@ -63,7 +63,7 @@ internal readonly record struct CharacterTrialCard(string Title, string Status, 
         return height;
     }
 
-    private static float Objective(CharacterPerkArt theme, float x, float y, float width,
+    internal static float Objective(CharacterPerkArt theme, float x, float y, float width,
         CharacterTrialObjective objective, Color completeColor, bool draw)
     {
         bool hasLabel = !objective.Label.NullOrEmpty();
