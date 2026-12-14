@@ -4,6 +4,11 @@ using Verse;
 
 namespace MiliraXian.Characters.Common.Biography
 {
+    public abstract class BiographyTextRenderer : DefModExtension
+    {
+        public abstract bool TryDraw(string text, Rect viewport, ref float y);
+    }
+
     public sealed class ITab_Biography : ITab
     {
         private const float LeftPanelWidth = 220f;
@@ -81,7 +86,7 @@ namespace MiliraXian.Characters.Common.Biography
                 contentRect.height);
 
             DrawStoryList(leftPanel, biography, tracker);
-            DrawStoryDetails(rightPanel, pawn, selectedStory, tracker);
+            DrawStoryDetails(rightPanel, pawn, selectedStory, tracker, biography.GetModExtension<BiographyTextRenderer>());
 
             Text.Font = GameFont.Small;
             Text.Anchor = TextAnchor.UpperLeft;
@@ -196,7 +201,8 @@ namespace MiliraXian.Characters.Common.Biography
             Rect panelRect,
             Pawn pawn,
             BiographyStory story,
-            Hediff_BiographyTracker tracker)
+            Hediff_BiographyTracker tracker,
+            BiographyTextRenderer renderer)
         {
             Widgets.DrawMenuSection(panelRect);
             Rect outRect = panelRect.ContractedBy(10f);
@@ -225,7 +231,12 @@ namespace MiliraXian.Characters.Common.Biography
             else
             {
                 DrawHeading(ref curY, viewWidth, story.label);
-                DrawWrappedText(ref curY, viewWidth, story.storyText, 12f);
+                Rect viewport = new(0f, rightScrollPosition.y, viewWidth, outRect.height);
+                if (renderer == null || !renderer.TryDraw(story.storyText, viewport, ref curY))
+                {
+                    DrawWrappedText(ref curY, viewWidth, story.storyText, 0f);
+                }
+                curY += 12f;
                 DrawRewards(ref curY, viewWidth, pawn, story, tracker);
             }
 
