@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MiliraXian.Characters.Common;
 using MiliraXian.Characters.Common.UI;
 using UnityEngine;
 using Verse;
@@ -21,6 +22,9 @@ internal static class MingyuanEmberArt
     internal static readonly Color Dark = new(.09f, .075f, .065f);
     internal static readonly CharacterPerkArt Theme = new(Panel, Ink, Muted, Gold, Rule, Dark,
         new Color(1, .91f, .78f), Highlight);
+    private static GUIStyle headingStyle;
+    private static readonly GUIContent HeadingContent = new();
+
     private static Dictionary<MingyuanEmberNodeDef, Texture2D> LoadIcons()
     {
         Dictionary<MingyuanEmberNodeDef, Texture2D> result = new();
@@ -29,6 +33,33 @@ internal static class MingyuanEmberArt
     }
     internal static Texture2D Icon(MingyuanEmberNodeDef node) => Icons[node];
     internal static string T(string id, string source) => EmberText.Get(id, source);
+
+    internal static void Heading(Rect rect, string text)
+    {
+        // 只有能排进一行的中文标题使用楷体，长标题沿用游戏的换行和字号。
+        if (!text.NullOrEmpty() && text[0] is >= '\u4e00' and <= '\u9fff' && StoryTextLayout.KaiTi != null)
+        {
+            headingStyle ??= new GUIStyle(Text.CurFontStyle)
+            {
+                font = StoryTextLayout.KaiTi, fontSize = 24, wordWrap = false,
+                alignment = TextAnchor.MiddleLeft, padding = new RectOffset()
+            };
+            HeadingContent.text = text;
+            Vector2 size = headingStyle.CalcSize(HeadingContent);
+            if (size.x <= rect.width && size.y <= rect.height)
+            {
+                Color old = GUI.color;
+                try
+                {
+                    GUI.color = Highlight;
+                    GUI.Label(rect, HeadingContent, headingStyle);
+                }
+                finally { GUI.color = old; }
+                return;
+            }
+        }
+        Label(rect, text, Highlight, GameFont.Medium);
+    }
 
     internal static void Frame(Rect rect, Color tint, float corner = 24f, bool drawCenter = true) =>
         CharacterUiFrame.Draw(rect, Panel, tint, corner, drawCenter);

@@ -87,19 +87,19 @@ public sealed class Hediff_MingyuanEmberBoons : Hediff_CharacterPerkTree
             {
                 if (value > 0f) text.AppendLine().AppendFormat(format, value);
             }
-            Add(EmberText.Get("GuardBonus", "受到的伤害降低 {0:0%}"), DamageReduction);
-            Add(EmberText.Get("IntervalBonus", "普通攻击间隔缩短 {0:0%}"), AttackIntervalReduction);
+            Add(EmberText.Get("GuardBonus", "受到的伤害降低 <color=#FFE9C7>{0:0%}</color>"), DamageReduction);
+            Add(EmberText.Get("IntervalBonus", "普通攻击间隔缩短 <color=#FFD58C>{0:0%}</color>"), AttackIntervalReduction);
             Add(MingyuanEmberBook.Config.Node(EmberEffect.AttackLayers).rankSummary, book.Value(EmberEffect.AttackLayers));
-            Add(EmberText.Get("BowShotBonus", "长虹每次射击额外射出 {0:0} 箭"), ExtraBowShots);
+            Add(EmberText.Get("BowShotBonus", "长虹每次射击额外射出 <color=#FFD58C>{0:0} 箭</color>"), ExtraBowShots);
             if (book.Level(EmberEffect.ShieldCapacity) > 0 && pawn.health.hediffSet.GetFirstHediffOfDef(MingyuanUtility.ShieldDef)
                 ?.TryGetComp<HediffComp_MingyuanProtectiveFlameShield>() is { } shield)
-                Add(EmberText.Get("AfterglowBonus", "护焰上限 +{0:0.##}"), shield.AfterglowBonus);
+                Add(EmberText.Get("AfterglowBonus", "护焰上限 <color=#FFE9C7>+{0:0.##}</color>"), shield.AfterglowBonus);
 
             foreach (var node in MingyuanEmberBook.Config.Nodes)
             {
                 int ticks = book.Combat.RemainingTicks(node.effect);
                 if (ticks > 0 && book.Level(node.effect) > 0)
-                    text.AppendLine().AppendFormat(EmberText.Get("BoonTimeLeft", "{0}还剩 {1} 秒"),
+                    text.AppendLine().AppendFormat(EmberText.Get("BoonTimeLeft", "{0}还剩 <color=#FFD58C>{1} 秒</color>"),
                         node.LabelCap, Mathf.CeilToInt(ticks.TicksToSeconds()));
             }
             return text.ToString();

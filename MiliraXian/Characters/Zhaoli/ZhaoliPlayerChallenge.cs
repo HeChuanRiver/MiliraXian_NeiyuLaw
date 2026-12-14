@@ -15,7 +15,7 @@ namespace MiliraXian.Characters.Zhaoli
             var command = new Command_Action
             {
                 defaultLabel = "挑战昭离",
-                defaultDesc = "让昭离传送至本地图边境，立即与殖民地敌对。战败后，原来的昭离将在一天后返回。\n战斗会造成真实伤亡与建筑损毁。点击后需两次确认。",
+                defaultDesc = "让昭离传送至本地图边境，立即与殖民地敌对。战败后，原来的昭离将在<color=#C9A9ED>一天后返回</color>。\n战斗会造成<color=#E3A6BD>真实伤亡与建筑损毁</color>。点击后需两次确认。",
                 icon = Icon,
                 action = () => ShowWarning(pawn, pawn.Map)
             };
@@ -53,9 +53,9 @@ namespace MiliraXian.Characters.Zhaoli
         {
             if (!StillAvailable(pawn, map)) return;
             Find.WindowStack.Add(new Dialog_MessageBox(
-                "昭离将立即传送至本地图边境，转为敌对，并按四阶段袭击流程作战。你将失去对她的指挥权，不能通过此按钮中止战斗。\n\n"
-                + "流场、替身死亡与第四阶段补刀均按真实战斗结算，可能杀死殖民者及其亲属，也可能摧毁建筑。其他人的伤亡与损失不会随昭离回归而恢复。\n\n"
-                + "昭离原有的死亡成长与因果链接会保留，挑战期间使用袭击替身。原链接仍会正常到期。她最终战败后，一天后以原角色返回我方，恢复挑战前的护盾与因果；不会另行生成一名昭离。",
+                "昭离将立即传送至本地图边境，转为敌对，并按<color=#D5CCEA>四阶段袭击</color>流程作战。你将失去对她的指挥权，<color=#E3A6BD>不能通过此按钮中止战斗</color>。\n\n"
+                + "流场、替身死亡与第四阶段补刀均按真实战斗结算，可能杀死殖民者及其亲属，也可能摧毁建筑。其他人的伤亡与损失<color=#E3A6BD>不会随昭离回归而恢复</color>。\n\n"
+                + "昭离原有的<color=#C9A9ED>死亡成长与因果链接</color>会保留，挑战期间使用袭击替身。原链接仍会正常到期。她最终战败后，<color=#C9A9ED>一天后以原角色返回我方</color>，恢复挑战前的护盾与因果；不会另行生成一名昭离。",
                 "已知晓风险，继续", () => ShowFinalConfirmation(pawn, map), "取消", null, "挑战昭离：风险警告"));
         }
 
@@ -63,7 +63,7 @@ namespace MiliraXian.Characters.Zhaoli
         {
             if (!StillAvailable(pawn, map)) return;
             var dialog = new Dialog_MessageBox(
-                "确认后，昭离将立即从殖民地边境开始进攻。\n\n请先保存游戏并安排防守。这是一场会造成永久伤亡与损毁的真实战斗。\n\n确定现在开始？",
+                "确认后，昭离将立即从殖民地边境开始进攻。\n\n请先<color=#C9A9ED>保存游戏并安排防守</color>。这是一场会造成<color=#E3A6BD>永久伤亡与损毁</color>的真实战斗。\n\n确定现在开始？",
                 "开始真实战斗", () => TryStart(pawn, map), "取消", null, "最终确认", buttonADestructive: true)
             {
                 interactionDelay = 3f
@@ -107,7 +107,7 @@ namespace MiliraXian.Characters.Zhaoli
             pawn.Notify_Teleported();
             raid.InitializeRaid(null);
             Find.LetterStack.ReceiveLetter("昭离挑战已开始",
-                "昭离已传送至地图边境并开始进攻。战斗中的伤亡与损毁会永久保留。击败她后，原来的昭离将在一天后返回。",
+                "昭离已传送至地图边境并开始进攻。战斗中的伤亡与损毁会<color=#E3A6BD>永久保留</color>。击败她后，原来的昭离将在<color=#C9A9ED>一天后返回</color>。",
                 LetterDefOf.ThreatBig, pawn);
         }
     }

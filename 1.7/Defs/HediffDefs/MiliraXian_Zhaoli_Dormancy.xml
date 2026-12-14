@@ -3,10 +3,10 @@
 
     <HediffDef>
         <defName>MXZL_ZhaoliDormancy</defName>
-        <label>&lt;color=#C77DFF&gt;诸事无常·沉眠&lt;/color&gt;</label>
-        <description>因果溢出后引发的&lt;color=#C77DFF&gt;强制沉眠&lt;/color&gt;。&lt;color=#E85A7A&gt;昭离&lt;/color&gt;会持续陷入沉睡状态，无法正常行动，直到三十日后才会自然苏醒。</description>
+        <label>诸事无常·沉眠</label>
+        <description><![CDATA[<color=#C9A9ED>因果溢出</color>后引发的<color=#E3A6BD>强制沉眠</color>。昭离会持续陷入沉睡状态，无法正常行动，直到<color=#D5CCEA>三十日后</color>才会自然苏醒。]]></description>
         <hediffClass>Verse.HediffWithComps</hediffClass>
-        <defaultLabelColor>(0.54, 0.24, 0.62)</defaultLabelColor>
+        <defaultLabelColor>(0.890, 0.651, 0.741)</defaultLabelColor>
         <isBad>true</isBad>
         <preventsCrawling>true</preventsCrawling>
         <scenarioCanAdd>false</scenarioCanAdd>

@@ -16,7 +16,7 @@
     </questNameRules>
     <questDescriptionRules>
       <rulesStrings>
-        <li>questDescription->接受任务后，重生之焰会落到殖民地。守住它至少12小时，并消灭三波来袭的机械体，之后可以邀请明渊加入。&#10;&#10;重生之焰有2500点生命值。三波袭击的基础强度约为当前威胁点数的2、2.5和5倍，最后一波有一台精英百足。&#10;任务可以随时接取。</li>
+        <li>questDescription->接受任务后，&lt;color=#FFE9C7&gt;重生之焰&lt;/color&gt;会落到殖民地。守住它&lt;color=#FFD58C&gt;至少12小时&lt;/color&gt;，并消灭&lt;color=#FFAB89&gt;三波来袭的机械体&lt;/color&gt;，之后可以邀请明渊加入。&#10;&#10;重生之焰有&lt;color=#FFD58C&gt;2500点生命值&lt;/color&gt;。三波袭击的基础强度约为当前威胁点数的2、2.5和5倍，最后一波有一台&lt;color=#FFAB89&gt;精英百足&lt;/color&gt;。&#10;任务可以随时接取。</li>
       </rulesStrings>
     </questDescriptionRules>
     <root Class="MiliraXian.Characters.Mingyuan.QuestNode_Root_MingyuanWhiteFlame" />

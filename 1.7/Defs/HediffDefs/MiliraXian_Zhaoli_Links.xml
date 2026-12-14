@@ -3,10 +3,10 @@
 
     <HediffDef>
         <defName>MXZL_ZhaoliKarmaLink</defName>
-        <label>&lt;color=#E85A7A&gt;因果相连&lt;/color&gt;</label>
-        <description>通过告死积累因果。治疗和复活可建立因果链接，最多6人，持续30天，活链接可作为死亡替身。招募后死亡成长在10次封顶；没有可用替身时，10天后归来。</description>
+        <label>因果相连</label>
+        <description><![CDATA[通过告死积累因果。治疗和复活可建立<color=#C9A9ED>因果链接</color>，最多6人，持续30天，活链接可作为<color=#E3A6BD>死亡替身</color>。招募后死亡成长在<color=#D5CCEA>10次封顶</color>；没有可用替身时，<color=#C9A9ED>10天后归来</color>。]]></description>
         <hediffClass>Verse.HediffWithComps</hediffClass>
-        <defaultLabelColor>(0.84, 0.18, 0.24)</defaultLabelColor>
+        <defaultLabelColor>(0.788, 0.663, 0.929)</defaultLabelColor>
         <isBad>false</isBad>
         <scenarioCanAdd>false</scenarioCanAdd>
         <comps>
@@ -20,10 +20,10 @@
 
     <HediffDef>
         <defName>MXZL_ZhaoliOverflowKarma</defName>
-        <label>&lt;color=#B86CFF&gt;代偿因果&lt;/color&gt;</label>
-        <description>该目标正在替&lt;color=#E85A7A&gt;昭离&lt;/color&gt;承担一层溢出的&lt;color=#B86CFF&gt;因果&lt;/color&gt;。在这层因果消失之前，无法再次替昭离承担新的溢出因果。</description>
+        <label>代偿因果</label>
+        <description><![CDATA[该目标正在替昭离承担一层<color=#E3A6BD>溢出的因果</color>。在这层因果消失之前，<color=#D5CCEA>无法再次</color>替昭离承担新的溢出因果。]]></description>
         <hediffClass>Verse.HediffWithComps</hediffClass>
-        <defaultLabelColor>(0.46, 0.12, 0.26)</defaultLabelColor>
+        <defaultLabelColor>(0.890, 0.651, 0.741)</defaultLabelColor>
         <isBad>true</isBad>
         <scenarioCanAdd>false</scenarioCanAdd>
     </HediffDef>

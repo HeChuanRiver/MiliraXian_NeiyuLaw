@@ -219,7 +219,7 @@ namespace MiliraXian.Characters.Zhaoli
 
             if (caster.Spawned)
             {
-                MoteMaker.ThrowText(caster.DrawPos, caster.Map, "MX_ZL_MinshenMote".Translate().ToString(), 3.65f);
+                MoteMaker.ThrowText(caster.DrawPos, caster.Map, "MX_ZL_MinshenMote".Translate().ToString(), ZhaoliText.Violet, 3.65f);
             }
         }
 

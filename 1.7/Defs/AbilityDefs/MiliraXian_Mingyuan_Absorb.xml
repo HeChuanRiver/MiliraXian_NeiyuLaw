@@ -2,8 +2,10 @@
 <Defs>
   <AbilityDef>
     <defName>MX_Mingyuan_Absorb</defName>
-    <label>吸收</label>
-    <description>吸收前方10格、108°扇形内敌人的全部生命燃烧。每吸收1层，对该敌人造成0.3点灼伤。&#10;同时解除范围内敌人的时间燃烧，退回因此增加的年龄。&#10;冷却15秒。</description>
+    <label>&lt;color=#FFD58C&gt;吸收&lt;/color&gt;</label>
+    <description><![CDATA[吸收前方<color=#FFD58C>10格、108°扇形</color>内敌人的<color=#FFAB89>全部生命燃烧</color>。每吸收1层，对该敌人造成0.3点灼伤。
+同时<color=#E3BADD>解除范围内敌人的时间燃烧</color>，退回因此增加的年龄。
+冷却15秒。]]></description>
     <iconPath>MiliraXianMingyuan/UI/Ability_AshesOfSelf</iconPath>
     <category>MX_MingyuanSkill</category>
     <displayOrder>150</displayOrder>

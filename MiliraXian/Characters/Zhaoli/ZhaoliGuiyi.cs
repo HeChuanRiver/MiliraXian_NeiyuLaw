@@ -104,7 +104,7 @@ namespace MiliraXian.Characters.Zhaoli
                 FleckMaker.AttachedOverlay(targetPawn, FleckDefOf.FlashHollow, Vector3.zero, Props.overlayScale);
                 if (targetPawn.Spawned)
                 {
-                    MoteMaker.ThrowText(targetPawn.DrawPos, targetPawn.Map, "MX_ZL_GuiyiMote".Translate().ToString(), 3.65f);
+                    MoteMaker.ThrowText(targetPawn.DrawPos, targetPawn.Map, "MX_ZL_GuiyiMote".Translate().ToString(), ZhaoliText.Violet, 3.65f);
                 }
             }
         }

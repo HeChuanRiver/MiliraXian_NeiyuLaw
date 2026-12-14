@@ -15,6 +15,7 @@ public sealed class Dialog_MingyuanEmberBook : Window
     private readonly MingyuanEmberBook book;
     private readonly List<MingyuanEmberNodeDef> nodes;
     private readonly List<CharacterPerkCategoryDef> categories;
+    private readonly Dictionary<MingyuanEmberNodeDef, string> searchText;
     private readonly Dictionary<MingyuanEmberNodeDef, NodeView> views = new();
     private readonly CharacterPerkCanvas<MingyuanEmberNodeDef> canvas;
     private MingyuanEmberNodeDef selected;
@@ -35,6 +36,7 @@ public sealed class Dialog_MingyuanEmberBook : Window
     {
         this.book = book;
         nodes = MingyuanEmberBook.Config.Nodes;
+        searchText = nodes.ToDictionary(n => n, n => (n.label + " " + n.description).StripTags());
         categories = nodes.Where(n => n.effect != EmberEffect.Origin).Select(n => n.category).Distinct().ToList();
         canvas = new(nodes, n => n.position,
             n => new PerkCanvasState(views[n].Rank, views[n].Rank > 0 && !MingyuanPowerBalance.Sealed),
@@ -123,7 +125,7 @@ public sealed class Dialog_MingyuanEmberBook : Window
         float trialWidth = Mathf.Clamp(rect.width * .15f, 68, 104);
         Rect trialButton = new(closeButton.x - trialWidth - 10, closeButton.y, trialWidth, closeButton.height);
         float titleWidth = Mathf.Min(230, trialButton.x - rect.x - (compact ? 37 : 267));
-        Label(new Rect(rect.x + 25, rect.y + 13, titleWidth, 36), MingyuanEmberBook.Config.LabelCap, Ink, GameFont.Medium);
+        Heading(new Rect(rect.x + 25, rect.y + 13, titleWidth, 36), MingyuanEmberBook.Config.LabelCap);
         string insight = T("Insight", "焰识") + "  " + book.Insight;
         string ash = T("Ash", "灰烬") + "  " + book.Ash;
         if (compact)
@@ -253,7 +255,7 @@ public sealed class Dialog_MingyuanEmberBook : Window
     private void Fit() => canvas.Fit(branch == null ? nodes : nodes.Where(n => n.category == branch || n.effect == EmberEffect.Origin));
     private void ZoomAt(float factor, Vector2 point) => canvas.ZoomAt(factor, point);
     private bool Matches(MingyuanEmberNodeDef node) => search.NullOrEmpty()
-        || (node.label + " " + node.description).IndexOf(search.Trim(), StringComparison.OrdinalIgnoreCase) >= 0;
+        || searchText[node].Contains(search.Trim(), StringComparison.OrdinalIgnoreCase);
     private void LocateSearch()
     {
         if (search.Trim().Length == 0) return;
@@ -291,8 +293,8 @@ public sealed class Dialog_MingyuanEmberBook : Window
             Texture(portrait.ContractedBy(iconSize * .13f), Icon(selected), Color.white);
             Theme.Ring(portrait, Rule);
             float titleWidth = content.width - iconSize - 14;
-            float titleHeight = Height(selected.LabelCap, titleWidth, GameFont.Medium);
-            Label(new Rect(iconSize + 14, y, titleWidth, titleHeight), selected.LabelCap, Ink, GameFont.Medium);
+            float titleHeight = Mathf.Max(32f, Height(selected.LabelCap, titleWidth, GameFont.Medium));
+            Heading(new Rect(iconSize + 14, y, titleWidth, titleHeight), selected.LabelCap);
             Label(new Rect(iconSize + 14, y + titleHeight + 3, titleWidth, 25),
                 T("LevelShort", "等级") + "  " + state.Rank + " / " + selected.maxLevel, Muted);
             y += Mathf.Max(iconSize, titleHeight + 30) + 17;

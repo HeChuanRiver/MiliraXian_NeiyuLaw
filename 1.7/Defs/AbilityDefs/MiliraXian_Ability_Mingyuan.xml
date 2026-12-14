@@ -10,8 +10,10 @@
     <!-- 三项冷却暂沿用旧版配置。 -->
     <AbilityDef>
         <defName>MX_Mingyuan_AscendantFlameDash</defName>
-        <label>&lt;color=#FFB25C&gt;升焰疾行&lt;/color&gt;</label>
-        <description>升空后向35格内的落点俯冲，路径宽3格，可以越过障碍。沿途敌人受到30点基础燃烧伤害和30点基础钝击伤害，并眩晕1秒。已有的生命燃烧翻倍，最多叠到引爆所需层数的15%。&#10;沿途的余火持续15秒。踩在余火上的敌人每秒受到10点基础燃烧伤害，叠加引爆所需层数15%的生命燃烧，并有30%概率着火。&#10;冷却8秒。</description>
+        <label>&lt;color=#FFD58C&gt;升焰疾行&lt;/color&gt;</label>
+        <description><![CDATA[升空后向<color=#FFD58C>35格</color>内的落点俯冲，路径宽3格，可以<color=#FFE9C7>越过障碍</color>。沿途敌人受到30点基础燃烧伤害和30点基础钝击伤害，并眩晕1秒。已有的<color=#FFAB89>生命燃烧翻倍</color>，最多叠到引爆所需层数的15%。
+沿途的<color=#FFD58C>余火持续15秒</color>。踩在余火上的敌人每秒受到10点基础燃烧伤害，叠加引爆所需层数15%的生命燃烧，并有30%概率着火。
+冷却8秒。]]></description>
         <iconPath>MiliraXianMingyuan/UI/Ability_AscendantFlameDash</iconPath>
         <category>MX_MingyuanSkill</category>
         <displayOrder>100</displayOrder>
@@ -59,8 +61,14 @@
 
     <AbilityDef>
         <defName>MX_Mingyuan_InstantCombustion</defName>
-        <label>&lt;color=#FFD37A&gt;瞬时燃烧&lt;/color&gt;</label>
-        <description>选定30格内的位置，跃起蓄力3秒。在半径10格的法阵内落下12颗小火球，最后在中心落下一颗大火球。&#10;&#10;【小火球】爆炸半径4.5格，基础伤害75点。受伤后活下来的敌人叠加引爆所需层数2.5%的生命燃烧。&#10;【大火球】爆炸半径10格，基础伤害150点。受伤后活下来的敌人叠加引爆所需层数15%的生命燃烧，地上留下持续15秒的余火，效果与升焰疾行的余火相同。&#10;&#10;爆炸会伤到敌人和各阵营的建筑。墙会挡住爆炸，也会受到伤害。&#10;冷却120秒。</description>
+        <label>&lt;color=#FFD58C&gt;瞬时燃烧&lt;/color&gt;</label>
+        <description><![CDATA[选定30格内的位置，跃起蓄力3秒。在<color=#FFD58C>半径10格</color>的法阵内落下12颗小火球，最后在中心落下一颗大火球。
+
+<color=#FFD58C>【小火球】</color>爆炸半径4.5格，基础伤害75点。受伤后活下来的敌人叠加引爆所需层数2.5%的生命燃烧。
+<color=#FFAB89>【大火球】</color>爆炸半径10格，基础伤害150点。受伤后活下来的敌人叠加引爆所需层数15%的生命燃烧，地上留下持续15秒的余火，效果与升焰疾行的余火相同。
+
+爆炸会伤到敌人和<color=#FFAB89>各阵营的建筑</color>。墙会挡住爆炸，也会受到伤害。
+冷却120秒。]]></description>
         <iconPath>MiliraXianMingyuan/UI/Ability_InstantCombustion</iconPath>
         <category>MX_MingyuanSkill</category>
         <displayOrder>110</displayOrder>
@@ -104,8 +112,12 @@
 
     <AbilityDef>
         <defName>MX_Mingyuan_BurningPillar</defName>
-        <label>&lt;color=#FF7A45&gt;燃烧之柱&lt;/color&gt;</label>
-        <description>需要装备长虹。瞄准3秒后，向40格内视线和弹道畅通的地点射出火晶。火晶落地后形成持续40秒的火焰旋风，10秒内扩大到半径10格，成形后可以指挥它直线移动。&#10;&#10;旋风每秒对敌人造成相当于其致命伤害阈值15%的基础燃烧伤害，再叠加引爆所需层数5%的生命燃烧。体型小于1.2且未倒地的敌人会被卷入。旋风直接击杀敌人时会引爆其生命燃烧，并多持续5秒。&#10;旋风会磨损皮革装备，每秒对非己方建筑造成其最大生命值30%的伤害。木制建筑会被烧尽。&#10;冷却240秒。</description>
+        <label>&lt;color=#FFAB89&gt;燃烧之柱&lt;/color&gt;</label>
+        <description><![CDATA[需要装备<color=#FFD58C>长虹</color>。瞄准3秒后，向40格内视线和弹道畅通的地点射出火晶。火晶落地后形成<color=#FFD58C>持续40秒的火焰旋风</color>，10秒内扩大到半径10格，成形后可以<color=#FFE9C7>指挥它直线移动</color>。
+
+旋风每秒对敌人造成相当于其致命伤害阈值15%的基础燃烧伤害，再叠加引爆所需层数5%的生命燃烧。体型小于1.2且未倒地的敌人会被卷入。旋风直接击杀敌人时会<color=#FFAB89>引爆其生命燃烧</color>，并多持续5秒。
+旋风会磨损皮革装备，每秒对非己方建筑造成其最大生命值30%的伤害。<color=#FFAB89>木制建筑会被烧尽</color>。
+冷却240秒。]]></description>
         <iconPath>MiliraXianMingyuan/UI/Ability_BurningPillar</iconPath>
         <category>MX_MingyuanSkill</category>
         <displayOrder>120</displayOrder>
@@ -141,8 +153,10 @@
 
     <AbilityDef>
         <defName>MX_Mingyuan_TimeBurn</defName>
-        <label>&lt;color=#C95CFF&gt;时间燃烧&lt;/color&gt;</label>
-        <description>持有尘烬时，蓄势后突进至40格内会衰老的敌人身前。挥出一记斜斩，斩碎时间沙漏，再回溯到施法前的位置。&#10;斩击命中时，对目标周围3.6格内的敌人各造成一次6点基础割伤，破甲150%。伤到的敌人会在20秒内逐渐衰老，单次最多增加500年生物年龄。达到种族寿命时老死，重复命中不刷新期限。&#10;冷却300秒。</description>
+        <label>&lt;color=#E3BADD&gt;时间燃烧&lt;/color&gt;</label>
+        <description><![CDATA[持有<color=#FFE9C7>尘烬</color>时，蓄势后突进至40格内会衰老的敌人身前。挥出一记斜斩，斩碎<color=#E3BADD>时间沙漏</color>，再回溯到施法前的位置。
+斩击命中时，对目标周围3.6格内的敌人各造成一次6点基础割伤，破甲150%。伤到的敌人会在<color=#E3BADD>20秒内逐渐衰老</color>，单次最多增加<color=#FFAB89>500年生物年龄</color>。达到种族寿命时老死，重复命中不刷新期限。
+冷却300秒。]]></description>
         <iconPath>MiliraXianMingyuan/UI/Ability_TimeBurn</iconPath>
         <category>MX_MingyuanSkill</category>
         <displayOrder>130</displayOrder>
@@ -192,8 +206,10 @@
 
     <AbilityDef>
         <defName>MX_Mingyuan_AshesOfSelf</defName>
-        <label>&lt;color=#FF5C3A&gt;焚我余烬&lt;/color&gt;</label>
-        <description>失血增加15个百分点，获得150层自我燃烧，同时在身边展开半径4格的火场，持续30秒。&#10;火场每0.5秒对范围内的敌人造成1点基础灼烧伤害。每伤到一名敌人，为其叠加150层生命燃烧，同时治好明渊一处伤势，减少3个百分点的失血。&#10;冷却30秒。</description>
+        <label>&lt;color=#FFAB89&gt;焚我余烬&lt;/color&gt;</label>
+        <description><![CDATA[<color=#FFAB89>失血增加15个百分点</color>，获得<color=#FFD58C>150层自我燃烧</color>，同时在身边展开<color=#FFD58C>半径4格的火场</color>，持续30秒。
+火场每0.5秒对范围内的敌人造成1点基础灼烧伤害。每伤到一名敌人，为其叠加<color=#FFAB89>150层生命燃烧</color>，同时<color=#FFE9C7>治好明渊一处伤势</color>，减少3个百分点的失血。
+冷却30秒。]]></description>
         <iconPath>MiliraXianMingyuan/UI/Ability_AshesOfSelf</iconPath>
         <category>MX_MingyuanSkill</category>
         <displayOrder>140</displayOrder>

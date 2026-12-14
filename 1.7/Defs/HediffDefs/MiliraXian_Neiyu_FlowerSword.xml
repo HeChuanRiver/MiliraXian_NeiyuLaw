@@ -18,7 +18,7 @@
     <HediffDef>
         <defName>MX_Neiyu_FlowerBlessed</defName>
         <label>花祝福</label>
-        <description>祈生祝福提高移动速度、免疫增长速度并降低受到的伤害。</description>
+        <description><![CDATA[<color=#ACD9F2>祈生祝福</color>提高移动速度、免疫增长速度并降低受到的伤害。]]></description>
         <hediffClass>HediffWithComps</hediffClass>
         <defaultLabelColor>(0.96, 0.60, 0.92)</defaultLabelColor>
         <isBad>false</isBad>
@@ -47,7 +47,7 @@
     <HediffDef>
         <defName>MX_Neiyu_SwordVulnerability</defName>
         <label>剑坠易伤</label>
-        <description>受到天坠影响，承受的伤害提高。</description>
+        <description><![CDATA[受到<color=#ACD9F2>天坠</color>影响，承受的伤害提高。]]></description>
         <hediffClass>HediffWithComps</hediffClass>
         <defaultLabelColor>(0.86, 0.52, 0.88)</defaultLabelColor>
         <isBad>true</isBad>

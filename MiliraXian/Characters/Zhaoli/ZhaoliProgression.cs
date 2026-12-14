@@ -74,7 +74,7 @@ namespace MiliraXian.Characters.Zhaoli
         {
             if (ZhaoliPowerBalance.Sealed) return null;
             StringBuilder stringBuilder = new();
-            stringBuilder.Append("MX_ZL_CurrentPhaseBonuses".Translate().ToString());
+            stringBuilder.Append("MX_ZL_CurrentPhaseBonuses".Translate().Colorize(ZhaoliText.Violet));
             if (phase <= 0)
             {
                 stringBuilder.Append("MX_ZL_NoSubstituteBonus".Translate().ToString());
@@ -102,7 +102,7 @@ namespace MiliraXian.Characters.Zhaoli
         {
             if (ZhaoliPowerBalance.Sealed) return null;
             StringBuilder stringBuilder = new();
-            stringBuilder.Append("MX_ZL_CurrentGrowthBonuses".Translate().ToString());
+            stringBuilder.Append("MX_ZL_CurrentGrowthBonuses".Translate().Colorize(ZhaoliText.Violet));
             AppendOffsetLine(stringBuilder, CarryingCapacityStat, RecruitCarryOffset);
             AppendOffsetLine(stringBuilder, ToxicEnvironmentResistanceStat, RecruitToxicResistanceOffset, usePercent: true);
             AppendFactorLine(stringBuilder, ImmunityGainSpeedStat, RecruitCommonFactor);
@@ -113,7 +113,7 @@ namespace MiliraXian.Characters.Zhaoli
             AppendFactorLine(stringBuilder, GeneralLaborSpeedStat, RecruitCommonFactor);
 
             stringBuilder.AppendLine();
-            stringBuilder.Append("MX_ZL_DeathGrowth".Translate().ToString());
+            stringBuilder.Append("MX_ZL_DeathGrowth".Translate().Colorize(ZhaoliText.Plum));
             if (deathCount <= 0)
             {
                 stringBuilder.Append("MX_ZL_NoGrowthStacks".Translate().ToString());

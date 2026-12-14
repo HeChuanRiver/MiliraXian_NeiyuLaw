@@ -91,15 +91,15 @@ namespace MiliraXian.Characters.Mingyuan
                     builder.AppendLine(EmberText.Get("StackSource", "最近叠层来源：")
                         + (lastStackWasPropagation ? EmberText.Get("Propagation", "死亡传播") : EmberText.Get("DirectStack", "直接施加"))
                         + " · " + (instigator?.LabelShort ?? ""));
-                builder.AppendLine("MX_Mingyuan_LifeBurn_TipCurrentLayers".Translate(FormatNumber(layers)));
+                builder.AppendLine("MX_Mingyuan_LifeBurn_TipCurrentLayers".Translate(FormatNumber(layers).Colorize(EmberText.Flame)));
                 builder.AppendLine("MX_Mingyuan_LifeBurn_TipExecuteThreshold".Translate(FormatNumber(ExecuteThreshold)));
                 builder.AppendLine("MX_Mingyuan_LifeBurn_TipRemaining".Translate(FormatNumber(RemainingToExecute)));
-                builder.AppendLine("MX_Mingyuan_LifeBurn_TipProgress".Translate(FormatPercent(ExecuteProgress * 100f)));
+                builder.AppendLine("MX_Mingyuan_LifeBurn_TipProgress".Translate(FormatPercent(ExecuteProgress * 100f).Colorize(EmberText.Amber)));
                 builder.AppendLine("MX_Mingyuan_LifeBurn_TipBurstDamage".Translate(FormatNumber(BurstDamage)));
                 builder.AppendLine();
                 builder.AppendLine("MX_Mingyuan_LifeBurn_TipPeriodicDamage".Translate(FormatNumber(periodicDamage)));
                 builder.AppendLine("MX_Mingyuan_LifeBurn_TipSelfStack".Translate(FormatNumber(selfStack)));
-                builder.AppendLine(DecayHeld ? EmberText.Get("TimeEmberHoldTip", "时燃封存：老化期间，生命燃烧暂停衰减。") : waitSeconds > 0
+                builder.AppendLine(DecayHeld ? EmberText.Get("TimeEmberHoldTip", "时燃封存：老化期间，生命燃烧暂停衰减。").Colorize(EmberText.TimeBurn) : waitSeconds > 0
                     ? "MX_Mingyuan_LifeBurn_TipDecayWait".Translate(waitSeconds, FormatPercent(PropsLifeBurn.decayFraction * 100f))
                     : "MX_Mingyuan_LifeBurn_TipDecaying".Translate(FormatPercent(PropsLifeBurn.decayFraction * 100f)));
                 builder.AppendLine();
@@ -677,9 +677,10 @@ namespace MiliraXian.Characters.Mingyuan
                 int ticksRemaining = Mathf.Max(0, ticksToDecay);
 
                 StringBuilder builder = new();
-                builder.AppendLine("MX_Mingyuan_SelfBurn_TipCurrentLayers".Translate(wholeLayers.ToStringCached()));
+                builder.AppendLine("MX_Mingyuan_SelfBurn_TipCurrentLayers".Translate(wholeLayers.ToStringCached().Colorize(EmberText.Amber)));
                 builder.AppendLine("MX_Mingyuan_SelfBurn_TipEffectiveLayers".Translate(FormatNumber(effectiveLayers), FormatNumber(PropsSelfBurn.effectiveBonusCap)));
-                builder.AppendLine("MX_Mingyuan_SelfBurn_TipOverburn".Translate(FormatNumber(overburnLayers), FormatNumber(PropsSelfBurn.overburnThreshold), overburning ? "MX_Mingyuan_Enabled".Translate() : "MX_Mingyuan_Disabled".Translate()));
+                builder.AppendLine("MX_Mingyuan_SelfBurn_TipOverburn".Translate(FormatNumber(overburnLayers),
+                    FormatNumber(PropsSelfBurn.overburnThreshold), EmberText.OverburnStatus(overburning)));
                 builder.AppendLine("MX_Mingyuan_SelfBurn_TipBonuses".Translate(FormatPercent(damage), FormatPercent(rangedWeaponDamage), FormatPercent(move), FormatPercent(attackSpeed), FormatPercent(work)));
                 builder.AppendLine("MX_Mingyuan_SelfBurn_TipLifeBurnBonus".Translate(FormatNumber(meleeLifeBurn), FormatNumber(rangedLifeBurn)));
                 builder.AppendLine("MX_Mingyuan_SelfBurn_TipOverburnEffect".Translate(FormatPercent((PropsSelfBurn.overburnDamageFactor - 1f) * 100f), FormatPercent((PropsSelfBurn.overburnLifeBurnFactor - 1f) * 100f)));
@@ -1085,7 +1086,7 @@ namespace MiliraXian.Characters.Mingyuan
                 bool canRefill = !overburning && MingyuanUtility.GetSelfBurnLayers(Pawn) >= PropsShield.selfBurnPerEnergy && Energy < MaxEnergy;
 
                 StringBuilder builder = new();
-                builder.AppendLine("MX_Mingyuan_Shield_TipStatus".Translate(FormatNumber(Energy), FormatNumber(MaxEnergy)));
+                builder.AppendLine("MX_Mingyuan_Shield_TipStatus".Translate(FormatNumber(Energy).Colorize(EmberText.Ivory), FormatNumber(MaxEnergy)));
                 builder.AppendLine("MX_Mingyuan_Shield_TipRepair".Translate(
                     (Mathf.Max(0, ticksToRepair) / 60f).ToString("0.##"),
                     (RepairIntervalTicks / 60f).ToString("0.##")));
@@ -1096,7 +1097,7 @@ namespace MiliraXian.Characters.Mingyuan
                     TicksToSeconds(selfBurnRefillCooldownTicksLeft).ToString(),
                     canRefill ? "MX_Mingyuan_Enabled".Translate() : "MX_Mingyuan_Disabled".Translate()));
                 builder.AppendLine("MX_Mingyuan_Shield_TipOverburnDrain".Translate(
-                    overburning ? "MX_Mingyuan_Enabled".Translate() : "MX_Mingyuan_Disabled".Translate(),
+                    EmberText.OverburnStatus(overburning),
                     FormatNumber(PropsShield.overburnDrainEnergy),
                     TicksToSeconds(ticksToOverburnDrain).ToString()));
                 return builder.ToString().TrimEnd((char)13, (char)10);

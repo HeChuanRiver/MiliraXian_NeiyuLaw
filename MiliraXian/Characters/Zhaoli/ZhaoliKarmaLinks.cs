@@ -344,7 +344,7 @@ namespace MiliraXian.Characters.Zhaoli
             }
 
             stringBuilder.AppendLine();
-            stringBuilder.Append("MX_ZL_LinkListHeader".Translate().ToString());
+            stringBuilder.Append("MX_ZL_LinkListHeader".Translate().Colorize(ZhaoliText.Violet));
             for (int i = 0; i < linkedPawns.Count; i++)
             {
                 Pawn linkedPawn = linkedPawns[i];
@@ -358,7 +358,7 @@ namespace MiliraXian.Characters.Zhaoli
                 stringBuilder.Append(linkedPawn.LabelShortCap);
                 if (ZhaoliKarmaUtility.HasOverflowBurden(linkedPawn))
                 {
-                    stringBuilder.Append("MX_ZL_LinkOverflowBurdenSuffix".Translate().ToString());
+                    stringBuilder.Append("MX_ZL_LinkOverflowBurdenSuffix".Translate().Colorize(ZhaoliText.Plum));
                 }
             }
 

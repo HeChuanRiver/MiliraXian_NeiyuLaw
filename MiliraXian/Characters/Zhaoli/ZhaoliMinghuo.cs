@@ -85,7 +85,7 @@ namespace MiliraXian.Characters.Zhaoli
             FleckMaker.AttachedOverlay(caster, FleckDefOf.FlashHollow, Vector3.zero, Props.overlayScale);
             if (caster.Spawned)
             {
-                MoteMaker.ThrowText(caster.DrawPos, caster.Map, "MX_ZL_MinghuoMote".Translate().ToString(), 3.65f);
+                MoteMaker.ThrowText(caster.DrawPos, caster.Map, "MX_ZL_MinghuoMote".Translate().ToString(), ZhaoliText.Plum, 3.65f);
             }
 
             if (caster.Faction == Faction.OfPlayer)
@@ -249,13 +249,13 @@ namespace MiliraXian.Characters.Zhaoli
         {
             return string.Join("\n", new[]
             {
-                "MX_ZL_MinghuoBoundWeapon".Translate(boundWeapon.LabelCap).ToString(),
+                "MX_ZL_MinghuoBoundWeapon".Translate(boundWeapon.LabelCap).Colorize(ZhaoliText.Violet),
                 "MX_ZL_MinghuoDamageMultiplier".Translate(PropsMinghuo.damageMultiplier.ToString("0.##")).ToString(),
                 "MX_ZL_MinghuoArmorPenMultiplier".Translate(PropsMinghuo.armorPenetrationMultiplier.ToString("0.##")).ToString(),
                 "MX_ZL_MinghuoHitChanceMultiplier".Translate(PropsMinghuo.hitChanceMultiplier.ToString("0.##")).ToString(),
                 "MX_ZL_MinghuoAttackSpeedMultiplier".Translate(PropsMinghuo.attackSpeedMultiplier.ToString("0.##")).ToString(),
                 "MX_ZL_MinghuoRangeOffset".Translate(PropsMinghuo.rangeOffset.ToString("0.##")).ToString(),
-                "MX_ZL_MinghuoExtraFireDamageEnabled".Translate().ToString()
+                "MX_ZL_MinghuoExtraFireDamageEnabled".Translate().Colorize(ZhaoliText.Plum)
             });
         }
     }

@@ -4,7 +4,9 @@
   <ScenarioDef ParentName="ScenarioBase">
     <defName>MXNL_NeiyuProjectionStart</defName>
     <label>无终旅人</label>
-    <description>你是一个为了补全自身的旅人“米莉拉”，名为霓羽。你带着零散的记忆和一部分力量，也带着对陌生世界的好奇。随身的专属武装是你最可靠的依靠。接下来，找一处落脚之地，搭起住所，再慢慢认识这里的人。&#10;&#10;警告：该剧本会显著降低游戏难度，不建议新玩家首次游玩时选择。</description>
+    <description><![CDATA[你是一个为了补全自身的旅人“米莉拉”，名为霓羽。你带着<color=#F1BED3>零散的记忆</color>和一部分力量，也带着对陌生世界的好奇。随身的<color=#ACD9F2>专属武装</color>是你最可靠的依靠。接下来，找一处落脚之地，搭起住所，再慢慢认识这里的人。
+
+警告：该剧本会显著降低游戏难度，不建议新玩家首次游玩时选择。]]></description>
     <scenario>
       <summary>一位无终旅人，一个不知终点的旅途。</summary>
       <playerFaction Inherit="false">
@@ -14,7 +16,9 @@
       <parts>
         <li Class="ScenPart_GameStartDialog">
           <def>GameStartDialog</def>
-          <text>走走停停，你走到了这处看起来还算不错的地方，经过了漫长的旅途你想要找到一处定居一段时间。&#10;脑海中一直有着断断续续的记忆，但是一个最终的目标却格外的清晰：补全自身，记录世界。&#10;你不知道这是因为什么或是为了什么，但是你本来就是一个随性的米莉拉。不妨就在旅途中或者生活中成长下去。</text>
+          <text><![CDATA[走走停停，你走到了这处看起来还算不错的地方，经过了漫长的旅途你想要找到一处定居一段时间。
+脑海中一直有着断断续续的记忆，但是一个最终的目标却格外的清晰：<color=#ACD9F2>补全自身，记录世界</color>。
+你不知道这是因为什么或是为了什么，但是你本来就是一个随性的米莉拉。不妨就在旅途中或者生活中成长下去。]]></text>
             
             
           <closeSound>GameStartSting</closeSound>

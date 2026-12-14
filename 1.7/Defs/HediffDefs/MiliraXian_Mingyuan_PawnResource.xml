@@ -3,10 +3,12 @@
 
     <HediffDef>
         <defName>MX_Mingyuan_LifeBurn</defName>
-        <label>&lt;color=#FF7A45&gt;生命燃烧&lt;/color&gt;</label>
-        <description>每2秒受到10点无视护甲的灼烧伤害，每100层再加2.5点。层数越高，移动、工作和攻击越慢，命中和伤害越低，承伤越高。&#10;每次灼烧后层数增加5%。连续10秒没有新的外部叠层后，每次增加后再减少10%。&#10;叠满时引爆。带有生命燃烧的目标死亡时，火焰会传给附近的敌人。</description>
+        <label>生命燃烧</label>
+        <description><![CDATA[每2秒受到10点<color=#FFAB89>无视护甲的灼烧伤害</color>，每100层再加2.5点。层数越高，移动、工作和攻击越慢，命中和伤害越低，承伤越高。
+每次灼烧后<color=#FFD58C>层数增加5%</color>。连续10秒没有新的外部叠层后，每次增加后再减少10%。
+<color=#FFAB89>叠满时引爆</color>。带有生命燃烧的目标死亡时，火焰会<color=#FFD58C>传给附近的敌人</color>。]]></description>
         <hediffClass>Verse.HediffWithComps</hediffClass>
-        <defaultLabelColor>(1.00, 0.38, 0.20)</defaultLabelColor>
+        <defaultLabelColor>(1.00, 0.671, 0.537)</defaultLabelColor>
         <isBad>true</isBad>
         <scenarioCanAdd>false</scenarioCanAdd>
         <initialSeverity>1</initialSeverity>
@@ -65,10 +67,13 @@
 
     <HediffDef>
         <defName>MX_Mingyuan_SelfBurn</defName>
-        <label>&lt;color=#FFB25C&gt;自我燃烧&lt;/color&gt;</label>
-        <description>每满10层，近战和技能伤害提高4%，远程武器伤害提高0.8%，移动速度提高2%，攻击和工作速度提高4%。这些加成最多计算300层。&#10;&#10;【过燃】超过300层时，直接伤害和施加的生命燃烧翻倍，免疫近战伤害，并持续消耗护焰。&#10;每过燃10秒，用超出的层数引发一次半径5格的爆炸。每层造成1点伤害，爆炸也会伤到友军和建筑。明渊免疫这次爆炸。</description>
+        <label>自我燃烧</label>
+        <description><![CDATA[<color=#FFD58C>每满10层</color>，近战和技能伤害提高4%，远程武器伤害提高0.8%，移动速度提高2%，攻击和工作速度提高4%。这些加成最多计算<color=#FFD58C>300层</color>。
+
+<color=#FFAB89>【过燃】</color>超过300层时，直接伤害和施加的生命燃烧翻倍，<color=#FFE9C7>免疫近战伤害</color>，并持续消耗护焰。
+每过燃10秒，用超出的层数引发一次半径5格的爆炸。每层造成1点伤害，爆炸也会<color=#FFAB89>伤到友军和建筑</color>。明渊免疫这次爆炸。]]></description>
         <hediffClass>Verse.HediffWithComps</hediffClass>
-        <defaultLabelColor>(1.00, 0.70, 0.36)</defaultLabelColor>
+        <defaultLabelColor>(1.00, 0.835, 0.549)</defaultLabelColor>
         <isBad>false</isBad>
         <scenarioCanAdd>false</scenarioCanAdd>
         <initialSeverity>1</initialSeverity>
@@ -420,10 +425,11 @@
 
     <HediffDef>
         <defName>MX_Mingyuan_BurningBody</defName>
-        <label>&lt;color=#FFD37A&gt;燃烧之躯&lt;/color&gt;</label>
-        <description>提高意识，免疫火焰，爆炸只造成原伤害的30%。明渊受普通伤害后仍能站立，剩余血量或全身部位耐久降到5%时死亡。&#10;每60秒最多治好15点普通伤势。每次受伤后获得5层自我燃烧，短暂无敌约0.08秒，并给敌对攻击者叠加20层生命燃烧。</description>
+        <label>燃烧之躯</label>
+        <description><![CDATA[提高意识，<color=#FFE9C7>免疫火焰</color>，爆炸只造成原伤害的30%。明渊受普通伤害后仍能站立，剩余血量或全身部位耐久<color=#FFAB89>降到5%时死亡</color>。
+每60秒最多治好15点普通伤势。每次受伤后获得<color=#FFD58C>5层自我燃烧</color>，短暂无敌约0.08秒，并给敌对攻击者叠加<color=#FFAB89>20层生命燃烧</color>。]]></description>
         <hediffClass>MiliraXian.Characters.Mingyuan.Hediff_MingyuanBurningBody</hediffClass>
-        <defaultLabelColor>(1.00, 0.82, 0.48)</defaultLabelColor>
+        <defaultLabelColor>(1.00, 0.835, 0.549)</defaultLabelColor>
         <isBad>false</isBad>
         <scenarioCanAdd>false</scenarioCanAdd>
         <everCurableByItem>false</everCurableByItem>
@@ -481,10 +487,13 @@
 
     <HediffDef>
         <defName>MX_Mingyuan_ProtectiveFlameShield</defName>
-        <label>&lt;color=#FFE0A3&gt;护身火盾&lt;/color&gt;</label>
-        <description>基础储备上限100点。每2秒最多修复3个部位，优先长回缺失的部位，每处消耗1点护焰。&#10;&#10;被火焰击中时恢复1点护焰，间隔至少2.5秒。被爆炸击中时恢复3点，间隔至少10秒。&#10;平时每5秒尝试用自我燃烧补充护焰，每3层换1点，单次最多换30点，补充后冷却10秒。过燃期间改为每5秒消耗1点。</description>
+        <label>护身火盾</label>
+        <description><![CDATA[基础储备<color=#FFE9C7>上限100点</color>。每2秒最多修复3个部位，优先<color=#FFE9C7>长回缺失的部位</color>，每处消耗1点护焰。
+
+被火焰击中时恢复1点护焰，间隔至少2.5秒。被爆炸击中时恢复3点，间隔至少10秒。
+平时每5秒尝试用自我燃烧补充护焰，<color=#FFD58C>每3层换1点</color>，单次最多换30点，补充后冷却10秒。<color=#FFAB89>过燃期间</color>改为每5秒消耗1点。]]></description>
         <hediffClass>Verse.HediffWithComps</hediffClass>
-        <defaultLabelColor>(1.00, 0.88, 0.64)</defaultLabelColor>
+        <defaultLabelColor>(1.00, 0.914, 0.780)</defaultLabelColor>
         <isBad>false</isBad>
         <scenarioCanAdd>false</scenarioCanAdd>
         <everCurableByItem>false</everCurableByItem>
@@ -514,10 +523,11 @@
 
     <HediffDef>
         <defName>MX_Mingyuan_RebirthFlame</defName>
-        <label>&lt;color=#FF5C3A&gt;重生之焰&lt;/color&gt;</label>
-        <description>明渊死亡时引发爆炸，半径4格，伤害666点。范围内活下来的敌人眩晕10秒。&#10;明渊暂时离场，30秒后在原地重生。</description>
+        <label>重生之焰</label>
+        <description><![CDATA[明渊死亡时引发爆炸，半径4格，<color=#FFAB89>伤害666点</color>。范围内活下来的敌人眩晕10秒。
+明渊暂时离场，<color=#FFE9C7>30秒后在原地重生</color>。]]></description>
         <hediffClass>Verse.HediffWithComps</hediffClass>
-        <defaultLabelColor>(1.00, 0.36, 0.24)</defaultLabelColor>
+        <defaultLabelColor>(1.00, 0.914, 0.780)</defaultLabelColor>
         <isBad>false</isBad>
         <scenarioCanAdd>false</scenarioCanAdd>
         <everCurableByItem>false</everCurableByItem>
@@ -531,10 +541,10 @@
 
     <HediffDef>
         <defName>MX_Mingyuan_EternalBurning</defName>
-        <label>&lt;color=#FF2E1F&gt;永恒燃烧&lt;/color&gt;</label>
-        <description>明渊正在重生，完成后回到原地。</description>
+        <label>永恒燃烧</label>
+        <description><![CDATA[明渊正在重生，完成后<color=#FFE9C7>回到原地</color>。]]></description>
         <hediffClass>Verse.HediffWithComps</hediffClass>
-        <defaultLabelColor>(1.00, 0.18, 0.12)</defaultLabelColor>
+        <defaultLabelColor>(1.00, 0.835, 0.549)</defaultLabelColor>
         <isBad>false</isBad>
         <scenarioCanAdd>false</scenarioCanAdd>
         <everCurableByItem>false</everCurableByItem>
@@ -542,10 +552,10 @@
 
     <HediffDef>
         <defName>MX_Mingyuan_TimeBurnFrozen</defName>
-        <label>&lt;color=#C95CFF&gt;时间燃烧&lt;/color&gt;</label>
-        <description>生物年龄正在增长，单次最多增加500年。达到种族寿命时老死。</description>
+        <label>时间燃烧</label>
+        <description><![CDATA[生物年龄正在增长，单次<color=#E3BADD>最多增加500年</color>。<color=#FFAB89>达到种族寿命时老死</color>。]]></description>
         <hediffClass>Verse.HediffWithComps</hediffClass>
-        <defaultLabelColor>(0.79, 0.36, 1.00)</defaultLabelColor>
+        <defaultLabelColor>(0.890, 0.729, 0.867)</defaultLabelColor>
         <isBad>true</isBad>
         <scenarioCanAdd>false</scenarioCanAdd>
         <everCurableByItem>false</everCurableByItem>

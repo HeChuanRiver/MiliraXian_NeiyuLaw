@@ -16,6 +16,7 @@ internal sealed partial class CultivationView
 {
     private readonly CultivationViewModel model;
     private readonly CharacterPerkCanvas<Node> canvas;
+    private readonly Dictionary<Node, string> searchText;
     private readonly ThingDef[] stock;
     private Vector2 detailsScroll, listScroll, windowScroll;
     private bool narrow, detailOnly, trials, expanded;
@@ -34,6 +35,8 @@ internal sealed partial class CultivationView
     internal CultivationView(CultivationViewModel model)
     {
         this.model = model;
+        searchText = model.Nodes.ToDictionary(n => n,
+            n => (n.label + " " + n.description + " " + n.category.label).StripTags());
         stock = new[] { "Milira_Feather", "Jade", "ComponentSpacer" }.Select(s => DefDatabase<ThingDef>.GetNamed(s)).ToArray();
         canvas = new(model.Nodes, n => model.Positions[n],
             n => new PerkCanvasState(model.States[n].Rank, model.State.Tree.EffectiveNodeLevel(n) > 0),
@@ -264,7 +267,7 @@ internal sealed partial class CultivationView
     }
 
     private bool Matches(Node node) => string.IsNullOrWhiteSpace(search)
-        || (node.label + " " + node.description + " " + node.category.label).Contains(search.Trim(), StringComparison.OrdinalIgnoreCase);
+        || searchText[node].Contains(search.Trim(), StringComparison.OrdinalIgnoreCase);
 
     private void FullTree(Rect r)
     {

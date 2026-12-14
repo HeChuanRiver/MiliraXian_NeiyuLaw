@@ -150,6 +150,23 @@ public static class MingyuanEmberDefOf
 
 internal static class EmberText
 {
+    internal static readonly Color Amber = new Color32(255, 213, 140, 255);
+    internal static readonly Color Flame = new Color32(255, 171, 137, 255);
+    internal static readonly Color Ivory = new Color32(255, 233, 199, 255);
+    internal static readonly Color TimeBurn = new Color32(227, 186, 221, 255);
+
+    internal static string OverburnStatus(bool active) => active
+        ? "MX_Mingyuan_Enabled".Translate().Colorize(Flame)
+        : "MX_Mingyuan_Disabled".Translate().ToString();
+
+    internal static string Narration(TaggedString text)
+    {
+        // 招募信的第一句之后是操作提示，仍用正体。
+        string raw = text.RawText;
+        int end = raw.IndexOf('。') + 1;
+        return end == 0 ? raw : $"<i>{raw[..end]}</i>".Colorize(Ivory) + raw[end..];
+    }
+
     internal static string Get(string key, string source)
     {
         string id = "MX_Ember_" + key;

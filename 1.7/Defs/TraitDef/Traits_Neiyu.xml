@@ -6,7 +6,9 @@
     <degreeDatas>
       <li>
         <label>残魂</label>
-        <description>正常进食后，多余营养用于完善肉体。累计存储30、60、120、300点营养时，逐步提高携带能力、进食速度、愈合系数、移动速度、疼痛休克阈值、休息效率和毒素抗性。&#10;开启额外进食后，每天自动存储至2点营养。每日总存储量最多5点，于当地零点刷新。&#10;遭受致命伤害时优先回自己的床，其次回最近的殖民地床位。床满时在床边休眠，无床时原地休眠。休眠12小时，期间清除伤病，累计营养清空。</description>
+        <description><![CDATA[正常进食后，<color=#ACD9F2>多余营养</color>用于完善肉体。累计存储30、60、120、300点营养时，逐步提高携带能力、进食速度、愈合系数、移动速度、疼痛休克阈值、休息效率和毒素抗性。
+开启额外进食后，每天自动存储至2点营养。<color=#ACD9F2>每日总存储量最多5点</color>，于当地零点刷新。
+<color=#F1BED3>遭受致命伤害</color>时优先回自己的床，其次回最近的殖民地床位。床满时在床边休眠，无床时原地休眠。<color=#F1BED3>休眠12小时</color>，期间清除伤病，累计营养清空。]]></description>
       </li>
     </degreeDatas>
     <modExtensions>
@@ -24,7 +26,7 @@
     <degreeDatas>
       <li>
         <label>慵懒</label>
-        <description>无事可做时会回床上睡觉，即使精力充沛也会继续睡。发现可做的事情后便会起床。</description>
+        <description><![CDATA[无事可做时会<color=#ACD9F2>回床上睡觉</color>，即使精力充沛也会继续睡。发现可做的事情后便会起床。]]></description>
       </li>
     </degreeDatas>
   </TraitDef>
@@ -34,7 +36,7 @@
     <degreeDatas>
       <li>
         <label>霓裳</label>
-        <description>治疗质量固定为200%，对异象生物造成的伤害×150%。</description>
+        <description><![CDATA[<color=#ACD9F2>治疗质量</color>固定为200%，对<color=#ACD9F2>异象生物</color>造成的伤害×150%。]]></description>
       </li>
     </degreeDatas>
     <modExtensions>

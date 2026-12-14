@@ -3,10 +3,10 @@
 
     <HediffDef>
         <defName>MXZL_ZhaoliRebirth</defName>
-        <label>&lt;color=#D9574E&gt;归亡者&lt;/color&gt;</label>
-        <description>通过告死积累因果。治疗和复活可建立因果链接，最多6人，持续30天，活链接可作为死亡替身。招募后死亡成长在10次封顶；没有可用替身时，10天后归来。</description>
+        <label>归亡者</label>
+        <description><![CDATA[通过告死积累因果。治疗和复活可建立<color=#C9A9ED>因果链接</color>，最多6人，持续30天，活链接可作为<color=#E3A6BD>死亡替身</color>。招募后死亡成长在<color=#D5CCEA>10次封顶</color>；没有可用替身时，<color=#C9A9ED>10天后归来</color>。]]></description>
         <hediffClass>Verse.HediffWithComps</hediffClass>
-        <defaultLabelColor>(0.96, 0.36, 0.32)</defaultLabelColor>
+        <defaultLabelColor>(0.788, 0.663, 0.929)</defaultLabelColor>
         <isBad>false</isBad>
         <keepOnBodyPartRestoration>true</keepOnBodyPartRestoration>
         <scenarioCanAdd>false</scenarioCanAdd>
@@ -20,10 +20,10 @@
 
     <HediffDef>
         <defName>MXZL_ZhaoliDingshuMark</defName>
-        <label>&lt;color=#C9A2FF&gt;定数标记&lt;/color&gt;</label>
-        <description>定数标记持续3天，期间再次死亡将无法再次复活。</description>
+        <label>定数标记</label>
+        <description><![CDATA[定数标记持续<color=#D5CCEA>3天</color>，期间再次死亡将<color=#E3A6BD>无法再次复活</color>。]]></description>
         <hediffClass>Verse.HediffWithComps</hediffClass>
-        <defaultLabelColor>(0.25, 0.08, 0.12)</defaultLabelColor>
+        <defaultLabelColor>(0.835, 0.800, 0.918)</defaultLabelColor>
         <isBad>false</isBad>
         <scenarioCanAdd>false</scenarioCanAdd>
         <comps>

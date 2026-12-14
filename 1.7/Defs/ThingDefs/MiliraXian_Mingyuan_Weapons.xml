@@ -4,7 +4,8 @@
     <ThingDef ParentName="BaseMeleeWeapon">
         <defName>MX_Mingyuan_CinderSword</defName>
         <label>尘烬</label>
-        <description>基础割伤44点，破甲150%，近战冷却系数0.5。明渊用它击中敌人时，会附加生命燃烧。&#10;长剑永不损坏。</description>
+        <description><![CDATA[基础割伤44点，<color=#FFD58C>破甲150%</color>，近战冷却系数0.5。明渊用它击中敌人时，会附加<color=#FFAB89>生命燃烧</color>。
+长剑<color=#FFE9C7>永不损坏</color>。]]></description>
         <recipeMaker Inherit="False" IsNull="True" />
 
         <graphicData>
@@ -85,7 +86,7 @@
                     <li>MiliraXianMingyuan/Items/CinderSword</li>
                 </formIconPaths>
                 <commandLabel>切换武器</commandLabel>
-                <commandDesc>在长虹与尘烬之间切换。</commandDesc>
+                <commandDesc><![CDATA[在<color=#FFD58C>长虹</color>与<color=#FFE9C7>尘烬</color>之间切换。]]></commandDesc>
                 <reuseInventoryForm>true</reuseInventoryForm>
             </li>
             <li Class="MiliraXian.Characters.Common.CompProperties_UnbreakableEquipment" />
@@ -96,7 +97,9 @@
     <ThingDef ParentName="BaseWeapon">
         <defName>MX_Mingyuan_RainbowBow</defName>
         <label>长虹</label>
-        <description>聚焦射击需要视线，蓄力1秒，射程50格。&#10;目标的生命燃烧达到引爆所需层数的60%时，命中后直接引爆。&#10;层数低于60%时，造成40点无视护甲的基础伤害，每层生命燃烧再加0.6点，基础伤害最高220点。目标存活时，消耗命中前的层数，再附加引爆所需层数29%的生命燃烧。</description>
+        <description><![CDATA[聚焦射击需要视线，蓄力1秒，<color=#FFD58C>射程50格</color>。
+目标的生命燃烧达到引爆所需层数的<color=#FFAB89>60%</color>时，命中后<color=#FFAB89>直接引爆</color>。
+层数低于60%时，造成40点无视护甲的基础伤害，每层生命燃烧再加0.6点，<color=#FFD58C>基础伤害最高220点</color>。目标存活时，消耗命中前的层数，再附加引爆所需层数29%的生命燃烧。]]></description>
         <recipeMaker Inherit="False" IsNull="True" />
 
         <techLevel>Archotech</techLevel>
@@ -186,7 +189,7 @@
                     <li>MiliraXianMingyuan/Items/CinderSword</li>
                 </formIconPaths>
                 <commandLabel>切换武器</commandLabel>
-                <commandDesc>在长虹与尘烬之间切换。</commandDesc>
+                <commandDesc><![CDATA[在<color=#FFD58C>长虹</color>与<color=#FFE9C7>尘烬</color>之间切换。]]></commandDesc>
                 <reuseInventoryForm>true</reuseInventoryForm>
             </li>
             <li Class="MiliraXian.Characters.Common.CompProperties_UnbreakableEquipment" />

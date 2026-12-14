@@ -11,6 +11,7 @@ using UnityEngine;
 using Verse;
 using Verse.AI;
 using Verse.AI.Group;
+using Verse.Grammar;
 
 namespace MiliraXian.Characters.Mingyuan
 {
@@ -73,7 +74,17 @@ namespace MiliraXian.Characters.Mingyuan
             return null;
         }
 
-        public static string BuildQuestDescription() => "MX_Mingyuan_QuestDescription".Translate().ToString();
+        public static string BuildQuestDescription(Quest quest)
+        {
+            string text = "MX_Mingyuan_QuestDescription".Translate().RawText;
+            // 发放与读档共用这一段。仅在正文一致时采用任务 Def 中标好的颜色。
+            if (quest.root?.questDescriptionRules?.Rules is [Rule_String { keyword: QuestNode_ResolveQuestDescription.TextRoot } rule])
+            {
+                string styled = rule.Generate();
+                if (styled.StripTags() == text) return styled;
+            }
+            return text;
+        }
 
         public static Pawn GenerateMingyuanPawn()
         {
@@ -446,7 +457,7 @@ namespace MiliraXian.Characters.Mingyuan
                 GameComponent_MingyuanWhiteFlameQuest component =
                     Current.Game?.GetComponent<GameComponent_MingyuanWhiteFlameQuest>();
 
-                DiaOption welcome = new DiaOption("MX_Mingyuan_Welcome".Translate().ToString());
+                DiaOption welcome = new DiaOption("MX_Mingyuan_Welcome".Translate().Colorize(EmberText.Amber));
                 welcome.resolveTree = true;
                 if (component == null || mingyuan == null || MingyuanWhiteFlameUtility.ResolveSpawnMap(targetMap) == null)
                 {
@@ -639,7 +650,7 @@ namespace MiliraXian.Characters.Mingyuan
             }
 
             if (activeQuest != null && activeQuest.State is QuestState.Ongoing or QuestState.NotYetAccepted)
-                activeQuest.description = MingyuanWhiteFlameUtility.BuildQuestDescription();
+                activeQuest.description = MingyuanWhiteFlameUtility.BuildQuestDescription(activeQuest);
             wavePawns.RemoveAll(pawn => pawn == null);
             RestoreWaveAssaults();
             if (stage == MingyuanWhiteFlameStage.Waiting || stage == MingyuanWhiteFlameStage.Omen
@@ -952,7 +963,7 @@ namespace MiliraXian.Characters.Mingyuan
             EndActiveQuest(QuestEndOutcome.Success, sendLetter: false);
             Find.LetterStack.ReceiveLetter(
                 "MX_Mingyuan_JoinedLabel".Translate(),
-                "MX_Mingyuan_JoinedText".Translate(),
+                EmberText.Narration("MX_Mingyuan_JoinedText".Translate()),
                 LetterDefOf.PositiveEvent,
                 pawn);
             return true;
@@ -1006,7 +1017,7 @@ namespace MiliraXian.Characters.Mingyuan
             EndActiveQuest(QuestEndOutcome.Unknown, sendLetter: false);
             Find.LetterStack.ReceiveLetter(
                 "MX_Mingyuan_DeferredLabel".Translate(),
-                "MX_Mingyuan_DeferredText".Translate(delayDays),
+                EmberText.Narration("MX_Mingyuan_DeferredText".Translate(delayDays)),
                 LetterDefOf.NeutralEvent);
         }
 
@@ -1026,13 +1037,14 @@ namespace MiliraXian.Characters.Mingyuan
 
                 int remainingTicks = Mathf.Max(0, defenseEndTick - Find.TickManager.TicksGame);
                 float remainingHours = remainingTicks / (GenDate.TicksPerDay / 24f);
-                return "MX_Mingyuan_DefenseProgress".Translate(wavesSpawned, remainingHours.ToString("0.0")).ToString();
+                return "MX_Mingyuan_DefenseProgress".Translate(wavesSpawned.ToStringCached().Colorize(EmberText.Flame),
+                    remainingHours.ToString("0.0").Colorize(EmberText.Amber)).ToString();
             }
 
             if (stage == MingyuanWhiteFlameStage.Reforming && Find.TickManager != null)
             {
                 int reformationTicksRemaining = Mathf.Max(0, reformationEndTick - Find.TickManager.TicksGame);
-                return "MX_Mingyuan_ReformationProgress".Translate((reformationTicksRemaining / 60f).ToString("0.0")).ToString();
+                return "MX_Mingyuan_ReformationProgress".Translate((reformationTicksRemaining / 60f).ToString("0.0").Colorize(EmberText.Ivory)).ToString();
             }
 
             if (stage == MingyuanWhiteFlameStage.AwaitingDecision)
@@ -1121,7 +1133,7 @@ namespace MiliraXian.Characters.Mingyuan
             MingyuanWhiteFlameVfx.PlayOmen(map, map.Center, intense: true);
             Find.LetterStack.ReceiveLetter(
                 "MX_Mingyuan_OmenAshLabel".Translate(),
-                "MX_Mingyuan_OmenAshText".Translate(),
+                EmberText.Narration("MX_Mingyuan_OmenAshText".Translate()),
                 LetterDefOf.NeutralEvent,
                 map.Parent);
             reason = null;
@@ -1161,7 +1173,7 @@ namespace MiliraXian.Characters.Mingyuan
             nextProcessTick = currentTick + OmenVisualInterval;
             Find.LetterStack.ReceiveLetter(
                 "MX_Mingyuan_OmenAshLabel".Translate(),
-                "MX_Mingyuan_OmenAshText".Translate(),
+                EmberText.Narration("MX_Mingyuan_OmenAshText".Translate()),
                 LetterDefOf.NeutralEvent,
                 map.Parent);
         }
@@ -1188,7 +1200,7 @@ namespace MiliraXian.Characters.Mingyuan
                 MingyuanWhiteFlameVfx.PlayOmen(targetMap, center, intense: true);
                 Find.LetterStack.ReceiveLetter(
                     "MX_Mingyuan_OmenHeatLabel".Translate(),
-                    "MX_Mingyuan_OmenHeatText".Translate(),
+                    EmberText.Narration("MX_Mingyuan_OmenHeatText".Translate()),
                     LetterDefOf.NeutralEvent,
                     targetMap.Parent);
             }
@@ -1454,7 +1466,7 @@ namespace MiliraXian.Characters.Mingyuan
                 return false;
             }
 
-            quest.description = MingyuanWhiteFlameUtility.BuildQuestDescription();
+            quest.description = MingyuanWhiteFlameUtility.BuildQuestDescription(quest);
             if (!TryTrackOfferedQuest(quest, map))
             {
                 return false;
@@ -1567,7 +1579,7 @@ namespace MiliraXian.Characters.Mingyuan
                 : "MX_Mingyuan_WaveText";
             Find.LetterStack.ReceiveLetter(
                 "MX_Mingyuan_WaveLabel".Translate(waveIndex + 1),
-                textKey.Translate(waveIndex + 1, WavePointFactors[waveIndex].ToString("0.0")),
+                textKey.Translate(waveIndex + 1, WavePointFactors[waveIndex].ToString("0.0").Colorize(EmberText.Flame)),
                 LetterDefOf.ThreatBig,
                 pawns.Cast<Thing>().ToList());
             return true;
@@ -1777,7 +1789,7 @@ namespace MiliraXian.Characters.Mingyuan
                     : MingyuanUtility.FindStandableCellNear(decisionMap.Center, decisionMap, 20);
             ChoiceLetter_MingyuanArrival letter = (ChoiceLetter_MingyuanArrival)LetterMaker.MakeLetter(
                 "MX_Mingyuan_ArrivalLabel".Translate(),
-                "MX_Mingyuan_ArrivalText".Translate(),
+                EmberText.Narration("MX_Mingyuan_ArrivalText".Translate()),
                 letterDef,
                 new TargetInfo(cell, decisionMap),
                 null,

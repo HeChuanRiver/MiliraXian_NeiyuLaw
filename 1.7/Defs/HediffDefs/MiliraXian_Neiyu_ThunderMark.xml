@@ -3,7 +3,7 @@
     <HediffDef>
         <defName>MX_Neiyu_ThunderMark</defName>
         <label>雷锁印记</label>
-        <description>被雷锁印域标记，短时间内将持续遭受雷击。</description>
+        <description><![CDATA[被<color=#ACD9F2>雷锁印域</color>标记，短时间内将持续遭受雷击。]]></description>
         <hediffClass>HediffWithComps</hediffClass>
         <defaultLabelColor>(0.56, 0.68, 1.00)</defaultLabelColor>
         <isBad>true</isBad>

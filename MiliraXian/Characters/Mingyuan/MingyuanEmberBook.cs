@@ -234,12 +234,12 @@ public sealed partial class MingyuanEmberBook : HediffComp, IPerkEventListener
     };
     public string TrialDescription(EmberTrial trial) => trial switch
     {
-        EmberTrial.Cast => EmberText.Get("TrialCast", "在战斗中施放主动技能"),
-        EmberTrial.Burn => EmberText.Get("TrialBurn", "带有生命燃烧的敌人死亡"),
-        EmberTrial.Shield => EmberText.Get("TrialShield", "战斗中用护焰治疗伤势（治疗量）"),
-        EmberTrial.Spread => EmberText.Get("TrialSpread", "将生命燃烧传给其他敌人"),
-        EmberTrial.Overburn => EmberText.Get("TrialOverburn", "在战斗中持续过燃并存活（秒）"),
-        EmberTrial.Combo => EmberText.Get("TrialCombo", "在战斗中20秒内施放三种不同的主动技能"),
+        EmberTrial.Cast => EmberText.Get("TrialCast", "在战斗中施放<color=#FFD58C>主动技能</color>"),
+        EmberTrial.Burn => EmberText.Get("TrialBurn", "带有<color=#FFAB89>生命燃烧</color>的敌人死亡"),
+        EmberTrial.Shield => EmberText.Get("TrialShield", "战斗中用<color=#FFE9C7>护焰</color>治疗伤势（治疗量）"),
+        EmberTrial.Spread => EmberText.Get("TrialSpread", "将<color=#FFAB89>生命燃烧</color>传给其他敌人"),
+        EmberTrial.Overburn => EmberText.Get("TrialOverburn", "在战斗中<color=#FFAB89>持续过燃</color>并存活（秒）"),
+        EmberTrial.Combo => EmberText.Get("TrialCombo", "在战斗中<color=#FFD58C>20秒内</color>施放三种不同的主动技能"),
         _ => EmberText.Get("NoTrial", "无需试炼")
     };
     public override IEnumerable<Gizmo> CompGetGizmos()

@@ -34,7 +34,7 @@
     <ThingDef ParentName="Milira_OnSkinBase_Neiyu">
         <defName>MiliraXian_NeiyuNormal</defName>
         <label>【霓羽】霓裳衣装</label>
-        <description>霓羽惯常穿着的轻盈衣装。衣服的设计灵感来源于曾经的挚友，衣服上的每一缕花纹和装饰点缀都有其独特的作用。</description>
+        <description><![CDATA[霓羽惯常穿着的轻盈衣装。衣服的设计灵感来源于<color=#F1BED3>曾经的挚友</color>，衣服上的每一缕花纹和装饰点缀都有其独特的作用。]]></description>
         <recipeMaker Inherit="False" IsNull="True" />
     
         <graphicData>
@@ -88,7 +88,7 @@
     <ThingDef ParentName="Milira_OnSkinBase_Neiyu">
         <defName>MX_ZhaoliNormal</defName>
         <label>昭离·常服</label>
-        <description>昭离惯常穿着的紫黑衣装，护住身体与羽翼。提高防护、负重、移动速度、近战闪避与近战伤害，并降低承伤。永不损坏。</description>
+        <description><![CDATA[昭离惯常穿着的<color=#C9A9ED>紫黑衣装</color>，护住身体与羽翼。提高防护、负重、移动速度、近战闪避与近战伤害，并<color=#C9A9ED>降低承伤</color>。<color=#D5CCEA>永不损坏。</color>]]></description>
         <recipeMaker Inherit="False" IsNull="True" />
 
         <graphicData>
@@ -142,7 +142,7 @@
     <ThingDef ParentName="Milira_OverheadBase">
         <defName>MX_ZhaoliHood</defName>
         <label>昭离·兜帽</label>
-        <description>昭离外出时披戴的深色兜帽，遮住光环并保护整个头部。缩短近战攻击间隔与受击踉跄时间，降低精神崩溃临界值。永不损坏。</description>
+        <description><![CDATA[昭离外出时披戴的深色兜帽，<color=#C9A9ED>遮住光环</color>并保护整个头部。缩短<color=#C9A9ED>近战攻击间隔</color>与受击踉跄时间，降低精神崩溃临界值。<color=#D5CCEA>永不损坏。</color>]]></description>
         <smeltable>false</smeltable>
         <burnableByRecipe>false</burnableByRecipe>
         <recipeMaker Inherit="False" IsNull="True" />
@@ -208,7 +208,7 @@
     <ThingDef ParentName="Milira_OnSkinBase_Neiyu">
         <defName>MiliraXian_NeiyuInner</defName>
         <label>【霓羽】女仆装</label>
-        <description>霓羽贴身穿着的柔韧内衬，是在家里居住的时候褪去外衣时身着的衣物。作为内衬衣物而言舒适度和便捷度都是最适合她自己的。</description>
+        <description><![CDATA[霓羽贴身穿着的<color=#ACD9F2>柔韧内衬</color>，是在家里居住的时候褪去外衣时身着的衣物。作为内衬衣物而言舒适度和便捷度都是最适合她自己的。]]></description>
         <recipeMaker Inherit="False" IsNull="True" />
 
         <graphicData>
@@ -257,7 +257,7 @@
     <ThingDef ParentName="Milira_OverheadBase">
         <defName>MX_Apparel_EarringsZhenzhu</defName>
         <label>【霓羽】珠饰</label>
-        <description>霓羽在海边捡到的一些贝壳里面蕴含的珍珠，经过简单处理被霓羽戴在了耳朵上</description>
+        <description><![CDATA[霓羽在海边捡到的一些贝壳里面蕴含的<color=#F1BED3>珍珠</color>，经过简单处理被霓羽戴在了耳朵上]]></description>
         <smeltable>false</smeltable>
         <burnableByRecipe>false</burnableByRecipe>
         <recipeMaker Inherit="False" IsNull="True" />

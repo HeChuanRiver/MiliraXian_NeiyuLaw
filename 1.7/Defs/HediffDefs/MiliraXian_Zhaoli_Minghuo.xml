@@ -3,10 +3,10 @@
 
     <HediffDef>
         <defName>MXZL_ZhaoliMinghuo</defName>
-        <label>&lt;color=#FF6A6A&gt;冥火附武&lt;/color&gt;</label>
-        <description>主武器受到冥火附魔，持续60秒。</description>
+        <label>冥火附武</label>
+        <description><![CDATA[主武器受到<color=#E3A6BD>冥火</color>附魔，持续<color=#D5CCEA>60秒</color>。]]></description>
         <hediffClass>Verse.HediffWithComps</hediffClass>
-        <defaultLabelColor>(0.86, 0.24, 0.30)</defaultLabelColor>
+        <defaultLabelColor>(0.890, 0.651, 0.741)</defaultLabelColor>
         <isBad>false</isBad>
         <scenarioCanAdd>false</scenarioCanAdd>
         <initialSeverity>1</initialSeverity>

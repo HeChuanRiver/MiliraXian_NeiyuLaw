@@ -3,10 +3,10 @@
 
     <HediffDef>
         <defName>MXZL_ZhaoliDeathFieldActive</defName>
-        <label>&lt;color=#E85A7A&gt;告死流场&lt;/color&gt;</label>
-        <description>告死流场持续9秒，半径9格。非免疫目标每秒积累告死，离开后快速衰减。</description>
+        <label>告死流场</label>
+        <description><![CDATA[告死流场持续<color=#D5CCEA>9秒，半径9格</color>。非免疫目标<color=#E3A6BD>每秒积累告死</color>，离开后快速衰减。]]></description>
         <hediffClass>Verse.HediffWithComps</hediffClass>
-        <defaultLabelColor>(0.72, 0.06, 0.12)</defaultLabelColor>
+        <defaultLabelColor>(0.890, 0.651, 0.741)</defaultLabelColor>
         <isBad>false</isBad>
         <scenarioCanAdd>false</scenarioCanAdd>
         <initialSeverity>1</initialSeverity>
@@ -30,9 +30,9 @@
     <MiliraXian.Characters.Common.AbnormalSystem.HediffDef_Abnormal>
         <defName>MX_AbnormalDeathSentence</defName>
         <label>告死</label>
-        <description>昭离以流场侵蚀目标的生机。积累期间目标行动受阻，并会周期性受到割伤；积累达到上限时，最后一次施加告死的角色将完成处决。
-霓羽、清荷、昭离和明渊免疫告死，不会因告死受到减速、割伤或处决。</description>
-        <defaultLabelColor>(0.58, 0.08, 0.16)</defaultLabelColor>
+        <description><![CDATA[昭离以流场侵蚀目标的生机。积累期间目标<color=#D5CCEA>行动受阻</color>，并会周期性受到割伤；<color=#C9A9ED>积累达到上限</color>时，最后一次施加告死的角色将完成<color=#E3A6BD>处决</color>。
+霓羽、清荷、昭离和明渊免疫告死，不会因告死受到减速、割伤或处决。]]></description>
+        <defaultLabelColor>(0.890, 0.651, 0.741)</defaultLabelColor>
         <isBad>true</isBad>
         <scenarioCanAdd>false</scenarioCanAdd>
         <everCurableByItem>false</everCurableByItem>
@@ -47,7 +47,7 @@
         <effectDurationTicks>1</effectDurationTicks>
         <triggerText>告死</triggerText>
         <triggerTextOffset>(0.20, 0, 0.55)</triggerTextOffset>
-        <triggerTextColor>(0.94, 0.26, 0.26)</triggerTextColor>
+        <triggerTextColor>(0.890, 0.651, 0.741)</triggerTextColor>
         <stages>
             <li>
                 <minSeverity>0</minSeverity>

@@ -379,7 +379,7 @@ namespace MiliraXian.Characters.Zhaoli
             if (targetPawn.Spawned)
             {
                 FleckMaker.AttachedOverlay(targetPawn, FleckDefOf.FlashHollow, Vector3.zero, Props.overlayScale);
-                MoteMaker.ThrowText(targetPawn.DrawPos, targetPawn.Map, "MX_ZL_DingshuMote".Translate().ToString(), 3.65f);
+                MoteMaker.ThrowText(targetPawn.DrawPos, targetPawn.Map, "MX_ZL_DingshuMote".Translate().ToString(), ZhaoliText.Violet, 3.65f);
             }
 
             if (caster.Faction == Faction.OfPlayer)

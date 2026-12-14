@@ -1824,7 +1824,7 @@ namespace MiliraXian.Characters.Zhaoli
             currentRaidPawn = pawn;
             Find.LetterStack.ReceiveLetter(
                 "MX_ZL_RaidLetterLabel".Translate(),
-                "MX_ZL_RaidLetterText".Translate(),
+                ZhaoliText.Echo("MX_ZL_RaidLetterText".Translate()),
                 LetterDefOf.ThreatBig,
                 pawn);
             return true;
@@ -2230,7 +2230,7 @@ namespace MiliraXian.Characters.Zhaoli
             }
 
             yield return new FloatMenuOption(
-                "MX_ZL_HideoutOptionGiveMedicine".Translate().ToString(),
+                "MX_ZL_HideoutOptionGiveMedicine".Translate().Colorize(ZhaoliText.Violet),
                 delegate
                 {
                     if (!hideoutComp.TryDeliverHerbs(interactor))
@@ -2239,7 +2239,7 @@ namespace MiliraXian.Characters.Zhaoli
                         return;
                     }
 
-                    Messages.Message("MX_ZL_HideoutMedicineAccepted".Translate(), interactor, MessageTypeDefOf.PositiveEvent, historical: true);
+                    Messages.Message(ZhaoliText.Echo("MX_ZL_HideoutMedicineAccepted".Translate()), interactor, MessageTypeDefOf.PositiveEvent, historical: true);
                 });
             yield return new FloatMenuOption(
                 "MX_ZL_HideoutOptionDelay".Translate().ToString(),
@@ -2248,11 +2248,11 @@ namespace MiliraXian.Characters.Zhaoli
                     Messages.Message("MX_ZL_HideoutDelayed".Translate(), interactor, MessageTypeDefOf.NeutralEvent, historical: false);
                 });
             yield return new FloatMenuOption(
-                "MX_ZL_HideoutOptionReject".Translate().ToString(),
+                "MX_ZL_HideoutOptionReject".Translate().Colorize(ZhaoliText.Plum),
                 delegate
                 {
                     hideoutComp.Reject(interactor);
-                    Messages.Message("MX_ZL_HideoutRejected".Translate(), interactor, MessageTypeDefOf.ThreatBig, historical: true);
+                    Messages.Message(ZhaoliText.Echo("MX_ZL_HideoutRejected".Translate()), interactor, MessageTypeDefOf.ThreatBig, historical: true);
                 });
         }
     }
@@ -2345,7 +2345,7 @@ namespace MiliraXian.Characters.Zhaoli
             get
             {
                 StringBuilder stringBuilder = new();
-                stringBuilder.Append("MX_ZL_RaidSubstituteTriggered".Translate().ToString());
+                stringBuilder.Append("MX_ZL_RaidSubstituteTriggered".Translate().Colorize(ZhaoliText.Plum));
                 stringBuilder.Append(substituteDeathsUsed);
                 stringBuilder.Append("/3");
 
@@ -2353,7 +2353,7 @@ namespace MiliraXian.Characters.Zhaoli
                 if (linkComp != null)
                 {
                     stringBuilder.AppendLine();
-                    stringBuilder.Append("MX_ZL_RaidRemainingLinks".Translate().ToString());
+                    stringBuilder.Append("MX_ZL_RaidRemainingLinks".Translate().Colorize(ZhaoliText.Violet));
                     stringBuilder.Append(linkComp.ActiveLinkCount);
                     stringBuilder.Append("/");
                     stringBuilder.Append(ZhaoliProgressionUtility.BossLinkCount);

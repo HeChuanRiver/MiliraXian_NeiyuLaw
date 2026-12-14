@@ -21,10 +21,10 @@ internal sealed class Dialog_MingyuanEmberProgress : CharacterTrialWindow
         var config = MingyuanEmberBook.Config;
         nodes = config.Nodes.Where(node => node.trial != EmberTrial.None).ToArray();
         cards = new CharacterTrialCard[nodes.Length];
-        resourceRules = T("ResourceRules", "每施法{0}次、用生命燃烧造成{1}点伤害，或在战斗中用护焰治好{2}点伤势，各得1灰烬。\n每积累{3}点战斗经历，获得1焰识。\n每项试炼奖励{4}焰识、{5}灰烬。")
+        resourceRules = T("ResourceRules", "每施法{0}次、用生命燃烧造成{1}点伤害，或在战斗中用护焰治好{2}点伤势，各得<color=#FFE9C7>1灰烬</color>。\n每积累{3}点战斗经历，获得<color=#FFD58C>1焰识</color>。\n每项试炼奖励<color=#FFD58C>{4}焰识</color>、<color=#FFE9C7>{5}灰烬</color>。")
             .Formatted(config.castsPerAsh, config.burnDamagePerAsh, config.shieldRepairPerAsh,
                 config.experiencePerInsight, config.trialInsightReward, config.trialAshReward).ToString();
-        experienceRules = T("ExperienceRules", "战斗中每次计入奖励的施法、靠伤害或治疗拿到的每点灰烬，以及每名带有生命燃烧的敌人死亡，各增加1点战斗经历。");
+        experienceRules = T("ExperienceRules", "战斗中每次计入奖励的施法、靠伤害或治疗拿到的每点灰烬，以及每名带有<color=#FFAB89>生命燃烧</color>的敌人死亡，各增加<color=#FFD58C>1点战斗经历</color>。");
         castRewardInterval = T("CastRewardInterval", "战斗中施放明渊的专属主动技能，每{0}秒最多计入一次资源奖励。施法试炼按实际施放的主动技能次数计算。")
             .Formatted((config.resourceEventCooldownTicks / 60f).ToString("0.#")).ToString();
     }

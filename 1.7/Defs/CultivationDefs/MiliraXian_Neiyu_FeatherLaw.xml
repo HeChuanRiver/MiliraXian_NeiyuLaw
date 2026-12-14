@@ -30,7 +30,7 @@
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Emblem</iconActive>
     <initiallyLearned>true</initiallyLearned>
     <levelDescriptions>
-      <li>花、剑、弓三形态修行由此展开。</li>
+      <li><![CDATA[<color=#ACD9F2>花、剑、弓</color>三形态修行由此展开。]]></li>
     </levelDescriptions>
   </MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef>
   <MiliraXian.Characters.Common.PerkSystem.CharacterPerkNodeDef Class="MiliraXian.Characters.Neiyu.Cultivation.NeiyuCultivationNodeDef">
@@ -39,8 +39,8 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>401</displayOrder>
     <effect>SwordFocus</effect>
-    <bookSummary>剑形态普攻命中敌人后，对同一目标的后续普攻伤害提高。更换目标或武器时重置。</bookSummary>
-    <activeSummary>对同一目标的剑形态普攻伤害 +{0:0%}</activeSummary>
+    <bookSummary><![CDATA[<color=#F1BED3>剑形态</color>普攻命中敌人后，对同一目标的后续<color=#ACD9F2>普攻伤害</color>提高。更换目标或武器时重置。]]></bookSummary>
+    <activeSummary><![CDATA[对同一目标的剑形态普攻伤害 <color=#ACD9F2>+{0:0%}</color>]]></activeSummary>
     <position>(350, 175)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>Attack</trial>
@@ -49,9 +49,9 @@
     <description>剑形态普攻命中敌人后，对同一目标的后续普攻伤害提高5／10／15%。更换目标或武器时重置。</description>
     <valuesByLevel><li>0.05</li><li>0.1</li><li>0.15</li></valuesByLevel>
     <levelDescriptions>
-      <li>剑形态普攻命中敌人后，对同一目标的后续普攻伤害提高5%。更换目标或武器时重置。</li>
-      <li>剑形态普攻命中敌人后，对同一目标的后续普攻伤害提高10%。更换目标或武器时重置。</li>
-      <li>剑形态普攻命中敌人后，对同一目标的后续普攻伤害提高15%。更换目标或武器时重置。</li>
+      <li><![CDATA[<color=#F1BED3>剑形态</color>普攻命中敌人后，对同一目标的后续<color=#ACD9F2>普攻伤害</color>提高5%。更换目标或武器时重置。]]></li>
+      <li><![CDATA[<color=#F1BED3>剑形态</color>普攻命中敌人后，对同一目标的后续<color=#ACD9F2>普攻伤害</color>提高10%。更换目标或武器时重置。]]></li>
+      <li><![CDATA[<color=#F1BED3>剑形态</color>普攻命中敌人后，对同一目标的后续<color=#ACD9F2>普攻伤害</color>提高15%。更换目标或武器时重置。]]></li>
     </levelDescriptions>
     <prerequisites>
       <li>
@@ -69,8 +69,8 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>402</displayOrder>
     <effect>BowFocus</effect>
-    <bookSummary>弓形态普攻命中敌人后，对同一目标的后续普攻伤害提高。更换目标或武器时重置。</bookSummary>
-    <activeSummary>对同一目标的弓形态普攻伤害 +{0:0%}</activeSummary>
+    <bookSummary><![CDATA[<color=#F1BED3>弓形态</color>普攻命中敌人后，对同一目标的后续<color=#ACD9F2>普攻伤害</color>提高。更换目标或武器时重置。]]></bookSummary>
+    <activeSummary><![CDATA[对同一目标的弓形态普攻伤害 <color=#ACD9F2>+{0:0%}</color>]]></activeSummary>
     <position>(580, 100)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>Attack</trial>
@@ -79,9 +79,9 @@
     <description>弓形态普攻命中敌人后，对同一目标的后续普攻伤害提高5／10／15%。更换目标或武器时重置。</description>
     <valuesByLevel><li>0.05</li><li>0.1</li><li>0.15</li></valuesByLevel>
     <levelDescriptions>
-      <li>弓形态普攻命中敌人后，对同一目标的后续普攻伤害提高5%。更换目标或武器时重置。</li>
-      <li>弓形态普攻命中敌人后，对同一目标的后续普攻伤害提高10%。更换目标或武器时重置。</li>
-      <li>弓形态普攻命中敌人后，对同一目标的后续普攻伤害提高15%。更换目标或武器时重置。</li>
+      <li><![CDATA[<color=#F1BED3>弓形态</color>普攻命中敌人后，对同一目标的后续<color=#ACD9F2>普攻伤害</color>提高5%。更换目标或武器时重置。]]></li>
+      <li><![CDATA[<color=#F1BED3>弓形态</color>普攻命中敌人后，对同一目标的后续<color=#ACD9F2>普攻伤害</color>提高10%。更换目标或武器时重置。]]></li>
+      <li><![CDATA[<color=#F1BED3>弓形态</color>普攻命中敌人后，对同一目标的后续<color=#ACD9F2>普攻伤害</color>提高15%。更换目标或武器时重置。]]></li>
     </levelDescriptions>
     <prerequisites>
       <li>
@@ -99,8 +99,8 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>403</displayOrder>
     <effect>MoveSpeed</effect>
-    <bookSummary>提高霓羽的移动速度。</bookSummary>
-    <activeSummary>移动速度 +{0:0.##} 格/秒</activeSummary>
+    <bookSummary><![CDATA[提高霓羽的<color=#ACD9F2>移动速度</color>。]]></bookSummary>
+    <activeSummary><![CDATA[移动速度 <color=#ACD9F2>+{0:0.##}</color> 格/秒]]></activeSummary>
     <position>(580, 250)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>ColonyTime</trial>
@@ -109,9 +109,9 @@
     <description>移动速度增加0.05／0.1／0.2格/秒。</description>
     <valuesByLevel><li>0.05</li><li>0.1</li><li>0.2</li></valuesByLevel>
     <levelDescriptions>
-      <li>移动速度增加0.05格/秒。</li>
-      <li>移动速度增加0.1格/秒。</li>
-      <li>移动速度增加0.2格/秒。</li>
+      <li><![CDATA[<color=#ACD9F2>移动速度</color>增加0.05格/秒。]]></li>
+      <li><![CDATA[<color=#ACD9F2>移动速度</color>增加0.1格/秒。]]></li>
+      <li><![CDATA[<color=#ACD9F2>移动速度</color>增加0.2格/秒。]]></li>
     </levelDescriptions>
     <prerequisites>
       <li>
@@ -129,8 +129,8 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>404</displayOrder>
     <effect>ArmorFocus</effect>
-    <bookSummary>剑形态普攻命中敌人后，对同一目标的后续普攻穿甲提高。更换目标或武器时重置。</bookSummary>
-    <activeSummary>对同一目标的剑形态普攻穿甲 +{0:0%}</activeSummary>
+    <bookSummary><![CDATA[<color=#F1BED3>剑形态</color>普攻命中敌人后，对同一目标的后续<color=#ACD9F2>普攻穿甲</color>提高。更换目标或武器时重置。]]></bookSummary>
+    <activeSummary><![CDATA[对同一目标的剑形态普攻穿甲 <color=#ACD9F2>+{0:0%}</color>]]></activeSummary>
     <position>(810, 100)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>Attack</trial>
@@ -139,9 +139,9 @@
     <description>剑形态普攻命中敌人后，对同一目标的后续普攻穿甲提高10／20／45%。更换目标或武器时重置。</description>
     <valuesByLevel><li>0.1</li><li>0.2</li><li>0.45</li></valuesByLevel>
     <levelDescriptions>
-      <li>剑形态普攻命中敌人后，对同一目标的后续普攻穿甲提高10%。更换目标或武器时重置。</li>
-      <li>剑形态普攻命中敌人后，对同一目标的后续普攻穿甲提高20%。更换目标或武器时重置。</li>
-      <li>剑形态普攻命中敌人后，对同一目标的后续普攻穿甲提高45%。更换目标或武器时重置。</li>
+      <li><![CDATA[<color=#F1BED3>剑形态</color>普攻命中敌人后，对同一目标的后续<color=#ACD9F2>普攻穿甲</color>提高10%。更换目标或武器时重置。]]></li>
+      <li><![CDATA[<color=#F1BED3>剑形态</color>普攻命中敌人后，对同一目标的后续<color=#ACD9F2>普攻穿甲</color>提高20%。更换目标或武器时重置。]]></li>
+      <li><![CDATA[<color=#F1BED3>剑形态</color>普攻命中敌人后，对同一目标的后续<color=#ACD9F2>普攻穿甲</color>提高45%。更换目标或武器时重置。]]></li>
     </levelDescriptions>
     <prerequisites>
       <li>
@@ -159,7 +159,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>405</displayOrder>
     <effect>ApparelProtection</effect>
-    <activeSummary>霓裳衣装使承受伤害降低 {0:0%}</activeSummary>
+    <activeSummary><![CDATA[霓裳衣装使承受伤害降低 <color=#ACD9F2>{0:0%}</color>]]></activeSummary>
     <position>(810, 250)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>Block</trial>
@@ -168,7 +168,7 @@
     <description>穿戴霓裳衣装时，承受伤害乘以 0.95。</description>
     <value>0.05</value>
     <levelDescriptions>
-      <li>穿戴霓裳衣装时，承受伤害乘以 0.95。</li>
+      <li><![CDATA[穿戴<color=#F1BED3>霓裳衣装</color>时，承受伤害乘以 <color=#ACD9F2>0.95</color>。]]></li>
     </levelDescriptions>
     <prerequisites>
       <li>
@@ -186,8 +186,8 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>406</displayOrder>
     <effect>BowCooldown</effect>
-    <bookSummary>弓形态普攻命中敌人后缩短射击间隔。连续 10 秒未命中敌人后失效。</bookSummary>
-    <activeSummary>弓形态普攻间隔缩短 {0:0%}</activeSummary>
+    <bookSummary><![CDATA[<color=#F1BED3>弓形态</color>普攻命中敌人后缩短<color=#ACD9F2>射击间隔</color>。连续 10 秒未命中敌人后失效。]]></bookSummary>
+    <activeSummary><![CDATA[弓形态普攻间隔缩短 <color=#ACD9F2>{0:0%}</color>]]></activeSummary>
     <position>(1040, 100)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>BowHit</trial>
@@ -196,9 +196,9 @@
     <description>弓形态普攻命中敌人后，射击间隔缩短10／20／35%。连续 10 秒未命中敌人后失效。</description>
     <valuesByLevel><li>0.1</li><li>0.2</li><li>0.35</li></valuesByLevel>
     <levelDescriptions>
-      <li>弓形态普攻命中敌人后，射击间隔缩短10%。连续 10 秒未命中敌人后失效。</li>
-      <li>弓形态普攻命中敌人后，射击间隔缩短20%。连续 10 秒未命中敌人后失效。</li>
-      <li>弓形态普攻命中敌人后，射击间隔缩短35%。连续 10 秒未命中敌人后失效。</li>
+      <li><![CDATA[<color=#F1BED3>弓形态</color>普攻命中敌人后，<color=#ACD9F2>射击间隔</color>缩短10%。连续 10 秒未命中敌人后失效。]]></li>
+      <li><![CDATA[<color=#F1BED3>弓形态</color>普攻命中敌人后，<color=#ACD9F2>射击间隔</color>缩短20%。连续 10 秒未命中敌人后失效。]]></li>
+      <li><![CDATA[<color=#F1BED3>弓形态</color>普攻命中敌人后，<color=#ACD9F2>射击间隔</color>缩短35%。连续 10 秒未命中敌人后失效。]]></li>
     </levelDescriptions>
     <durationTicks>600</durationTicks>
     <prerequisites>
@@ -217,7 +217,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>407</displayOrder>
     <effect>SteadyHeart</effect>
-    <activeSummary>心情 +{0:0}</activeSummary>
+    <activeSummary><![CDATA[心情 <color=#ACD9F2>+{0:0}</color>]]></activeSummary>
     <position>(1040, 250)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>Block</trial>
@@ -226,7 +226,7 @@
     <description>心情 +10。霓羽正在调整自己的心律。</description>
     <value>10</value>
     <levelDescriptions>
-      <li>心情 +10。霓羽正在调整自己的心律。</li>
+      <li><![CDATA[<color=#ACD9F2>心情 +10</color>。霓羽正在调整自己的心律。]]></li>
     </levelDescriptions>
     <prerequisites>
       <li>
@@ -252,7 +252,7 @@
     <description>二阶段护盾生效时，剑形态每命中目标 12 次恢复 1 层护盾，每秒最多恢复 1 层。</description>
     <value>1</value>
     <levelDescriptions>
-      <li>二阶段护盾生效时，剑形态每命中目标 12 次恢复 1 层护盾，每秒最多恢复 1 层。</li>
+      <li><![CDATA[二阶段护盾生效时，<color=#F1BED3>剑形态</color>每命中目标 12 次<color=#ACD9F2>恢复 1 层护盾</color>，每秒最多恢复 1 层。]]></li>
     </levelDescriptions>
     <secondTrial>ShieldAbsorb</secondTrial>
     <secondTarget>120</secondTarget>
@@ -276,7 +276,7 @@
     <category>MX_Neiyu_FeatherLaw_stat</category>
     <displayOrder>409</displayOrder>
     <effect>FirstStrike</effect>
-    <activeSummary>对每名敌人的首次伤害 ×{0:0.##}</activeSummary>
+    <activeSummary><![CDATA[对每名敌人的首次伤害 <color=#ACD9F2>×{0:0.##}</color>]]></activeSummary>
     <position>(1500, 175)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Wing</iconActive>
     <trial>Kills</trial>
@@ -285,7 +285,7 @@
     <description>对每个敌人首次造成的伤害乘以 3。</description>
     <value>3</value>
     <levelDescriptions>
-      <li>对每个敌人首次造成的伤害乘以 3。</li>
+      <li><![CDATA[对每个敌人<color=#F1BED3>首次</color>造成的伤害<color=#ACD9F2>乘以 3</color>。]]></li>
     </levelDescriptions>
     <prerequisites>
       <li>
@@ -311,7 +311,7 @@
     <description>更换武器时恢复 3 层二阶段护盾，冷却 30 秒。</description>
     <value>3</value>
     <levelDescriptions>
-      <li>更换武器时恢复 3 层二阶段护盾，冷却 30 秒。</li>
+      <li><![CDATA[<color=#F1BED3>更换武器</color>时<color=#ACD9F2>恢复 3 层二阶段护盾</color>，冷却 30 秒。]]></li>
     </levelDescriptions>
     <cooldownTicks>1800</cooldownTicks>
     <prerequisites>
@@ -330,7 +330,7 @@
     <category>MX_Neiyu_FeatherLaw_mech</category>
     <displayOrder>411</displayOrder>
     <effect>DodgeStep</effect>
-    <activeSummary>闪避后移动速度 +{0:0.##} 格/秒</activeSummary>
+    <activeSummary><![CDATA[闪避后移动速度 <color=#ACD9F2>+{0:0.##}</color> 格/秒]]></activeSummary>
     <position>(580, 455)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Halo</iconActive>
     <trial>Dodge</trial>
@@ -339,7 +339,7 @@
     <description>闪避敌人的近战攻击后，移动速度增加 0.08 格/秒，持续 10 秒，冷却 6 秒。</description>
     <value>0.08</value>
     <levelDescriptions>
-      <li>闪避敌人的近战攻击后，移动速度增加 0.08 格/秒，持续 10 秒，冷却 6 秒。</li>
+      <li><![CDATA[<color=#F1BED3>闪避敌人的近战攻击</color>后，<color=#ACD9F2>移动速度</color>增加 0.08 格/秒，持续 10 秒，冷却 6 秒。]]></li>
     </levelDescriptions>
     <durationTicks>600</durationTicks>
     <cooldownTicks>360</cooldownTicks>
@@ -367,7 +367,7 @@
     <description>未被征召且连续 5 秒未受伤时，每秒恢复 1 层二阶段护盾，最多恢复至上限的 50%。</description>
     <value>1</value>
     <levelDescriptions>
-      <li>未被征召且连续 5 秒未受伤时，每秒恢复 1 层二阶段护盾，最多恢复至上限的 50%。</li>
+      <li><![CDATA[未被征召且<color=#F1BED3>连续 5 秒未受伤</color>时，<color=#ACD9F2>每秒恢复 1 层</color>二阶段护盾，最多恢复至上限的 50%。]]></li>
     </levelDescriptions>
     <secondary>0.5</secondary>
     <cooldownTicks>60</cooldownTicks>
@@ -387,7 +387,7 @@
     <category>MX_Neiyu_FeatherLaw_mech</category>
     <displayOrder>413</displayOrder>
     <effect>ParryCounter</effect>
-    <activeSummary>下次对敌伤害额外提高 {0:0%}</activeSummary>
+    <activeSummary><![CDATA[下次对敌伤害额外提高 <color=#ACD9F2>{0:0%}</color>]]></activeSummary>
     <position>(810, 455)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Halo</iconActive>
     <trial>Dodge</trial>
@@ -396,7 +396,7 @@
     <description>成功弹反后，下一次对敌人造成的伤害额外乘以 1.05。</description>
     <value>0.05</value>
     <levelDescriptions>
-      <li>成功弹反后，下一次对敌人造成的伤害额外乘以 1.05。</li>
+      <li><![CDATA[<color=#F1BED3>成功弹反</color>后，下一次对敌人造成的伤害<color=#ACD9F2>额外乘以 1.05</color>。]]></li>
     </levelDescriptions>
     <prerequisites>
       <li>
@@ -423,7 +423,7 @@
     <description>战斗中二阶段护盾首次低于 25% 时恢复至 60%，随后 3 分钟内心情 −30，移动速度减少 0.2 格/秒。护盾自然脱战恢复后可再次触发。</description>
     <value>0.6</value>
     <levelDescriptions>
-      <li>战斗中二阶段护盾首次低于 25% 时恢复至 60%，随后 3 分钟内心情 −30，移动速度减少 0.2 格/秒。护盾自然脱战恢复后可再次触发。</li>
+      <li><![CDATA[战斗中二阶段护盾<color=#F1BED3>首次低于 25%</color> 时<color=#ACD9F2>恢复至 60%</color>，随后 3 分钟内心情 −30，移动速度减少 0.2 格/秒。护盾自然脱战恢复后可再次触发。]]></li>
     </levelDescriptions>
     <durationTicks>10800</durationTicks>
     <prerequisites>
@@ -450,7 +450,7 @@
     <description>从花形态切换到剑形态时，对自己施加一次花阵·祈生。</description>
     <value>1</value>
     <levelDescriptions>
-      <li>从花形态切换到剑形态时，对自己施加一次花阵·祈生。</li>
+      <li><![CDATA[从<color=#F1BED3>花形态切换到剑形态</color>时，对自己施加一次<color=#ACD9F2>花阵·祈生</color>。]]></li>
     </levelDescriptions>
     <prerequisites>
       <li>
@@ -468,7 +468,7 @@
     <category>MX_Neiyu_FeatherLaw_mech</category>
     <displayOrder>416</displayOrder>
     <effect>BreakStep</effect>
-    <activeSummary>破盾后移动速度 +{0:0.##} 格/秒</activeSummary>
+    <activeSummary><![CDATA[破盾后移动速度 <color=#ACD9F2>+{0:0.##}</color> 格/秒]]></activeSummary>
     <position>(1040, 605)</position>
     <iconActive>MiliraXianNeiyu/UI/Cultivation/Halo</iconActive>
     <trial>Block</trial>
@@ -477,7 +477,7 @@
     <description>二阶段护盾被击破时，移动速度增加 0.2 格/秒，持续 30 秒。</description>
     <value>0.2</value>
     <levelDescriptions>
-      <li>二阶段护盾被击破时，移动速度增加 0.2 格/秒，持续 30 秒。</li>
+      <li><![CDATA[<color=#F1BED3>二阶段护盾被击破</color>时，<color=#ACD9F2>移动速度</color>增加 0.2 格/秒，持续 30 秒。]]></li>
     </levelDescriptions>
     <durationTicks>1800</durationTicks>
     <prerequisites>
@@ -504,7 +504,7 @@
     <description>切换武器形态时，主动技能的剩余冷却缩短 60 秒。此效果冷却 60 秒。</description>
     <value>3600</value>
     <levelDescriptions>
-      <li>切换武器形态时，主动技能的剩余冷却缩短 60 秒。此效果冷却 60 秒。</li>
+      <li><![CDATA[<color=#F1BED3>切换武器形态</color>时，主动技能的<color=#ACD9F2>剩余冷却缩短 60 秒</color>。此效果冷却 60 秒。]]></li>
     </levelDescriptions>
     <cooldownTicks>3600</cooldownTicks>
     <prerequisites>
@@ -535,7 +535,7 @@
     <description>破盾进入三阶段时，初始蓄伤增加 600 点。蓄伤结束后，本次强化期间承受伤害额外乘以 0.1，强化结束时跳过虚弱并恢复全盛。冷却 30 天。</description>
     <value>600</value>
     <levelDescriptions>
-      <li>破盾进入三阶段时，初始蓄伤增加 600 点。蓄伤结束后，本次强化期间承受伤害额外乘以 0.1，强化结束时跳过虚弱并恢复全盛。冷却 30 天。</li>
+      <li><![CDATA[<color=#F1BED3>破盾进入三阶段</color>时，<color=#ACD9F2>初始蓄伤</color>增加 600 点。蓄伤结束后，本次强化期间承受伤害额外乘以 0.1，强化结束时<color=#ACD9F2>跳过虚弱并恢复全盛</color>。冷却 30 天。]]></li>
     </levelDescriptions>
     <cooldownTicks>1800000</cooldownTicks>
     <prerequisites>
@@ -561,7 +561,7 @@
     <trial>Skill</trial>
     <trialTarget>4</trialTarget>
     <levelDescriptions>
-      <li>开启六种术式的修行。</li>
+      <li><![CDATA[开启<color=#ACD9F2>六种术式</color>的修行。]]></li>
     </levelDescriptions>
     <prerequisites>
       <li>
@@ -642,7 +642,7 @@
     <category>MX_Neiyu_FeatherLaw_skill</category>
     <displayOrder>429</displayOrder>
     <effect>Finale</effect>
-    <activeSummary>换形后移动速度 +{0:0%}</activeSummary>
+    <activeSummary><![CDATA[换形后移动速度 <color=#ACD9F2>+{0:0%}</color>]]></activeSummary>
     <position>(1270, 1275)</position>
     <maxLevel>1</maxLevel>
     <description>同一场战斗中，花组（祈生或瘴庭）、剑组（天坠或断首）、弓组（流羽裂界或雷锁印域）各施放一次后，下一次换形获得 12% 移速，持续 3 秒。触发冷却 60 秒。</description>
@@ -653,7 +653,7 @@
     <durationTicks>180</durationTicks>
     <cooldownTicks>3600</cooldownTicks>
     <levelDescriptions>
-      <li>同一场战斗中，花组（祈生或瘴庭）、剑组（天坠或断首）、弓组（流羽裂界或雷锁印域）各施放一次后，下一次换形获得 12% 移速，持续 3 秒。触发冷却 60 秒。</li>
+      <li><![CDATA[同一场战斗中，花组（祈生或瘴庭）、剑组（天坠或断首）、弓组（流羽裂界或雷锁印域）<color=#F1BED3>各施放一次</color>后，下一次换形获得 <color=#ACD9F2>12% 移速</color>，持续 3 秒。触发冷却 60 秒。]]></li>
     </levelDescriptions>
     <prerequisites>
       <li><node>MX_Neiyu_Cultivation_Blessing3</node></li>

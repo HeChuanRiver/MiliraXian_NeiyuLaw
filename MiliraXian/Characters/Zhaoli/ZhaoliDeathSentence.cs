@@ -79,7 +79,7 @@ namespace MiliraXian.Characters.Zhaoli
             int remaining = Mathf.CeilToInt(Mathf.Max(0f, abnormal.AccumulationLimit - abnormal.Severity));
             if (remaining > 0)
             {
-                MoteMaker.ThrowText(Pawn.DrawPos, Pawn.Map, remaining.ToString(), new Color(0.94f, 0.26f, 0.26f), 1.1f);
+                MoteMaker.ThrowText(Pawn.DrawPos, Pawn.Map, remaining.ToString(), abnormal.AbnormalDef.triggerTextColor, 1.1f);
             }
         }
     }

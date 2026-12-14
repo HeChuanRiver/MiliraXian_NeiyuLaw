@@ -3,7 +3,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>MX_Mingyuan_QuestRebirthFlame</defName>
     <label>重生之焰</label>
-    <description>守住重生之焰至少12小时，击退三波机械体后，明渊就会现身。</description>
+    <description><![CDATA[守住重生之焰<color=#FFD58C>至少12小时</color>，击退<color=#FFAB89>三波机械体</color>后，明渊就会现身。]]></description>
     <thingClass>MiliraXian.Characters.Mingyuan.Thing_MingyuanQuestRebirthFlame</thingClass>
     <category>Building</category>
     <selectable>true</selectable>

@@ -3,8 +3,8 @@
 
     <AbilityDef>
         <defName>MX_Zhaoli_Duanzhan</defName>
-        <label>&lt;color=#E85A7A&gt;断斩&lt;/color&gt;</label>
-        <description>短暂压低刀锋后挥出一记&lt;color=#E85A7A&gt;离断弧光&lt;/color&gt;，以紫白刀光扫过前方敌人。正面中线会承受更重的切割，若&lt;color=#FF6A6A&gt;冥火&lt;/color&gt;仍附着于武器，则追加少量火焰伤害。</description>
+        <label>&lt;color=#C9A9ED&gt;断斩&lt;/color&gt;</label>
+        <description><![CDATA[短暂压低刀锋后挥出一记<color=#C9A9ED>离断弧光</color>，以紫白刀光扫过前方敌人。<color=#D5CCEA>正面中线</color>会承受更重的切割，若<color=#E3A6BD>冥火</color>仍附着于武器，则追加少量火焰伤害。]]></description>
         <iconPath>MiliraXianZhaoli/Items/Zhaoli_DuanzhanBlade</iconPath>
 
         <category>MX_ZhaoliSkill</category>

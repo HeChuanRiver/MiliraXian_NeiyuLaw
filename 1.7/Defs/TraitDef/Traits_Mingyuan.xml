@@ -7,7 +7,7 @@
         <degreeDatas>
             <li>
                 <label>异空间燃烧者</label>
-                <description>明渊用自我燃烧强化攻击，用生命燃烧持续灼伤敌人。</description>
+                <description><![CDATA[明渊用<color=#FFD58C>自我燃烧</color>强化攻击，用<color=#FFAB89>生命燃烧</color>持续灼伤敌人。]]></description>
                 <statOffsets>
                 </statOffsets>
                 <statFactors>

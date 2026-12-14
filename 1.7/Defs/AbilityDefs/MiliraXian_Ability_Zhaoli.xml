@@ -8,8 +8,9 @@
 
     <AbilityDef>
         <defName>MX_Zhaoli_DeathField</defName>
-        <label>&lt;color=#E85A7A&gt;告死流场&lt;/color&gt;</label>
-        <description>建立半径9格、持续9秒的告死流场。范围内除自身外的非免疫单位减速20%，每秒受割伤并积累1点告死。积累达到9点时处决；成功处决后获得1因果和5层讳亡计数。离场后积累快速衰减。冷却40秒。&#10;霓羽、清荷、昭离和明渊免疫告死的积累、减速、割伤及处决。</description>
+        <label>&lt;color=#E3A6BD&gt;告死流场&lt;/color&gt;</label>
+        <description><![CDATA[建立<color=#D5CCEA>半径9格、持续9秒</color>的告死流场。范围内除自身外的非免疫单位减速20%，每秒受割伤并积累1点告死。积累达到<color=#E3A6BD>9点时处决</color>；成功处决后获得<color=#C9A9ED>1因果和5层讳亡计数</color>。离场后积累快速衰减。冷却40秒。
+霓羽、清荷、昭离和明渊免疫告死的积累、减速、割伤及处决。]]></description>
         <iconPath>MiliraXianZhaoli/UI/Zhaoli_DeathField</iconPath>
 
         <category>MX_ZhaoliSkill</category>
@@ -50,8 +51,9 @@
 
     <AbilityDef>
         <defName>MX_Zhaoli_Guiyi</defName>
-        <label>&lt;color=#C77DFF&gt;诡医&lt;/color&gt;</label>
-        <description>消耗3点因果，修复目标缺失部位、伤口和可治疗的负面状态，并建立30天的因果链接，最多保留6人。不能对自身或敌人使用。冷却15秒。&#10;动物可以接受治疗，但不会建立因果链接。</description>
+        <label>&lt;color=#C9A9ED&gt;诡医&lt;/color&gt;</label>
+        <description><![CDATA[消耗<color=#C9A9ED>3点因果</color>，修复目标缺失部位、伤口和可治疗的负面状态，并建立<color=#C9A9ED>30天的因果链接</color>，最多保留<color=#D5CCEA>6人</color>。不能对自身或敌人使用。冷却15秒。
+动物可以接受治疗，但不会建立因果链接。]]></description>
         <iconPath>MiliraXianZhaoli/UI/Zhaoli_Guiyi</iconPath>
 
         <category>MX_ZhaoliSkill</category>
@@ -97,8 +99,8 @@
 
     <AbilityDef>
         <defName>MX_Zhaoli_Dingshu</defName>
-        <label>&lt;color=#C9A2FF&gt;定数&lt;/color&gt;</label>
-        <description>消耗8点因果，引导约34.7秒复活并修复尸体，施加持续3天的定数标记。复活的非动物目标会建立因果链接。标记期间再次死亡无法复活。袭击状态下不可使用。</description>
+        <label>&lt;color=#C9A9ED&gt;定数&lt;/color&gt;</label>
+        <description><![CDATA[消耗<color=#C9A9ED>8点因果</color>，引导约34.7秒<color=#C9A9ED>复活并修复尸体</color>，施加持续<color=#D5CCEA>3天的定数标记</color>。复活的非动物目标会建立因果链接。标记期间<color=#E3A6BD>再次死亡无法复活</color>。袭击状态下不可使用。]]></description>
         <iconPath>MiliraXianZhaoli/UI/Zhaoli_Dingshu</iconPath>
 
         <category>MX_ZhaoliSkill</category>
@@ -149,8 +151,8 @@
 
     <AbilityDef>
         <defName>MX_Zhaoli_Minghuo</defName>
-        <label>&lt;color=#FF6A6A&gt;冥火&lt;/color&gt;</label>
-        <description>消耗3点因果，为当前主武器附魔60秒。伤害、穿甲、命中与攻速提高25%，近战范围增加1格，近战命中附加火焰伤害。冷却150秒。</description>
+        <label>&lt;color=#E3A6BD&gt;冥火&lt;/color&gt;</label>
+        <description><![CDATA[消耗<color=#C9A9ED>3点因果</color>，为当前主武器<color=#D5CCEA>附魔60秒</color>。伤害、穿甲、命中与攻速提高<color=#C9A9ED>25%</color>，近战范围增加1格，近战命中附加<color=#E3A6BD>火焰伤害</color>。冷却150秒。]]></description>
         <iconPath>MiliraXianZhaoli/UI/Zhaoli_Minghuo</iconPath>
 
         <category>MX_ZhaoliSkill</category>
@@ -196,8 +198,8 @@
 
     <AbilityDef>
         <defName>MX_Zhaoli_Minshen</defName>
-        <label>&lt;color=#C77DFF&gt;泯神&lt;/color&gt;</label>
-        <description>消耗3点因果，影响13×13格内敌人。血肉目标的躯干每秒受到1点无视护甲伤害，持续5秒；另有10%概率迷乱7秒，否则7秒内移速降低45%。非血肉目标受到EMP效果。冷却15秒。</description>
+        <label>&lt;color=#C9A9ED&gt;泯神&lt;/color&gt;</label>
+        <description><![CDATA[消耗<color=#C9A9ED>3点因果</color>，影响<color=#D5CCEA>13×13格</color>内敌人。血肉目标的躯干每秒受到1点<color=#E3A6BD>无视护甲伤害</color>，持续5秒；另有10%概率<color=#C9A9ED>迷乱7秒</color>，否则7秒内移速降低45%。非血肉目标受到<color=#C9A9ED>EMP效果</color>。冷却15秒。]]></description>
         <iconPath>MiliraXianZhaoli/UI/Zhaoli_Minshen</iconPath>
 
         <category>MX_ZhaoliSkill</category>

@@ -4,9 +4,9 @@
   <HediffDef>
     <defName>MXZL_ZhaoliHideoutState</defName>
     <label>昭离藏身状态</label>
-    <description>昭离剧情藏身点使用的临时状态，使其停留在原地等待交互。</description>
+    <description><![CDATA[昭离剧情藏身点使用的临时状态，使其停留在原地<color=#C9A9ED>等待交互</color>。]]></description>
     <hediffClass>Verse.HediffWithComps</hediffClass>
-    <defaultLabelColor>(0.15, 0.48, 0.76)</defaultLabelColor>
+    <defaultLabelColor>(0.835, 0.800, 0.918)</defaultLabelColor>
     <isBad>false</isBad>
     <scenarioCanAdd>false</scenarioCanAdd>
     <initialSeverity>1</initialSeverity>
@@ -23,9 +23,9 @@
   <HediffDef>
     <defName>MXZL_ZhaoliRaidState</defName>
     <label>昭离袭击状态</label>
-    <description>敌对昭离袭击殖民地时使用的临时状态，记录阶段、仇恨、转阶段和袭击行为。</description>
+    <description><![CDATA[<color=#E3A6BD>敌对昭离</color>袭击殖民地时使用的临时状态，记录<color=#D5CCEA>阶段</color>、仇恨、转阶段和袭击行为。]]></description>
     <hediffClass>Verse.HediffWithComps</hediffClass>
-    <defaultLabelColor>(0.72, 0.06, 0.12)</defaultLabelColor>
+    <defaultLabelColor>(0.890, 0.651, 0.741)</defaultLabelColor>
     <isBad>false</isBad>
     <keepOnBodyPartRestoration>true</keepOnBodyPartRestoration>
     <scenarioCanAdd>false</scenarioCanAdd>
