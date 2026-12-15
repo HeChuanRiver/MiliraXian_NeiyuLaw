@@ -25,6 +25,12 @@ public class Thing_MingyuanBurningPillarField : Building, IAttackTarget, IAttack
     public bool ThreatDisabled(IAttackTargetSearcher disabledFor) => !Tornado.Active;
     public override Vector3 DrawPos => Tornado?.Center ?? base.DrawPos;
 
+    public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
+    {
+        visualBinding.End();
+        base.DeSpawn(mode);
+    }
+
     protected override void DrawAt(Vector3 drawLoc, bool flip = false)
     {
         var layers = visualBinding.BeginFrame(this, MingyuanVisualDefOf.MX_MY_Fire);

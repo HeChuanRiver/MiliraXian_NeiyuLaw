@@ -16,8 +16,6 @@ internal static class MingyuanFireVfx
     private static readonly MaterialPropertyBlock Properties = new();
     private static readonly int ParamsId = Shader.PropertyToID("_FireParams");
     private static readonly int ShapeId = Shader.PropertyToID("_FireShape");
-    private static readonly Mesh Funnel;
-    internal static readonly Mesh Particles;
     private static readonly List<Vector3> ScorchVertices = new(640);
     private static readonly List<Vector2> ScorchUv = new(640);
     private static readonly List<Vector4> ScorchCellData = new(640);
@@ -29,20 +27,21 @@ internal static class MingyuanFireVfx
     {
         Shader shader = DefDatabase<ShaderDef>.GetNamed("MX_Mingyuan_FireStages").Shader;
         FireMaterial = MaterialPool.MatFrom(new MaterialRequest(BaseContent.WhiteTex, shader, Color.white));
-        Funnel = BuildFunnel();
-        Particles = BuildParticles();
     }
 
     private static float GroundAltitude => AltitudeLayer.MoteLow.AltitudeFor();
     private static float AirAltitude => AltitudeLayer.MoteOverheadLow.AltitudeFor();
 
-    private static void Draw(Shape shape, Mesh mesh, Matrix4x4 matrix, float time, float progress,
-        float alpha, Vector4 options = default)
+    // Mouse targeting has no live cast and must disappear even while paused.
+    private static void DrawPreview(Shape shape, Matrix4x4 matrix, float time, float progress,
+        float alpha, Vector4 options)
     {
-        if (alpha <= 0.001f || FireMaterial == null) return;
+        if (FireMaterial == null) return;
+        Properties.Clear();
         Properties.SetVector(ParamsId, new Vector4((int)shape, time, progress, alpha));
         Properties.SetVector(ShapeId, options);
-        Graphics.DrawMesh(mesh, matrix, FireMaterial, 0, null, 0, Properties);
+        Graphics.DrawMesh(MeshPool.plane10, matrix, FireMaterial, 0, null, 0, Properties);
+        Properties.Clear();
     }
 
     private static void Quad(MingyuanVisualEmitter layers, Shape shape, Vector3 center, Quaternion rotation, float width, float height,
@@ -53,7 +52,7 @@ internal static class MingyuanFireVfx
         var matrix = Matrix4x4.TRS(center, rotation, new Vector3(width, 1f, height));
         if (layers == null)
         {
-            Draw(shape, MeshPool.plane10, matrix, time, progress, alpha, options);
+            DrawPreview(shape, matrix, time, progress, alpha, options);
             return;
         }
         if (layer == MingyuanFireLayer.Fire && bloom)
@@ -111,8 +110,7 @@ internal static class MingyuanFireVfx
             int mask = 0;
             for (int i = 0; i < Edges.Length; i++)
                 if (!cells.ContainsKey(cell + Edges[i])) mask |= 1 << i;
-            int bonus = state.DurationBonus;
-            state.RenderedExpiry = state.Expires + bonus;
+            int bonus = state.RenderedExpiry - state.Expires;
             int duration = state.Duration > 0 ? state.Duration : defaultDuration;
             Vector4 data = new(mask, state.RenderedExpiry, duration + bonus, 0f);
             AddQuad(ScorchVertices, ScorchUv, ScorchCellData, ScorchTriangles,
@@ -126,11 +124,11 @@ internal static class MingyuanFireVfx
         mesh.SetTriangles(ScorchTriangles, 0);
     }
 
-    internal static void DrawScorch(Mesh mesh, int duration)
+    internal static void SetScorchTime(MaterialPropertyBlock block, int duration)
     {
         int now = Find.TickManager.TicksGame;
-        Draw(Shape.Scorch, mesh, Matrix4x4.identity, now / 60f, Mathf.Max(1, duration), 1f,
-            new Vector4(now, 0f, 0f, 0f));
+        block.SetVector(ParamsId, new Vector4((int)Shape.Scorch, now / 60f, duration, 1f));
+        block.SetVector(ShapeId, new Vector4(now, 0f, 0f, 0f));
     }
 
     internal static void DrawGesture(MingyuanVisualEmitter layers, Vector3 pawn, Rot4 facing, float progress)
@@ -267,9 +265,9 @@ internal static class MingyuanFireVfx
             time, growth, fade * 0.82f);
         float height = Mathf.Lerp(1.25f, 7.1f, growth) * fade;
         var matrix = Matrix4x4.TRS(center.WithY(AirAltitude - 0.015f), Quaternion.identity, new Vector3(extent, 1f, extent));
-        Draw(Shape.Funnel, Funnel, matrix, time, growth, fade * 0.80f,
+        layers.AddInstance(MingyuanFireLayer.Funnel, matrix, new Vector4((int)Shape.Funnel, time, growth, fade * 0.80f),
             new Vector4(height / extent, 0f, 0f, 0f));
-        Draw(Shape.Funnel, Funnel, matrix, time, growth, fade * 0.52f,
+        layers.AddInstance(MingyuanFireLayer.Funnel, matrix, new Vector4((int)Shape.Funnel, time, growth, fade * 0.52f),
             new Vector4(height / extent, 1f, 0f, 0f));
         Vector3 core = center.WithY(AirAltitude + 0.018f) + Vector3.forward * (0.52f + 0.16f * Mathf.Sin(time * 3f));
         Quaternion tilt = Quaternion.AngleAxis(78f * (1f - Mathf.Clamp01(time * 3f)), Vector3.up);
@@ -306,7 +304,7 @@ internal static class MingyuanFireVfx
         Sparks(layers, center, Quaternion.identity, radius, time, 4f, fade, 16);
     }
 
-    private static Mesh BuildFunnel()
+    internal static Mesh BuildFunnel()
     {
         const int around = 32;
         const int up = 12;
@@ -335,13 +333,13 @@ internal static class MingyuanFireVfx
         return mesh;
     }
 
-    private static Mesh BuildParticles()
+    internal static Mesh BuildParticles(int count = MaxParticles)
     {
-        var vertices = new List<Vector3>(MaxParticles * 4);
-        var uv = new List<Vector2>(MaxParticles * 4);
-        var indices = new List<Vector4>(MaxParticles * 4);
-        var triangles = new List<int>(MaxParticles * 6);
-        for (int i = 0; i < MaxParticles; i++)
+        var vertices = new List<Vector3>(count * 4);
+        var uv = new List<Vector2>(count * 4);
+        var indices = new List<Vector4>(count * 4);
+        var triangles = new List<int>(count * 6);
+        for (int i = 0; i < count; i++)
             AddQuad(vertices, uv, indices, triangles, Vector3.zero, new Vector4(i, 0, 0, 0));
 
         Mesh mesh = new() { name = "Mingyuan fire particles" };
@@ -501,6 +499,7 @@ public class Thing_MingyuanFireCastVisual : Thing
 
     public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
     {
+        visualBinding.End();
         castLoop?.End();
         castLoop = null;
         base.DeSpawn(mode);

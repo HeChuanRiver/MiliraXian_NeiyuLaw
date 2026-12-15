@@ -178,6 +178,12 @@ public sealed class Thing_MingyuanCombustionVolley : Thing
         }
     }
 
+    public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
+    {
+        visualBinding.End();
+        base.DeSpawn(mode);
+    }
+
     protected override void DrawAt(Vector3 drawLoc, bool flip = false)
     {
         var layers = visualBinding.BeginFrame(this, MingyuanVisualDefOf.MX_MY_Fire);

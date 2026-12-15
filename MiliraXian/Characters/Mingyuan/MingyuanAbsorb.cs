@@ -41,6 +41,7 @@ namespace MiliraXian.Characters.Mingyuan
             float minimumDot = Mathf.Cos(PropsAbsorb.arcDegrees * 0.5f * Mathf.Deg2Rad);
             List<Thing> targets = CombatTargetSnapshot.Rent(GenRadial.RadialDistinctThingsAround(caster.Position, caster.Map, PropsAbsorb.radius, true));
             int visualCount = 0;
+            Vector3 destination = caster.DrawPos;
             try
             {
                 foreach (Thing thing in targets)
@@ -56,7 +57,11 @@ namespace MiliraXian.Characters.Mingyuan
                     bool cancelled = Current.Game?.GetComponent<GameComponent_MingyuanTimeBurn>()?.Cancel(victim) == true;
                     if (layers <= 0f && !hadTimeBurn && !cancelled) continue;
                     if (visualCount++ < 12)
-                        MingyuanSkillVfx.Play(caster.Map, victim.DrawPos, MingyuanSkillVisualKind.Absorb, 1f, caster.DrawPos);
+                    {
+                        if (visualCount == 1)
+                            MingyuanSkillVfx.Play(caster.Map, destination, MingyuanSkillVisualKind.AbsorbRing, 1f);
+                        MingyuanSkillVfx.Play(caster.Map, victim.DrawPos, MingyuanSkillVisualKind.Absorb, 1f, destination);
+                    }
                     MingyuanUtility.ApplyTrueDamage(victim, DamageDefOf.Burn, layers * PropsAbsorb.damagePerLayer, caster);
                 }
             }

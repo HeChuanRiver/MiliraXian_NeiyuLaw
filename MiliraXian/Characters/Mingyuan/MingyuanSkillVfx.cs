@@ -4,7 +4,7 @@ using Verse;
 
 namespace MiliraXian.Characters.Mingyuan
 {
-    public enum MingyuanSkillVisualKind : byte { OverburnRelease, TimeErosion, Absorb, Rebirth }
+    public enum MingyuanSkillVisualKind : byte { OverburnRelease, TimeErosion, Absorb, Rebirth, AbsorbRing }
 
     public static class MingyuanSkillVfx
     {
@@ -62,11 +62,26 @@ namespace MiliraXian.Characters.Mingyuan
             return age < Duration && base.Advance(deltaSeconds, nowTick, map);
         }
 
+        protected override bool Intersects(CellRect view)
+        {
+            if (kind != MingyuanSkillVisualKind.Absorb)
+                return view.ExpandedBy(Mathf.CeilToInt(radius)).Contains(Position.ToIntVec3());
+            // The shared one-cell margin covers the curve's 0.6-cell sideways offset.
+            IntVec3 a = Position.ToIntVec3(), b = end.ToIntVec3();
+            return Mathf.Min(a.x, b.x) <= view.maxX && Mathf.Max(a.x, b.x) >= view.minX
+                && Mathf.Min(a.z, b.z) <= view.maxZ && Mathf.Max(a.z, b.z) >= view.minZ;
+        }
+
         protected override void PopulateBurst()
         {
             Vector3 origin = Position;
             float t = Mathf.Clamp01((Find.TickManager.TicksGame - startTick) / (float)Duration);
             float fade = 1f - Mathf.SmoothStep(0.35f, 1f, t);
+            if (kind == MingyuanSkillVisualKind.AbsorbRing)
+            {
+                MingyuanSkillVfx.Ring(this, origin, 0.25f + t * 0.45f, t * 3f, fade);
+                return;
+            }
             if (kind == MingyuanSkillVisualKind.Absorb)
             {
                 Vector3 delta = (end - origin).Yto0();
@@ -83,7 +98,6 @@ namespace MiliraXian.Characters.Mingyuan
                         previous = point;
                     }
                 }
-                MingyuanSkillVfx.Ring(this, end, 0.25f + t * 0.45f, t * 3f, fade);
                 return;
             }
             bool inward = kind == MingyuanSkillVisualKind.TimeErosion;

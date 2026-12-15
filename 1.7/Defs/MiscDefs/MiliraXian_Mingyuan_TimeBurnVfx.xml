@@ -11,47 +11,170 @@
   <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef Name="MX_MY_TimeBurnBase" Abstract="True">
     <vfxClass>MiliraXian.Characters.Mingyuan.MingyuanTimeBurnEffect</vfxClass>
     <requireMaintain>true</requireMaintain><fadeOutSeconds>0</fadeOutSeconds>
+    <modExtensions>
+      <li Class="MiliraXian.Characters.Mingyuan.MingyuanMeshLayers">
+        <layers>
+          <!-- Each clipped shard needs its own UVs, cut angle, half and fracture age. -->
+          <li>
+            <name>hourglass</name><renderer>Glass</renderer>
+            <texture>White</texture><shaderDef>MX_Mingyuan_TimeBurnGlass</shaderDef>
+            <bloomGroup>MX_ScreenBloom_Glow</bloomGroup><bloomIntensity>0.14</bloomIntensity>
+          </li>
+        </layers>
+      </li>
+    </modExtensions>
     <passes>
       <li>
-        <name>contrast</name><renderer>Sprite</renderer><sprite />
-        <texture>White</texture><shaderDef>MX_Mingyuan_TimeBurnContrast</shaderDef>
-      </li>
-      <li>
-        <name>energy</name><renderer>Sprite</renderer><sprite />
+        <name>sparks</name><renderer>Sprite</renderer><particleGroup>0</particleGroup>
         <texture>White</texture><shaderDef>MX_Mingyuan_TimeBurnEnergy</shaderDef>
         <bloomGroup>MX_ScreenBloom_Glow</bloomGroup><bloomIntensity>0.22</bloomIntensity>
+        <sprite>
+          <quadSize>(0.48,2)</quadSize>
+          <bindings>
+            <li><uniform>_Core</uniform><vecChannel>core</vecChannel></li>
+            <li><uniform>_Flame</uniform><vecChannel>flame</vecChannel></li>
+            <li><uniform>_Shadow</uniform><vecChannel>shadow</vecChannel></li>
+            <li><uniform>_Time</uniform><channel>seconds</channel></li>
+            <li><uniform>_State</uniform><value>(3,0,0,0)</value></li>
+          </bindings>
+        </sprite>
       </li>
       <li>
-        <name>hourglass</name><renderer>Sprite</renderer><sprite />
-        <texture>White</texture><shaderDef>MX_Mingyuan_TimeBurnGlass</shaderDef>
-        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup><bloomIntensity>0.14</bloomIntensity>
-      </li>
-      <li>
-        <name>body</name><renderer>Sprite</renderer><sprite />
-        <texture>White</texture><shaderDef>MX_Mingyuan_TimeBurnBody</shaderDef>
-      </li>
-      <li>
-        <name>returningBody</name><renderer>Sprite</renderer><sprite />
-        <texture>White</texture><shaderDef>MX_Mingyuan_TimeBurnBody</shaderDef>
-      </li>
-      <li>
-        <name>cuttingEdge</name><renderer>Sprite</renderer><sprite />
+        <name>frontSparks</name><renderer>Sprite</renderer><particleGroup>1</particleGroup>
         <texture>White</texture><shaderDef>MX_Mingyuan_TimeBurnAccent</shaderDef>
         <bloomGroup>MX_ScreenBloom_Glow</bloomGroup><bloomIntensity>0.26</bloomIntensity>
+        <sprite>
+          <quadSize>(0.48,2)</quadSize>
+          <bindings>
+            <li><uniform>_Core</uniform><vecChannel>core</vecChannel></li>
+            <li><uniform>_Flame</uniform><vecChannel>flame</vecChannel></li>
+            <li><uniform>_Shadow</uniform><vecChannel>shadow</vecChannel></li>
+            <li><uniform>_Time</uniform><channel>seconds</channel></li>
+            <li><uniform>_State</uniform><value>(3,0,0,0)</value></li>
+          </bindings>
+        </sprite>
       </li>
     </passes>
   </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
   <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_MY_TimeBurnBase">
     <defName>MX_MY_TimeBurnScene</defName>
     <emitterClass>MiliraXian.Characters.Mingyuan.MingyuanTimeBurnEmitter</emitterClass>
+    <capacity>224</capacity>
+    <passes>
+      <li>
+        <name>contrast</name><renderer>Sprite</renderer><particleGroup>2</particleGroup>
+        <texture>White</texture><shaderDef>MX_Mingyuan_TimeBurnContrast</shaderDef>
+        <sprite>
+          <quadSize>(2,1.68)</quadSize>
+          <bindings>
+            <li><uniform>_Core</uniform><vecChannel>core</vecChannel></li>
+            <li><uniform>_Flame</uniform><vecChannel>flame</vecChannel></li>
+            <li><uniform>_Shadow</uniform><vecChannel>shadow</vecChannel></li>
+            <li><uniform>_Time</uniform><channel>seconds</channel></li>
+            <li><uniform>_State</uniform><value>(5,0,0,0)</value></li>
+          </bindings>
+        </sprite>
+      </li>
+      <li>
+        <name>wave</name><renderer>Sprite</renderer><particleGroup>3</particleGroup>
+        <texture>White</texture><shaderDef>MX_Mingyuan_TimeBurnEnergy</shaderDef>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup><bloomIntensity>0.22</bloomIntensity>
+        <sprite>
+          <quadSize>(2,2)</quadSize>
+          <bindings>
+            <li><uniform>_Core</uniform><vecChannel>core</vecChannel></li>
+            <li><uniform>_Flame</uniform><vecChannel>flame</vecChannel></li>
+            <li><uniform>_Shadow</uniform><vecChannel>shadow</vecChannel></li>
+            <li><uniform>_Time</uniform><channel>seconds</channel></li>
+            <li><uniform>_State</uniform><vecChannel>wave</vecChannel></li>
+          </bindings>
+        </sprite>
+      </li>
+      <li>
+        <name>flameTrails</name><renderer>Ribbon</renderer><particleGroup>4</particleGroup>
+        <texture>White</texture><shaderDef>MX_Mingyuan_TimeBurnEnergy</shaderDef>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup><bloomIntensity>0.22</bloomIntensity>
+        <ribbon>
+          <width>0</width><uChannel>u</uChannel><ribbonIdChannel>strip</ribbonIdChannel>
+          <bindings>
+            <li><uniform>_Core</uniform><vecChannel>core</vecChannel></li>
+            <li><uniform>_Flame</uniform><vecChannel>flame</vecChannel></li>
+            <li><uniform>_Shadow</uniform><vecChannel>shadow</vecChannel></li>
+            <li><uniform>_Time</uniform><channel>seconds</channel></li>
+            <li><uniform>_State</uniform><vecChannel>trail</vecChannel></li>
+          </bindings>
+        </ribbon>
+      </li>
+      <li>
+        <name>body</name><renderer>Sprite</renderer><particleGroup>5</particleGroup>
+        <texture>White</texture><shaderDef>MX_Mingyuan_TimeBurnBody</shaderDef>
+        <sprite>
+          <quadSize>(2,2)</quadSize>
+          <bindings>
+            <li><uniform>_Core</uniform><vecChannel>core</vecChannel></li>
+            <li><uniform>_Flame</uniform><vecChannel>flame</vecChannel></li>
+            <li><uniform>_Shadow</uniform><vecChannel>shadow</vecChannel></li>
+            <li><uniform>_Time</uniform><channel>seconds</channel></li>
+            <li><uniform>_MainTex</uniform><texChannel>outbound</texChannel></li>
+            <li><uniform>_Seed</uniform><channel>seed</channel></li>
+          </bindings>
+        </sprite>
+      </li>
+      <li>
+        <name>returningBody</name><renderer>Sprite</renderer><particleGroup>6</particleGroup>
+        <texture>White</texture><shaderDef>MX_Mingyuan_TimeBurnBody</shaderDef>
+        <sprite>
+          <quadSize>(2,2)</quadSize>
+          <bindings>
+            <li><uniform>_Core</uniform><vecChannel>core</vecChannel></li>
+            <li><uniform>_Flame</uniform><vecChannel>flame</vecChannel></li>
+            <li><uniform>_Shadow</uniform><vecChannel>shadow</vecChannel></li>
+            <li><uniform>_Time</uniform><channel>seconds</channel></li>
+            <li><uniform>_MainTex</uniform><texChannel>returning</texChannel></li>
+            <li><uniform>_Seed</uniform><channel>seed</channel></li>
+          </bindings>
+        </sprite>
+      </li>
+      <li>
+        <name>cuttingEdge</name><renderer>Ribbon</renderer><particleGroup>7</particleGroup>
+        <texture>White</texture><shaderDef>MX_Mingyuan_TimeBurnAccent</shaderDef>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup><bloomIntensity>0.26</bloomIntensity>
+        <ribbon>
+          <width>0</width><uChannel>u</uChannel><ribbonIdChannel>strip</ribbonIdChannel>
+          <bindings>
+            <li><uniform>_Core</uniform><vecChannel>core</vecChannel></li>
+            <li><uniform>_Flame</uniform><vecChannel>flame</vecChannel></li>
+            <li><uniform>_Shadow</uniform><vecChannel>shadow</vecChannel></li>
+            <li><uniform>_Time</uniform><channel>seconds</channel></li>
+            <li><uniform>_State</uniform><vecChannel>blade</vecChannel></li>
+          </bindings>
+        </ribbon>
+      </li>
+      <li>
+        <name>incision</name><renderer>Ribbon</renderer><particleGroup>8</particleGroup>
+        <texture>White</texture><shaderDef>MX_Mingyuan_TimeBurnAccent</shaderDef>
+        <bloomGroup>MX_ScreenBloom_Glow</bloomGroup><bloomIntensity>0.26</bloomIntensity>
+        <ribbon>
+          <width>0</width><uChannel>u</uChannel><ribbonIdChannel>strip</ribbonIdChannel>
+          <bindings>
+            <li><uniform>_Core</uniform><vecChannel>core</vecChannel></li>
+            <li><uniform>_Flame</uniform><vecChannel>flame</vecChannel></li>
+            <li><uniform>_Shadow</uniform><vecChannel>shadow</vecChannel></li>
+            <li><uniform>_Time</uniform><channel>seconds</channel></li>
+            <li><uniform>_State</uniform><vecChannel>incision</vecChannel></li>
+          </bindings>
+        </ribbon>
+      </li>
+    </passes>
   </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
   <MiliraXian.Characters.Common.Vfx.Emitter.VfxDef ParentName="MX_MY_TimeBurnBase">
     <defName>MX_MY_TimeBurnMarker</defName>
     <emitterClass>MiliraXian.Characters.Mingyuan.MingyuanTimeBurnMarkerEmitter</emitterClass>
+    <capacity>20</capacity>
   </MiliraXian.Characters.Common.Vfx.Emitter.VfxDef>
   <ShaderDef Name="MX_MY_TimeBurnShaderBase" Abstract="True">
     <shaderProgram>
-      <vertexShaderFileName>MX_Mingyuan_TimeBurn.vert.glsl</vertexShaderFileName>
+      <vertexShaderFileName>Transparent.vert.glsl</vertexShaderFileName>
       <flipTextureST>false</flipTextureST>
       <blendMode>Custom</blendMode><blendSrcFactor>One</blendSrcFactor><blendDstFactor>OneMinusSrcAlpha</blendDstFactor>
       <transparent>true</transparent><depthWrite>false</depthWrite><cullMode>None</cullMode>
@@ -68,7 +191,7 @@
   </ShaderDef>
   <ShaderDef ParentName="MX_MY_TimeBurnShaderBase">
     <defName>MX_Mingyuan_TimeBurnGlass</defName>
-    <shaderProgram><fragmentShaderFileName>MX_Mingyuan_TimeBurnGlass.frag.glsl</fragmentShaderFileName><renderQueue>3199</renderQueue></shaderProgram>
+    <shaderProgram><vertexShaderFileName>MX_Mingyuan_TimeBurn.vert.glsl</vertexShaderFileName><fragmentShaderFileName>MX_Mingyuan_TimeBurnGlass.frag.glsl</fragmentShaderFileName><renderQueue>3199</renderQueue></shaderProgram>
   </ShaderDef>
   <ShaderDef ParentName="MX_MY_TimeBurnShaderBase">
     <defName>MX_Mingyuan_TimeBurnBody</defName>

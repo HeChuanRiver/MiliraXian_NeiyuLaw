@@ -343,6 +343,7 @@ namespace MiliraXian.Characters.Mingyuan
     public class Thing_MingyuanQuestRebirthFlame : Building
     {
         private MingyuanVisualBinding visualBinding;
+        internal float VisualIntensity { get; set; } = 1f;
 
         private int savedMaxHitPoints;
 
@@ -369,9 +370,7 @@ namespace MiliraXian.Characters.Mingyuan
         protected override void Tick()
         {
             base.Tick();
-            GameComponent_MingyuanWhiteFlameQuest component =
-                Current.Game?.GetComponent<GameComponent_MingyuanWhiteFlameQuest>();
-            MingyuanWhiteFlameVfx.TickMarker(this, component?.GetMarkerVisualIntensity(this) ?? 1f);
+            MingyuanWhiteFlameVfx.TickMarker(this, VisualIntensity);
         }
 
         protected override void DrawAt(Vector3 drawLoc, bool flip = false)
@@ -379,12 +378,13 @@ namespace MiliraXian.Characters.Mingyuan
             base.DrawAt(drawLoc, flip);
             var layers = visualBinding.BeginFrame(this, MingyuanVisualDefOf.MX_MY_WhiteFlame);
             if (layers == null) return;
-            GameComponent_MingyuanWhiteFlameQuest component =
-                Current.Game?.GetComponent<GameComponent_MingyuanWhiteFlameQuest>();
-            MingyuanWhiteFlameVfx.DrawMarker(layers,
-                DrawPos,
-                Find.TickManager?.TicksGame ?? 0,
-                component?.GetMarkerVisualIntensity(this) ?? 1f);
+            MingyuanWhiteFlameVfx.DrawMarker(layers, DrawPos, Find.TickManager.TicksGame, VisualIntensity);
+        }
+
+        public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
+        {
+            visualBinding.End();
+            base.DeSpawn(mode);
         }
 
         public override void PreApplyDamage(ref DamageInfo dinfo, out bool absorbed)
@@ -653,6 +653,7 @@ namespace MiliraXian.Characters.Mingyuan
                 activeQuest.description = MingyuanWhiteFlameUtility.BuildQuestDescription(activeQuest);
             wavePawns.RemoveAll(pawn => pawn == null);
             RestoreWaveAssaults();
+            PushMarkerIntensity();
             if (stage == MingyuanWhiteFlameStage.Waiting || stage == MingyuanWhiteFlameStage.Omen
                 || stage == MingyuanWhiteFlameStage.Offered)
             {
@@ -849,6 +850,7 @@ namespace MiliraXian.Characters.Mingyuan
             defenseEndTick = currentTick + DefenseDurationTicks;
             nextWaveTick = currentTick + FirstWaveDelayTicks;
             wavesWarned = wavesSpawned;
+            PushMarkerIntensity();
             nextProcessTick = currentTick + ActiveCheckInterval;
             Messages.Message(
                 "MX_Mingyuan_MarkerLandedMessage".Translate(),
@@ -868,6 +870,12 @@ namespace MiliraXian.Characters.Mingyuan
         public bool IsMarkerProtectedDuringReformation(Thing queriedMarker)
         {
             return stage == MingyuanWhiteFlameStage.Reforming && queriedMarker != null && queriedMarker == marker;
+        }
+
+        private void PushMarkerIntensity()
+        {
+            if (marker is Thing_MingyuanQuestRebirthFlame flame)
+                flame.VisualIntensity = GetMarkerVisualIntensity(flame);
         }
 
         public float GetMarkerVisualIntensity(Thing queriedMarker)
@@ -1281,6 +1289,7 @@ namespace MiliraXian.Characters.Mingyuan
                     && currentTick >= nextWaveTick - WaveWarningLeadTicks)
                 {
                     wavesWarned = wavesSpawned + 1;
+                    PushMarkerIntensity();
                     MingyuanWhiteFlameVfx.PlayWaveWarning(marker, wavesSpawned);
                     Find.LetterStack.ReceiveLetter(
                         "MX_Mingyuan_WaveWarningLabel".Translate(wavesSpawned + 1),
@@ -1296,6 +1305,7 @@ namespace MiliraXian.Characters.Mingyuan
                         wavesSpawned++;
                         waveSpawnFailures = 0;
                         nextWaveTick = defenseStartedTick + FirstWaveDelayTicks + wavesSpawned * WaveSpacingTicks;
+                        PushMarkerIntensity();
                     }
                     else if (++waveSpawnFailures >= MaxWaveSpawnAttempts)
                     {
@@ -1679,6 +1689,7 @@ namespace MiliraXian.Characters.Mingyuan
             reformationEndTick = currentTick + ReformationDurationTicks;
             reformationPhase = 0;
             stage = MingyuanWhiteFlameStage.Reforming;
+            PushMarkerIntensity();
             nextProcessTick = currentTick + 30;
             MingyuanWhiteFlameVfx.PlayReformationPhase(marker, 0);
             reformationPhase = 1;

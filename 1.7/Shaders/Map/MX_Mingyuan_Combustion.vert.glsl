@@ -25,10 +25,11 @@ void main() {
     vUv=inUv0.xy;
     vec3 p=inPosition;
     // Ribbon vertices bend coherently, with a pinned bright leading end.
-    if (u._MxBatched < 0.5 && (u._CombustionShape.x==1.0 || u._CombustionShape.x==2.0)) {
+    // Only the flame strip has a nonzero bend basis. Flat impact modes also use 1 and 2.
+    if (u._MxBatched > 0.5 && dot(inUv1.zw,inUv1.zw)>0.0) {
         float along=inUv0.y;
-        p.x+=sin(along*5.0-u._CombustionFrame.x*3.1+u._CombustionFrame.z)
-            *sin(along*3.14159265)*u._CombustionShape.z;
+        p.xz+=inUv1.zw*sin(along*5.0-vFrame.x*3.1+vFrame.z)
+            *sin(along*3.14159265)*vShape.z;
     }
     gl_Position=camera.ViewProj*push.modelMatrix*vec4(p,1.0);
 }

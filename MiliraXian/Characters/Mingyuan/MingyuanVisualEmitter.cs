@@ -50,31 +50,136 @@ internal struct MingyuanVisualBinding
     }
 }
 
-// Prepare geometry in the host's draw phase, after simulation, even when the game is paused.
+// Only layers with a custom vertex layout live here. Standard Sprite and Ribbon
+// passes stay in VfxDef.passes and keep their original renderers and bindings.
+public sealed class MingyuanMeshLayers : DefModExtension
+{
+    public List<VfxPassDef> layers = new();
+
+    public override IEnumerable<string> ConfigErrors()
+    {
+        var names = new HashSet<string>();
+        foreach (var layer in layers)
+        {
+            if (layer == null)
+            {
+                yield return "明渊特效包含空网格层。";
+                continue;
+            }
+            if (layer.name.NullOrEmpty() || !names.Add(layer.name))
+                yield return $"明渊网格层名称缺失或重复：{layer.name}";
+            if (layer.texture.NullOrEmpty())
+                yield return $"{layer.name} 未指定贴图，纯着色图层请填写 White。";
+            if (layer.shaderDef.NullOrEmpty() || DefDatabase<ShaderDef>.GetNamedSilentFail(layer.shaderDef) == null)
+                yield return $"{layer.name} 缺少 ShaderDef {layer.shaderDef}";
+            if (!layer.bloomGroup.NullOrEmpty() && DefDatabase<MiliraXian.Characters.Common.Vfx.ScreenBloomGroupDef>.GetNamedSilentFail(layer.bloomGroup) == null)
+                yield return $"{layer.name} 缺少泛光组 {layer.bloomGroup}";
+        }
+    }
+
+    internal static VfxPass Compile(VfxPassDef layer, IVfxRenderer renderer) => new()
+    {
+        Name = layer.name,
+        Renderer = renderer,
+        Layer = layer.layer,
+        ShaderDefName = layer.shaderDef,
+        Material = layer.texture == "White"
+            ? VfxMaterialCache.FromShader(BaseContent.WhiteTex, layer.shaderDef)
+            : VfxMaterialCache.FromTexture(layer.texture, layer.shaderDef),
+        BloomGroup = layer.bloomGroup,
+        BloomTint = layer.bloomTint,
+        BloomIntensity = layer.bloomIntensity,
+        BloomOnly = layer.bloomOnly
+    };
+}
+
 internal sealed class MingyuanVisualEffect : VfxEffect
 {
     internal MingyuanVisualEffect(VfxDef def) : base(def) { }
 
     internal VfxPass[] FirePasses { get; private set; }
+    internal int ScorchIndex { get; private set; }
+    private Mesh[] previewParticles;
 
     internal override void Build(VfxDef def)
     {
         base.Build(def);
-        foreach (VfxPass pass in Passes)
+        Passes.Insert(0, new VfxPass { Name = "prepare", Renderer = Prepare.Instance });
+        var extension = def.GetModExtension<MingyuanMeshLayers>();
+        if (extension == null)
         {
-            if (!Enum.TryParse(pass.Name, out MingyuanFireLayer layer)) continue;
-            FirePasses ??= new VfxPass[(int)MingyuanFireLayer.Count];
-            FirePasses[(int)layer] = pass;
-            if (layer >= MingyuanFireLayer.CombustionSigil)
-                pass.Renderer = new MingyuanFireLayerRenderer(layer);
+            if (def == MingyuanVisualDefOf.MX_MY_Fire)
+                throw new InvalidOperationException($"{def.defName} 缺少明渊火焰网格层。");
+            return;
+        }
+        FirePasses = new VfxPass[(int)MingyuanFireLayer.Count];
+        foreach (var source in extension.layers)
+        {
+            if (!Enum.TryParse(source.name, out MingyuanFireLayer layer)
+                || (uint)layer >= (uint)MingyuanFireLayer.Count || layer.ToString() != source.name
+                || FirePasses[(int)layer] != null)
+                throw new InvalidOperationException($"{def.defName} 的网格层未知或重复：{source.name}");
+            string expected = layer switch
+            {
+                MingyuanFireLayer.Scorch => "Scorch",
+                >= MingyuanFireLayer.CombustionSigil => "Combustion",
+                _ => "FireInstances"
+            };
+            if (source.renderer != expected)
+                throw new InvalidOperationException($"{def.defName} 的 {layer} 应使用 {expected}");
+            var pass = MingyuanMeshLayers.Compile(source, null);
+            if (layer == MingyuanFireLayer.Scorch)
+            {
+                ScorchIndex = Passes.Count;
+                pass.Renderer = MingyuanScorchRenderer.Instance;
+            }
+            else if (layer >= MingyuanFireLayer.CombustionSigil)
+                pass.Renderer = MingyuanFireLayerRenderer.Instance;
             else
             {
-                if (layer == MingyuanFireLayer.Sparks) pass.Mesh = MingyuanFireVfx.Particles;
-                // Submitted to the host's shared instance batch during the host's prepare pass.
-                pass.Renderer = null;
+                // Prepare queues the two custom rows for the host's shared instance batch.
+                if (source.instanceVectors != 2 || source.bloomOnly)
+                    throw new InvalidOperationException($"{def.defName} 的 {layer} 需要两行实例数据和主画面。");
+                pass.InstanceVectors = 2;
+                string mesh = layer switch
+                {
+                    MingyuanFireLayer.Funnel => "funnel",
+                    MingyuanFireLayer.Sparks => "sparks",
+                    _ => "quad"
+                };
+                if (source.instanceMesh != mesh)
+                    throw new InvalidOperationException($"{def.defName} 的 {layer} 需要 {mesh} 网格。");
+                if (mesh == "quad") pass.Mesh = MeshPool.plane10;
             }
+            FirePasses[(int)layer] = pass;
+            Passes.Add(pass);
         }
-        Passes.Insert(0, new VfxPass { Name = "prepare", Renderer = Prepare.Instance });
+        for (int i = 0; i < FirePasses.Length; i++)
+            if (FirePasses[i] == null)
+                throw new InvalidOperationException($"{def.defName} 缺少网格层 {(MingyuanFireLayer)i}");
+
+        // Create owned templates only after the complete set has passed validation.
+        FirePasses[(int)MingyuanFireLayer.Funnel].Mesh = MingyuanFireVfx.BuildFunnel();
+        FirePasses[(int)MingyuanFireLayer.Sparks].Mesh = MingyuanFireVfx.BuildParticles();
+    }
+
+    internal Mesh PreviewParticles(int quality, int count)
+    {
+        previewParticles ??= new Mesh[3];
+        return previewParticles[quality] ??= MingyuanFireVfx.BuildParticles(count);
+    }
+
+    internal override void Release()
+    {
+        if (FirePasses != null)
+        {
+            UnityEngine.Object.Destroy(FirePasses[(int)MingyuanFireLayer.Funnel].Mesh);
+            UnityEngine.Object.Destroy(FirePasses[(int)MingyuanFireLayer.Sparks].Mesh);
+        }
+        if (previewParticles != null)
+            foreach (var mesh in previewParticles)
+                if (mesh != null) UnityEngine.Object.Destroy(mesh);
+        base.Release();
     }
 
     private sealed class Prepare : IVfxRenderer
@@ -95,8 +200,11 @@ internal class MingyuanVisualEmitter : VfxEmitter
 
     private readonly record struct Instance(MingyuanFireLayer Layer, Matrix4x4 Matrix, Vector4 Frame, Vector4 Shape);
     private List<Instance> instances;
+    private List<(Material material, Matrix4x4 matrix, float alpha)> fallback;
     private readonly Vector4[] instanceRow = new Vector4[2];
     private int pushedFrame = -1;
+    internal int ScorchDuration;
+    internal Mesh ScorchMesh => MeshAt(((MingyuanVisualEffect)Effect).ScorchIndex);
 
     internal override void Reset(VfxEffect effect, VfxAnchor anchor, int version, int nowTick, Vector3 position)
     {
@@ -118,9 +226,16 @@ internal class MingyuanVisualEmitter : VfxEmitter
 
     private void ClearGeometry()
     {
-        Count = stripId = 0;
+        Count = stripId = ScorchDuration = 0;
         instances?.Clear();
+        fallback?.Clear();
         foreach (var batch in batches) batch?.Clear();
+    }
+
+    protected override void OnRelease()
+    {
+        ClearGeometry();
+        base.OnRelease();
     }
 
     internal void BeginFrame()
@@ -132,15 +247,30 @@ internal class MingyuanVisualEmitter : VfxEmitter
     internal void AddInstance(MingyuanFireLayer layer, Matrix4x4 matrix, Vector4 frame, Vector4 shape) =>
         (instances ??= new()).Add(new Instance(layer, matrix, frame, shape));
 
+    internal void AddFallback(Material material, Matrix4x4 matrix, float alpha)
+    {
+        if (material != null) (fallback ??= new()).Add((material, matrix, alpha));
+    }
+
     internal virtual void PrepareFrame(VfxEngine engine)
     {
-        // MapInterface may draw before this frame's dynamic things. Consume the latest
-        // completed owner sample and discard it when the owner stops being drawn.
-        if (pushedFrame < 0 || Time.frameCount - pushedFrame > 1 || !DebugViewSettings.drawThingsDynamic
+        // MapComponentUpdate runs after DrawDynamicThings. Never reuse a stale sample.
+        if (pushedFrame != Time.frameCount || !DebugViewSettings.drawThingsDynamic
             || !Anchor.TryResolve(engine.Map, out _))
         {
             ClearGeometry();
             return;
+        }
+        if (fallback is { Count: > 0 })
+        {
+            var block = engine.Block;
+            block.Clear();
+            foreach (var item in fallback)
+            {
+                block.SetColor(ShaderPropertyIDs.Color, Color.white.WithAlpha(item.alpha * Alpha));
+                engine.Draw(MeshPool.plane10, item.matrix, item.material, 0);
+            }
+            block.Clear();
         }
         if (instances == null) return;
         var passes = ((MingyuanVisualEffect)Effect).FirePasses;
@@ -200,8 +330,9 @@ internal abstract class MingyuanTimedEmitter : MingyuanVisualEmitter
         var view = Find.CameraDriver.CurrentViewRect.ExpandedBy(1);
         if (WorldComponent_GravshipController.GravshipRenderInProgess)
             view = view.Encapsulate(WorldComponent_GravshipController.GravshipRenderBounds);
-        if (view.Contains(cell)) PopulateBurst();
+        if (Intersects(view)) PopulateBurst();
     }
 
+    protected virtual bool Intersects(CellRect view) => view.Contains(Position.ToIntVec3());
     protected abstract void PopulateBurst();
 }

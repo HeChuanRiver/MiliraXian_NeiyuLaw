@@ -44,11 +44,6 @@ internal sealed class TimeBurnMesh
     private readonly List<Vector4> states = new();
     internal void Clear() { Writer.Clear(); states.Clear(); }
     private void State(Vector4 state, int count) { for (int i = 0; i < count; i++) states.Add(state); }
-    internal void Edge(Vector3 a, Vector3 b, float u, Color color, bool link, Vector4 state)
-    {
-        Writer.AddStripPair(a, b, u, 0f, 1f, color, link);
-        State(state, 2);
-    }
     internal void Quad(Vector3 center, Vector3 right, Vector3 up, Color color, Vector4 state)
     {
         Writer.AddQuad(center - right - up, center - right + up, center + right + up, center + right - up,
@@ -73,141 +68,83 @@ internal sealed class MingyuanTimeBurnEffect : VfxEffect
     internal override void Build(VfxDef def)
     {
         base.Build(def);
-        for (int i = 0; i < Passes.Count; i++) Passes[i].Renderer = new TimeBurnRenderer(i);
-        Passes.Insert(0, new VfxPass { Name = "prepare", Renderer = TimeBurnPrepare.Instance });
+        var layers = def.GetModExtension<MingyuanMeshLayers>()?.layers;
+        if (layers is not [{ name: "hourglass", renderer: "Glass" } glass])
+            throw new System.InvalidOperationException($"{def.defName} 需要一个 hourglass 碎片层。");
+        Passes.Add(MingyuanMeshLayers.Compile(glass, TimeBurnGlassRenderer.Instance));
     }
 }
 
-internal sealed class TimeBurnPrepare : IVfxRenderer
+// The incision can split a triangle across both halves. Its original UVs and
+// the per-face cut parameters cannot be recovered from a Sprite quad.
+internal sealed class TimeBurnGlassRenderer : IVfxRenderer
 {
-    internal static readonly TimeBurnPrepare Instance = new();
-    public void Render(VfxEmitter emitter, VfxPass pass, int index, in VfxRenderContext context) =>
-        ((TimeBurnEmitterBase)emitter).Prepare(context.Engine.Map);
-}
-
-internal sealed class TimeBurnRenderer(int layer) : IVfxRenderer
-{
+    internal static readonly TimeBurnGlassRenderer Instance = new();
     private static readonly int TimeId = Shader.PropertyToID("_Time");
     private static readonly int CoreId = Shader.PropertyToID("_Core");
     private static readonly int FlameId = Shader.PropertyToID("_Flame");
     private static readonly int ShadowId = Shader.PropertyToID("_Shadow");
-    private static readonly int MainTexId = Shader.PropertyToID("_MainTex");
+
     public void Render(VfxEmitter emitter, VfxPass pass, int index, in VfxRenderContext context)
     {
         var effect = (TimeBurnEmitterBase)emitter;
-        TimeBurnMesh batch = effect.Geometry[layer];
-        if (batch.Writer.IsEmpty) return;
-        Material material = context.Assets.Material(pass);
-        if (material == null) return;
+        if (effect.Glass.Writer.IsEmpty || pass.Material == null) return;
         Mesh mesh = emitter.MeshAt(index);
-        batch.Upload(mesh);
+        effect.Glass.Upload(mesh);
         var block = context.Engine.Block;
         block.Clear();
         block.SetFloat(TimeId, effect.Seconds);
         block.SetColor(CoreId, effect.Style.core);
         block.SetColor(FlameId, effect.Style.flame);
         block.SetColor(ShadowId, effect.Style.shadow);
-        if (layer is 3 or 4)
-        {
-            int capture = layer == 4 && effect.ReturnSnapshot > 0 ? effect.ReturnSnapshot : effect.Snapshot;
-            if (!GameComponent_MxVfxCaptures.TryGetTexture(capture, out RenderTexture texture)) { block.Clear(); return; }
-            block.SetTexture(MainTexId, texture);
-        }
-        context.Engine.Bloom(context.Assets.Bloom(pass), mesh, material);
-        context.Engine.Draw(mesh, material, pass.Layer);
+        context.Engine.Bloom(context.Assets.Bloom(pass), mesh, pass.Material);
+        if (!pass.BloomOnly) context.Engine.Draw(mesh, pass.Material, pass.Layer);
         block.Clear();
     }
 }
 
 internal abstract class TimeBurnEmitterBase : VfxEmitter
 {
-    // XML pass order: local contrast, energy, glass, outbound echoes, return echoes, cutting edge.
-    internal readonly TimeBurnMesh[] Geometry = { new(), new(), new(), new(), new(), new() };
+    // These ids match particleGroup in the scene and marker defs, independent of pass order.
+    protected enum Group { Sparks, FrontSparks, Contrast, Wave, Trail, Body, ReturningBody, Blade, Incision }
+    internal readonly TimeBurnMesh Glass = new();
     internal MingyuanTimeBurnVfxDef Style;
     internal float Seconds;
-    internal int Snapshot, ReturnSnapshot;
     protected float Altitude => AltitudeLayer.MoteOverhead.AltitudeFor();
-    protected TimeBurnMesh Shade => Geometry[0];
-    protected TimeBurnMesh Energy => Geometry[1];
-    protected TimeBurnMesh Glass => Geometry[2];
-    protected TimeBurnMesh Body => Geometry[3];
-    protected TimeBurnMesh ReturningBody => Geometry[4];
-    protected TimeBurnMesh Accent => Geometry[5];
-    protected static float Random(int seed, int index) => MingyuanTimeBurnGeometry.Random(seed, index);
-    internal void TakeSnapshots(int snapshot, int returningSnapshot)
+
+    internal override bool Advance(float deltaSeconds, int nowTick, Map map)
     {
-        if (Snapshot > 0) GameComponent_MxVfxCaptures.Release(Snapshot);
-        if (ReturnSnapshot > 0) GameComponent_MxVfxCaptures.Release(ReturnSnapshot);
-        Snapshot = snapshot;
-        ReturnSnapshot = returningSnapshot;
+        // Positions are sampled from the cast timeline, including the paused frame.
+        Count = 0;
+        Glass.Clear();
+        if (!base.Advance(deltaSeconds, nowTick, map)) return false;
+        if (map != Find.CurrentMap || Style == null || !DebugViewSettings.drawThingsDynamic) return true;
+        Prepare(map);
+        SetVectorChannel("core", Style.core);
+        SetVectorChannel("flame", Style.flame);
+        SetVectorChannel("shadow", Style.shadow);
+        SetEmitterChannel("seconds", Seconds);
+        return true;
     }
-    protected override void OnRelease()
-    {
-        if (Snapshot > 0) GameComponent_MxVfxCaptures.Release(Snapshot);
-        if (ReturnSnapshot > 0) GameComponent_MxVfxCaptures.Release(ReturnSnapshot);
-        Snapshot = ReturnSnapshot = 0;
-        base.OnRelease();
-    }
+
     internal abstract void Prepare(Map map);
-    protected void ClearGeometry() { foreach (TimeBurnMesh mesh in Geometry) mesh.Clear(); }
-    protected void Line(Vector3 a, Vector3 b, float width, float alpha, int seed, float mode = 0f, bool front = false)
+    protected static float Random(int seed, int index) => MingyuanTimeBurnGeometry.Random(seed, index);
+    protected void Spark(Vector3 center, float size, float alpha, Vector3 direction = default, bool front = false)
     {
-        if (alpha <= .001f || width <= .001f || (b - a).sqrMagnitude < .0001f) return;
-        Vector3 normal = new Vector3(-(b - a).z, 0f, (b - a).x).normalized;
-        TimeBurnMesh batch = front ? Accent : Energy;
-        Vector4 state = new(mode, 0f, seed % 997, 0f);
-        Color color = new(1f, 1f, 1f, alpha);
-        for (int j = 0; j <= 12; j++)
-        {
-            float u = j / 12f;
-            float taper = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(u * Mathf.PI)), .65f);
-            Vector3 point = Vector3.Lerp(a, b, u).WithY(Altitude);
-            Vector3 side = normal * (width * .5f * taper);
-            batch.Edge(point - side, point + side, u, color, j > 0, state);
-        }
+        if (alpha <= .001f || size <= .001f) return;
+        int particle = Emit(center.WithY(Altitude), 0f, size, Color.white.WithAlpha(alpha),
+            (int)(front ? Group.FrontSparks : Group.Sparks));
+        if (particle >= 0 && direction.sqrMagnitude >= .01f)
+            Particles[particle].RotationDegrees = -direction.AngleFlat();
     }
-    protected void FlowTrail(Vector3 a, Vector3 b, float width, float alpha, int seed, float phase, bool front = false)
-    {
-        if (alpha <= .001f || width <= .001f || (b - a).sqrMagnitude < .0001f) return;
-        Vector3 normal = new Vector3(-(b - a).z, 0f, (b - a).x).normalized;
-        TimeBurnMesh batch = front ? Accent : Energy;
-        Vector4 state = new(0f, 0f, seed % 997, 0f);
-        for (int j = 0; j <= 24; j++)
-        {
-            float u = j / 24f;
-            float envelope = Mathf.Max(0f, Mathf.Sin(u * Mathf.PI));
-            float curl = Mathf.Sin(u * 10f - phase * 14f + seed % 13) * envelope;
-            Vector3 point = (Vector3.Lerp(a, b, u) + normal * curl * width * .65f).WithY(Altitude);
-            Vector3 side = normal * (width * .5f * Mathf.Pow(envelope, .75f) * (.45f + .55f * u));
-            batch.Edge(point - side, point + side, u, new Color(1f, 1f, 1f, alpha * (.25f + .75f * u)), j > 0, state);
-        }
-    }
-    protected void Ring(Vector3 center, float radius, float alpha, int seed, float progress = 0f)
-    {
-        Energy.Quad(center.WithY(AltitudeLayer.MoteLow.AltitudeFor()), Vector3.right * radius,
-            Vector3.forward * radius, new Color(1f, 1f, 1f, alpha), new Vector4(2f, progress, seed, 0f));
-    }
-    protected void Spark(Vector3 center, float size, float alpha, int seed, Vector3 direction = default, bool front = false)
-    {
-        if (alpha <= .001f) return;
-        if (direction.sqrMagnitude < .01f) direction = Vector3.forward;
-        direction.Normalize();
-        Vector3 side = new(direction.z, 0f, -direction.x);
-        (front ? Accent : Energy).Quad(center.WithY(Altitude), side * size * .24f, direction * size,
-            new Color(1f, 1f, 1f, alpha), new Vector4(3f, 0f, seed, 0f));
-    }
-    protected void Contrast(Vector3 at, float radius, float alpha)
-    {
-        Shade.Quad(at.WithY(AltitudeLayer.MoteLow.AltitudeFor()), Vector3.right * radius,
-            Vector3.forward * radius * .84f, new Color(1f, 1f, 1f, alpha), new Vector4(5f, 0f, 0f, 0f));
-    }
+
     protected void Hourglass(Vector3 center, float size, float cutAge, float charge, float alpha, int seed,
         float cutAngle = MingyuanTimeBurnGeometry.SecondaryCutAngle, float tilt = 0f, float squeeze = 1f)
     {
         center.y = Altitude - .01f;
         Vector3 cutAxis = new(Mathf.Sin(cutAngle), 0f, Mathf.Cos(cutAngle));
         Vector3 cutNormal = MingyuanTimeBurnGeometry.Across(cutAxis);
-        Color color = new(1f, 1f, 1f, alpha);
+        Color color = new(1f, 1f, 1f, alpha * Alpha);
         if (cutAge < 0f)
         {
             Quaternion turn = Quaternion.AngleAxis(tilt, Vector3.up);
@@ -279,7 +216,7 @@ internal abstract class TimeBurnEmitterBase : VfxEmitter
                 float distance = (1f - Mathf.Pow(1f - age, 3f)) * size * (.13f + random * .35f);
                 Vector3 from = center + cutAxis * ((Random(seed, 350 + i) - .5f) * size * .52f);
                 Spark(from + direction * distance, (.11f + random * .15f) * (1f - age),
-                    (1f - age) * alpha, seed + i, direction, front: true);
+                    (1f - age) * alpha, direction, front: true);
             }
         }
     }
@@ -294,6 +231,84 @@ internal sealed class MingyuanTimeBurnEmitter : TimeBurnEmitterBase
     private int bladeFrame = -1;
     private Vector3 drawnBody;
     private BladePose drawnBlade;
+    private int Snapshot, ReturnSnapshot;
+    private int strip, stripSlot, uSlot;
+    internal void TakeSnapshots(int snapshot, int returningSnapshot)
+    {
+        if (Snapshot > 0) GameComponent_MxVfxCaptures.Release(Snapshot);
+        if (ReturnSnapshot > 0) GameComponent_MxVfxCaptures.Release(ReturnSnapshot);
+        Snapshot = snapshot;
+        ReturnSnapshot = returningSnapshot;
+    }
+    protected override void OnRelease()
+    {
+        if (Snapshot > 0) GameComponent_MxVfxCaptures.Release(Snapshot);
+        if (ReturnSnapshot > 0) GameComponent_MxVfxCaptures.Release(ReturnSnapshot);
+        Snapshot = ReturnSnapshot = 0;
+        bladeFrame = -1;
+        timing = null;
+        Style = null;
+        base.OnRelease();
+    }
+
+    internal override void Reset(VfxEffect effect, VfxAnchor anchor, int version, int nowTick, Vector3 position)
+    {
+        base.Reset(effect, anchor, version, nowTick, position);
+        stripSlot = effect.RequireParticleFloatSlot("strip");
+        uSlot = effect.RequireParticleFloatSlot("u");
+    }
+
+    private void Edge(Group group, Vector3 left, Vector3 right, float u, Color tint, bool link)
+    {
+        if (!link) strip++;
+        int i = Emit((left + right) * .5f, 0f, 1f, tint, (int)group);
+        if (i < 0) return;
+        Particles[i].Side = (right - left) * .5f;
+        SetChannel(i, stripSlot, strip);
+        SetChannel(i, uSlot, u);
+    }
+
+    private void Contrast(Vector3 at, float radius, float alpha) =>
+        Emit(at.WithY(AltitudeLayer.MoteLow.AltitudeFor()), 0f, radius, Color.white.WithAlpha(alpha), (int)Group.Contrast);
+
+    private void Ring(Vector3 center, float radius, float alpha, int waveSeed, float progress = 0f, float mode = 2f)
+    {
+        SetVectorChannel("wave", new Vector4(mode, progress, waveSeed, 0f));
+        Emit(center.WithY(AltitudeLayer.MoteLow.AltitudeFor()), 0f, radius, Color.white.WithAlpha(alpha), (int)Group.Wave);
+    }
+
+    private void Flash(Vector3 a, Vector3 b, float width, float alpha)
+    {
+        if (alpha <= .001f) return;
+        Vector3 normal = new Vector3(-(b - a).z, 0f, (b - a).x).normalized;
+        SetVectorChannel("blade", new Vector4(1f, 0f, seed % 997, 0f));
+        for (int j = 0; j <= 12; j++)
+        {
+            float u = j / 12f;
+            float taper = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(u * Mathf.PI)), .65f);
+            Vector3 point = Vector3.Lerp(a, b, u).WithY(Altitude);
+            Vector3 side = normal * (width * .5f * taper);
+            Edge(Group.Blade, point - side, point + side, u, Color.white.WithAlpha(alpha), j > 0);
+        }
+    }
+
+    private void FlowTrail(Vector3 a, Vector3 b, float width, float alpha, int trailSeed, float phase)
+    {
+        if (alpha <= .001f || width <= .001f || (b - a).sqrMagnitude < .0001f) return;
+        Vector3 normal = new Vector3(-(b - a).z, 0f, (b - a).x).normalized;
+        for (int j = 0; j <= 24; j++)
+        {
+            float u = j / 24f;
+            float envelope = Mathf.Max(0f, Mathf.Sin(u * Mathf.PI));
+            float curl = Mathf.Sin(u * 10f - phase * 14f + trailSeed % 13) * envelope;
+            Vector3 point = (Vector3.Lerp(a, b, u) + normal * curl * width * .65f).WithY(Altitude);
+            Vector3 side = normal * (width * .5f * Mathf.Pow(envelope, .75f) * (.45f + .55f * u));
+            // Red selects the second trail's seed within the same Ribbon pass.
+            Edge(Group.Trail, point - side, point + side, u,
+                new Color(trailSeed - seed, 1f, 1f, alpha * (.25f + .75f * u)), j > 0);
+        }
+    }
+
     internal void PushBlade(Vector3 body, BladePose pose)
     { drawnBody = body; drawnBlade = pose; bladeFrame = Time.frameCount; }
     internal void Push(CompProperties_AbilityMingyuanTimeBurn props, int start, int randomSeed, Vector3 from, Vector3 to,
@@ -305,8 +320,7 @@ internal sealed class MingyuanTimeBurnEmitter : TimeBurnEmitterBase
 
     internal override void Prepare(Map map)
     {
-        ClearGeometry();
-        if (timing == null || !DebugViewSettings.drawThingsDynamic || !Anchor.TryResolve(map, out _)) return;
+        strip = 0;
         var view = Find.CameraDriver.CurrentViewRect.ExpandedBy(Mathf.CeilToInt(
             Mathf.Max(Style.hourglassSize * 1.5f, timing.radius * Style.finisherReachFactor + Style.finisherWidth)));
         int minX = Mathf.FloorToInt(Mathf.Min(Mathf.Min(origin.x, center.x), returnPosition.x));
@@ -317,6 +331,13 @@ internal sealed class MingyuanTimeBurnEmitter : TimeBurnEmitterBase
         if (origin.ToIntVec3().Fogged(map) && center.ToIntVec3().Fogged(map) && returnPosition.ToIntVec3().Fogged(map)) return;
         float tick = heldTick >= 0 ? heldTick : Mathf.Clamp(VisualClock.TicksSince(startedAt), 0f, timing.EndAt);
         Seconds = tick / 60f;
+        SetVectorChannel("trail", new Vector4(0f, 0f, seed % 997, 0f));
+        SetEmitterChannel("seed", seed % 997);
+        GameComponent_MxVfxCaptures.TryGetTexture(Snapshot, out RenderTexture outgoing);
+        SetTextureChannel("outbound", outgoing);
+        SetTextureChannel("returning", ReturnSnapshot > 0
+            ? GameComponent_MxVfxCaptures.TryGetTexture(ReturnSnapshot, out RenderTexture back) ? back : null
+            : outgoing);
         if (tick < timing.chargeTicks) Charge(tick);
         else if (tick < timing.PrepareAt + 9f) Dash(tick);
         if (tick >= timing.PrepareAt)
@@ -353,7 +374,7 @@ internal sealed class MingyuanTimeBurnEmitter : TimeBurnEmitterBase
             float a = i * 2.4f + u * 1.8f;
             Vector3 radial = new(Mathf.Cos(a), 0f, Mathf.Sin(a));
             Vector3 point = Vector3.Lerp(origin + radial * 1.7f, bladeTip, u * u);
-            Spark(point, .10f + strength * .10f, Mathf.Sin(u * Mathf.PI) * p, seed + i, bladeTip - point);
+            Spark(point, .10f + strength * .10f, Mathf.Sin(u * Mathf.PI) * p, bladeTip - point);
         }
         if (p > .65f)
         {
@@ -407,10 +428,10 @@ internal sealed class MingyuanTimeBurnEmitter : TimeBurnEmitterBase
                 Vector3 from = center + axis * ((Random(seed, i + 800) - .5f) * 2.8f);
                 Vector3 position = Vector3.Lerp(from, tip, phase * phase)
                     + normal * (side * Mathf.Sin(phase * Mathf.PI) * .55f);
-                Spark(position, .14f, Mathf.Sin(phase * Mathf.PI) * (.25f + .6f * windup), seed + i, tip - position);
+                Spark(position, .14f, Mathf.Sin(phase * Mathf.PI) * (.25f + .6f * windup), tip - position);
             }
             float glint = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(timing.FinisherAt - 4, timing.FinisherAt, tick));
-            Spark(tip, .40f * glint, glint, seed, current.dir, front: true);
+            Spark(tip, .40f * glint, glint, current.dir, front: true);
             return;
         }
 
@@ -424,15 +445,21 @@ internal sealed class MingyuanTimeBurnEmitter : TimeBurnEmitterBase
 
         float cutGlow = 1f - Mathf.SmoothStep(0f, 1f, age / 12f);
         if (cutGlow > 0f)
-            Accent.Quad(center.WithY(Altitude), axis * (Style.hourglassSize * .49f), normal * .46f,
-                new Color(1f, 1f, 1f, cutGlow), new Vector4(7f, age, seed % 997, 0f));
+        {
+            SetVectorChannel("incision", new Vector4(7f, age, seed % 997, 0f));
+            Vector3 mid = center.WithY(Altitude);
+            Vector3 reachAlong = axis * (Style.hourglassSize * .49f);
+            Vector3 across = normal * .46f;
+            Color tint = Color.white.WithAlpha(cutGlow);
+            Edge(Group.Incision, mid - reachAlong - across, mid - reachAlong + across, 0f, tint, false);
+            Edge(Group.Incision, mid + reachAlong - across, mid + reachAlong + across, 1f, tint, true);
+        }
         if (age >= 20f) return;
 
         float recoil = age / 20f;
         float expand = 1f - Mathf.Pow(1f - recoil, 3f);
         float reach = Mathf.Lerp(.4f, timing.radius, expand) / .90f;
-        Energy.Quad(center.WithY(AltitudeLayer.MoteLow.AltitudeFor()), Vector3.right * reach, Vector3.forward * reach,
-            new Color(1f, 1f, 1f, .72f * (1f - recoil)), new Vector4(8f, recoil, seed % 997, 0f));
+        Ring(center, reach, .72f * (1f - recoil), seed % 997, recoil, 8f);
     }
 
     private void DrawFinisherSweep(Vector3 start, Vector3 axis, Vector3 normal, float head, float tail, float age, float opacity)
@@ -452,12 +479,12 @@ internal sealed class MingyuanTimeBurnEmitter : TimeBurnEmitterBase
 
         float release = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(timing.FinisherAt - timing.CutAt, 8f, age));
         float width = Style.finisherWidth * Mathf.Lerp(.55f, 1f, release);
+        SetVectorChannel("blade", new Vector4(4f, Mathf.Clamp01(age / 21f), seed % 997, head));
         for (int layer = 0; layer < 2; layer++)
         {
             bool wake = layer == 0;
             float end = wake ? Mathf.Max(tail, head - .11f) : head;
             if (end - tail <= .003f) continue;
-            Vector4 state = new(wake ? 6f : 4f, Mathf.Clamp01(age / 21f), seed % 997, head);
             for (int j = 0; j <= 38; j++)
             {
                 float strip = j / 38f;
@@ -469,8 +496,8 @@ internal sealed class MingyuanTimeBurnEmitter : TimeBurnEmitterBase
                 float thickness = width * taper * (wake ? 1.24f : 1f) * Mathf.Lerp(.42f, 1f, u);
                 float alpha = opacity * Mathf.SmoothStep(0f, 1f, strip * 6f) * (wake ? .46f : 1f);
                 // The sharp edge stays on the path. The wider flame trails inside the swing.
-                Accent.Edge(point - across * thickness * .10f, point + across * thickness,
-                    u, new Color(1f, 1f, 1f, alpha), j > 0, state);
+                Edge(Group.Blade, point - across * thickness * .10f, point + across * thickness,
+                    u, new Color(wake ? 1f : 0f, 1f, 1f, alpha), j > 0);
             }
         }
     }
@@ -493,15 +520,17 @@ internal sealed class MingyuanTimeBurnEmitter : TimeBurnEmitterBase
         if (tick > timing.chargeTicks - 4 && tick < timing.chargeTicks + 2)
         {
             float flash = 1f - Mathf.Abs(tick - timing.chargeTicks + 1f) / 3f;
-            Line(tip - pose.edge * .65f, tip + pose.edge * .65f, .18f, flash, seed, 1f, front: true);
+            Flash(tip - pose.edge * .65f, tip + pose.edge * .65f, .18f, flash);
         }
     }
 
     private void Ghost(Vector3 position, float alpha, float remaining, int randomSeed, bool returning = false)
     {
         if (Snapshot <= 0 || alpha <= 0f) return;
-        (returning ? ReturningBody : Body).Quad(position.WithY(Altitude - .02f), Vector3.right, Vector3.forward,
-            new Color(1f, 1f, 1f, alpha), new Vector4(0f, remaining, randomSeed % 997, 0f));
+        // Per-echo coverage and noise offset accompany the texture bound by the Sprite pass.
+        Emit(position.WithY(Altitude - .02f), 0f, 1f,
+            new Color(remaining, (randomSeed - seed) / 6f, 1f, alpha),
+            (int)(returning ? Group.ReturningBody : Group.Body));
     }
 
     private void Rewind(float tick)
@@ -532,7 +561,7 @@ internal sealed class MingyuanTimeBurnEmitter : TimeBurnEmitterBase
             float at = MingyuanTimeBurnGeometry.RewindProgress(Mathf.Clamp01(p + (random - .5f) * .18f));
             Vector3 radial = new(Mathf.Cos(a - at * 3.2f), 0f, Mathf.Sin(a - at * 3.2f));
             Vector3 position = Vector3.Lerp(landing, returnPosition, at) + radial * Mathf.Lerp(1.1f, .12f, at);
-            Spark(position, .12f + random * .14f, energy * .8f, seed + i, direction - radial * .4f);
+            Spark(position, .12f + random * .14f, energy * .8f, direction - radial * .4f);
         }
     }
 }
@@ -555,6 +584,15 @@ public sealed class HediffComp_MingyuanTimeBurnVisual : HediffComp
         Maintain();
     }
     public override void CompPostTick(ref float severityAdjustment) { base.CompPostTick(ref severityAdjustment); Maintain(); }
+    public override void Notify_Spawned()
+    {
+        base.Notify_Spawned();
+        LongEventHandler.ExecuteWhenFinished(() =>
+        {
+            if (Pawn?.health?.hediffSet?.hediffs.Contains(parent) == true) Maintain();
+        });
+    }
+
     private void Maintain()
     {
         if (Pawn is not { Spawned: true, Dead: false }) { visual.Host?.Destroy(visual); visual = default; return; }
@@ -589,10 +627,9 @@ internal sealed class MingyuanTimeBurnMarkerEmitter : TimeBurnEmitterBase
     { Style = style; visualStart = start; cutAt = cut; primary = main; seed = randomSeed; }
     internal override void Prepare(Map map)
     {
-        ClearGeometry();
-        if (Style == null || !DebugViewSettings.drawThingsDynamic || Position.ToIntVec3().Fogged(map)
+        if (Position.ToIntVec3().Fogged(map)
             || !Find.CameraDriver.CurrentViewRect.ExpandedBy(3).Contains(Position.ToIntVec3())) return;
-        float age = cutAt >= 0 ? VisualClock.TicksSince(cutAt) : -1f;
+        float age = cutAt >= 0 ? Mathf.Max(0f, VisualClock.TicksSince(cutAt)) : -1f;
         Seconds = VisualClock.TicksSince(visualStart) / 60f;
         if (age >= 0 && age < 90f)
         {
@@ -600,7 +637,7 @@ internal sealed class MingyuanTimeBurnMarkerEmitter : TimeBurnEmitterBase
             if (!primary) Hourglass(Position, Style.markerSize * .7f, age, 1f, .55f, seed);
             for (int i = 0; i < 3; i++)
                 Spark(Position + Vector3.forward * (.18f + i * .12f), .06f,
-                    .35f * Mathf.Sin(Mathf.Clamp01(age / 90f) * Mathf.PI), seed + i);
+                    .35f * Mathf.Sin(Mathf.Clamp01(age / 90f) * Mathf.PI));
             return;
         }
         float alpha = age < 0 ? 1f : Mathf.SmoothStep(0f, 1f, (age - 90f) / 35f);

@@ -1,7 +1,6 @@
 #version 450
-layout(location=0) in vec2 vUv;
-layout(location=1) in vec4 vColor;
-layout(location=2) flat in vec4 vState;
+layout(location=0) in vec4 vColor;
+layout(location=1) in vec2 vUv;
 layout(location=0) out vec4 outColor;
 layout(set=2,binding=0) uniform MaterialUniforms {
     vec4 _Core; // @color @default = vec4(0.97,0.9,1.0,1.0)
@@ -10,6 +9,7 @@ layout(set=2,binding=0) uniform MaterialUniforms {
     vec4 _BloomTint; // @color @default = vec4(1.0,1.0,1.0,1.0)
     float _BloomIntensity; // @default = 1.0
     float _Time; // @default = 0.0
+    vec4 _State; // @default = vec4(0.0,0.0,0.0,0.0)
 } u;
 float hash(vec2 p) { p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
 float noise(vec2 p) {
@@ -17,7 +17,10 @@ float noise(vec2 p) {
     return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),f.x),f.y);
 }
 void main() {
+    vec4 vState=u._State;
     float mode=vState.x, seed=vState.z, t=u._Time;
+    if(mode==0.0) seed=mod(seed+round(vColor.r),997.0);
+    if(mode==4.0 && vColor.r>0.5) mode=6.0;
     vec2 p=vUv*2.0-1.0;
     float alpha=0.0, hot=0.0, radiance=1.0;
     vec3 color=u._Flame.rgb;

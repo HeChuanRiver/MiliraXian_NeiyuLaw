@@ -183,6 +183,12 @@ public class PawnFlyer_MingyuanAscendantFlameDash : PawnFlyer
         if (phase == DrawPhase.Draw) PushVisual();
     }
 
+    public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
+    {
+        visualBinding.End();
+        base.DeSpawn(mode);
+    }
+
     private void PushVisual()
     {
         var layers = visualBinding.BeginFrame(this, MingyuanVisualDefOf.MX_MY_Fire);
@@ -326,7 +332,7 @@ public class CompMingyuanAscendantFlameScorch : ThingComp
     private List<Pawn> pulseKeys;
     private List<int> pulseValues;
     private readonly List<Pawn> elapsedCooldowns = new();
-    private Mesh mesh;
+    private MingyuanVisualBinding visual;
     private bool meshDirty = true;
 
     private CompProperties_MingyuanAscendantFlameScorch Props => (CompProperties_MingyuanAscendantFlameScorch)props;
@@ -358,14 +364,35 @@ public class CompMingyuanAscendantFlameScorch : ThingComp
     public override void PostSpawnSetup(bool respawningAfterLoad)
     {
         base.PostSpawnSetup(respawningAfterLoad);
-        if (legacyPath == null) return;
-        cells ??= new();
-        int firstPulse = Find.TickManager.TicksGame + Mathf.Max(1, Props.pulseIntervalTicks);
-        foreach (IntVec3 cell in legacyPath)
-            if (cell.InBounds(parent.Map))
-                cells[cell] = new ScorchedCell { Caster = legacyCaster, Expires = legacyExpiry, NextPulse = firstPulse };
-        legacyPath = null;
-        legacyCaster = null;
+        if (legacyPath != null)
+        {
+            cells ??= new();
+            int firstPulse = Find.TickManager.TicksGame + Mathf.Max(1, Props.pulseIntervalTicks);
+            foreach (IntVec3 cell in legacyPath)
+                if (cell.InBounds(parent.Map))
+                    cells[cell] = new ScorchedCell { Caster = legacyCaster, Expires = legacyExpiry, NextPulse = firstPulse };
+            legacyPath = null;
+            legacyCaster = null;
+        }
+        if (respawningAfterLoad) LongEventHandler.ExecuteWhenFinished(RestoreVisualExpiries);
+    }
+
+    private void RestoreVisualExpiries()
+    {
+        if (!parent.Spawned) return;
+        durationBonuses.Clear();
+        foreach (var data in cells.Values)
+            data.RenderedExpiry = data.Expires + DurationBonusFor(data);
+        meshDirty = true;
+    }
+
+    private int DurationBonusFor(ScorchedCell data)
+    {
+        Pawn caster = data.Caster;
+        if (caster == null) return 0;
+        if (!durationBonuses.TryGetValue(caster, out int bonus))
+            durationBonuses[caster] = bonus = data.DurationBonus;
+        return bonus;
     }
 
     internal void Ignite(IntVec3 cell, Pawn caster, int? duration = null, int? nextPulse = null)
@@ -382,6 +409,7 @@ public class CompMingyuanAscendantFlameScorch : ThingComp
         data.Caster = caster;
         data.Duration = lifetime;
         data.Expires = expires;
+        data.RenderedExpiry = expires + DurationBonusFor(data);
         meshDirty = true;
     }
 
@@ -425,15 +453,17 @@ public class CompMingyuanAscendantFlameScorch : ThingComp
                 expired.Add(cell);
                 continue;
             }
-            if (!durationBonuses.TryGetValue(caster, out int bonus))
-                durationBonuses[caster] = bonus = data.DurationBonus;
-            int effectiveExpiry = data.Expires + bonus;
+            int effectiveExpiry = data.Expires + DurationBonusFor(data);
             if (effectiveExpiry < now)
             {
                 expired.Add(cell);
                 continue;
             }
-            meshDirty |= data.RenderedExpiry != effectiveExpiry;
+            if (data.RenderedExpiry != effectiveExpiry)
+            {
+                data.RenderedExpiry = effectiveExpiry;
+                meshDirty = true;
+            }
 
             if (now >= data.NextPulse)
             {
@@ -482,25 +512,25 @@ public class CompMingyuanAscendantFlameScorch : ThingComp
     {
         if (cells.Count == 0)
         {
-            if (mesh != null) Object.Destroy(mesh);
-            mesh = null;
+            visual.End();
             meshDirty = true;
             return;
         }
-        if (meshDirty)
+        var layers = visual.BeginFrame(parent, MingyuanVisualDefOf.MX_MY_Fire);
+        if (layers == null) return;
+        Mesh mesh = layers.ScorchMesh;
+        if (meshDirty || mesh.vertexCount == 0)
         {
-            mesh ??= new Mesh { name = "Mingyuan scorch" };
             MingyuanFireVfx.BuildScorch(mesh, cells, Props.durationTicks);
             meshDirty = false;
         }
-        MingyuanFireVfx.DrawScorch(mesh, Props.durationTicks);
+        layers.ScorchDuration = Mathf.Max(1, Props.durationTicks);
     }
 
     public override void PostDeSpawn(Map map, DestroyMode mode = DestroyMode.Vanish)
     {
         base.PostDeSpawn(map, mode);
-        if (mesh != null) Object.Destroy(mesh);
-        mesh = null;
+        visual.End();
         meshDirty = true;
     }
 }

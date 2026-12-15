@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using MiliraXian.Characters.Common.Vfx;
+using MiliraXian.Characters.Common.Vfx.Emitter;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -189,11 +190,11 @@ internal sealed class MingyuanCombustionVfx
         float size = ball.Size * (core ? CoreLaunchScale + 0.16f * speed : 1f + 0.12f * speed);
 
         float projection = size * Mathf.Lerp(1.45f, 0.64f, fall);
-        DrawLayer(layers, impact, MeshPool.plane10, ball.Landing, 0, projection, projection, time, fall, ball.Seed,
+        DrawLayer(layers, MingyuanFireLayer.CombustionImpact, ball.Landing, 0, projection, projection, time, fall, ball.Seed,
             speed * (core ? 0.52f : 0.32f), 3, core ? 1 : 0, 0, ground: true);
         if (speed > 0f)
         {
-            DrawLayer(layers, flame, Strip, (head + tail) * 0.5f, angle,
+            DrawLayer(layers, MingyuanFireLayer.CombustionBody, (head + tail) * 0.5f, angle,
                 size * Tuning.trailWidth, direction.magnitude + size * 0.72f, time, fall,
                 ball.Seed, speed, 1, core ? 1 : 0, core ? 0.16f : 0.075f, altitudeOffset: -0.006f);
             Particles(layers, tail, size, time, fall, ball.Seed, speed * 0.85f, ParticleMotion.Wake, angle,
@@ -206,12 +207,12 @@ internal sealed class MingyuanCombustionVfx
             // Release the tension built by the converging sparks before the long dive.
             float launchAge = elapsed - ball.Launch;
             float release = 1f - Mathf.Clamp01(launchAge / 7f);
-            DrawLayer(layers, impact, MeshPool.plane10, origin, angle, size * 1.25f, size * 1.25f,
+            DrawLayer(layers, MingyuanFireLayer.CombustionImpact, origin, angle, size * 1.25f, size * 1.25f,
                 time, fall, ball.Seed, release * 0.61f, 2, 1, 0.16f);
         }
         float burst = 1f - Mathf.Clamp01(Mathf.Abs(fall - 0.68f) / 0.14f);
         if (!core && burst > 0f)
-            DrawLayer(layers, impact, MeshPool.plane10, head, 0, size * 2.1f, size * 2.1f,
+            DrawLayer(layers, MingyuanFireLayer.CombustionImpact, head, 0, size * 2.1f, size * 2.1f,
                 time, (fall - 0.54f) / 0.28f, ball.Seed, burst * 0.62f, 0, 0, 0.075f);
     }
 
@@ -225,13 +226,13 @@ internal sealed class MingyuanCombustionVfx
         float radius = fireball.radius;
         float flash = 1f - Mathf.Clamp01(age / (core ? 9f : 4f));
         if (flash > 0)
-            DrawLayer(layers, impact, MeshPool.plane10, at, 0, radius * 1.2f, radius * 1.2f,
+            DrawLayer(layers, MingyuanFireLayer.CombustionImpact, at, 0, radius * 1.2f, radius * 1.2f,
                 time, life, seed, flash * 0.94f, 2, core ? 1 : 0, 0.19f);
         if (core)
         {
             float surge = 1f - Mathf.Clamp01(age / 22f);
             float haloSize = radius * Mathf.Lerp(1.4f, 0.55f, surge);
-            DrawLayer(layers, impact, MeshPool.plane10, at, 0, haloSize, haloSize,
+            DrawLayer(layers, MingyuanFireLayer.CombustionImpact, at, 0, haloSize, haloSize,
                 time, life, seed, surge * 0.56f, 5, 1, 0.19f, ground: true);
         }
         int waves = core ? 3 : 1;
@@ -240,17 +241,17 @@ internal sealed class MingyuanCombustionVfx
             float wave = (age - i * 4f) / (core ? 27f + i * 10f : 18f);
             if (wave < 0f || wave >= 1f) continue;
             float size = radius * (2f / 0.92f) * (1f - i * 0.16f);
-            DrawLayer(layers, impact, MeshPool.plane10, at, i * 67f, size, size, time, wave,
+            DrawLayer(layers, MingyuanFireLayer.CombustionImpact, at, i * 67f, size, size, time, wave,
                 seed + i * 9.1f, Mathf.Lerp(0.83f, 0.36f, wave) * (i == 2 ? 0.5f : 1f)
                     * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.90f, 1f, wave))),
                 0, i, i == 0 ? 0.14f : 0.045f, ground: true);
         }
         DrawPlumes(layers, at, age, time, core, seed, radius);
         if (!fireball.leavesScorch)
-            DrawLayer(layers, impact, MeshPool.plane10, at, seed * 17f, radius * 2.3f, radius * 2.3f,
+            DrawLayer(layers, MingyuanFireLayer.CombustionImpact, at, seed * 17f, radius * 2.3f, radius * 2.3f,
                 time, life, seed, (1f - life) * 0.65f, 1, core ? 1 : 0, 0, ground: true);
         if (Quality > 0)
-            DrawLayer(layers, impact, MeshPool.plane10, at + Vector3.forward * life * radius, 0,
+            DrawLayer(layers, MingyuanFireLayer.CombustionImpact, at + Vector3.forward * life * radius, 0,
                 radius * (0.65f + life * 1.4f), radius * (0.65f + life * 1.4f),
                 time, life, seed, Mathf.Sin(life * Mathf.PI) * 0.21f, 4, 0, 0);
         Particles(layers, at, radius * (core ? 1.7f : 1.8f), time, life, seed, 1f, ParticleMotion.Impact,
@@ -271,7 +272,7 @@ internal sealed class MingyuanCombustionVfx
             float height = radius * Mathf.Lerp(0.42f, core ? 1.68f : 1.85f, expansion) / (1f + 0.32f * Math.Abs(side));
             float width = radius * Mathf.Lerp(0.62f, core ? 0.97f : 1.45f, expansion);
             float alpha = Mathf.SmoothStep(0f, 1f, progress * 14f) * Mathf.Pow(1f - progress, 1.45f);
-            DrawLayer(layers, flame, Strip, at + direction * (height * 0.44f), angle, width, height,
+            DrawLayer(layers, MingyuanFireLayer.CombustionBody, at + direction * (height * 0.44f), angle, width, height,
                 time, progress, seed + i * 16f, alpha, 2, core ? 1 : 0, i == 0 ? 0.16f : 0.04f);
         }
     }
@@ -283,11 +284,11 @@ internal sealed class MingyuanCombustionVfx
         if (!failed)
         {
             float halo = size * (core ? 1.85f : 1.65f);
-            DrawLayer(layers, impact, MeshPool.plane10, at, angle, halo, halo * (1f + stretch * 0.22f),
+            DrawLayer(layers, MingyuanFireLayer.CombustionImpact, at, angle, halo, halo * (1f + stretch * 0.22f),
                 time, stretch, seed, alpha * (core ? 0.65f : 0.38f), 5, core ? 1 : 0,
                 core ? 0.14f : 0f, altitudeOffset: -0.01f);
         }
-        DrawLayer(layers, flame, MeshPool.plane10, at, angle, size, size * (1f + stretch * 0.18f),
+        DrawLayer(layers, MingyuanFireLayer.CombustionBody, at, angle, size, size * (1f + stretch * 0.18f),
             time, stretch, seed, alpha, 0, core ? 1 : 0, core ? 0.16f : 0.08f);
         if (core)
             Particles(layers, at, size, time, stretch, seed, alpha * 0.75f, ParticleMotion.Corona, angle, 0.11f);
@@ -303,7 +304,7 @@ internal sealed class MingyuanCombustionVfx
             return;
         }
         float diameter = radius * (2f / 0.93f);
-        DrawLayer(layers, sigil, MeshPool.plane10, at, angle, diameter, diameter,
+        DrawLayer(layers, MingyuanFireLayer.CombustionSigil, at, angle, diameter, diameter,
             time, progress, seed, alpha, 0, charge, 0.045f + charge * 0.035f, ground: true);
     }
 
@@ -311,7 +312,7 @@ internal sealed class MingyuanCombustionVfx
         ParticleMotion motion, float angle = 0f, float glow = 0f)
     {
         if (failed) return;
-        DrawLayer(layers, particle, particleMeshes[Quality], at, angle, size, size, time, life, seed,
+        DrawLayer(layers, MingyuanFireLayer.CombustionParticles, at, angle, size, size, time, life, seed,
             alpha, (int)motion, 0, glow);
     }
 
@@ -330,15 +331,14 @@ internal sealed class MingyuanCombustionVfx
     private static bool Visible(Vector3 center, float margin) => Find.CameraDriver != null
         && Find.CameraDriver.CurrentViewRect.ExpandedBy(Mathf.CeilToInt(margin)).Contains(center.ToIntVec3());
 
-    private static Material flame, impact, sigil, particle, fallback, fallbackCore;
-    private static Mesh[] strips, particleMeshes;
+    private static Material sigil, particle, fallback, fallbackCore;
     private static bool initialized, failed;
     private static readonly MaterialPropertyBlock Block = new();
     private static readonly int FrameId = Shader.PropertyToID("_CombustionFrame");
     private static readonly int ShapeId = Shader.PropertyToID("_CombustionShape");
     private static readonly int CaptureId = Shader.PropertyToID("_CombustionCapture");
     private static ScreenBloomProperties bloom;
-    private static Mesh Strip => failed ? MeshPool.plane10 : strips[Quality];
+    private static int ParticleCount(int quality) => quality == 0 ? 16 : quality == 1 ? 32 : 56;
 
     private static void EnsureResources()
     {
@@ -351,26 +351,15 @@ internal sealed class MingyuanCombustionVfx
             const string path = "MiliraXianMingyuan/Effect/InstantCombustion/";
             fallback = MaterialPool.MatFrom(path + "SmallFireball", fireShader, Color.white);
             fallbackCore = MaterialPool.MatFrom(path + "CoreFireball", fireShader, Color.white);
-            flame = Material("MX_Mingyuan_CombustionFlame");
-            impact = Material("MX_Mingyuan_CombustionImpact");
+            Material("MX_Mingyuan_CombustionFlame");
+            Material("MX_Mingyuan_CombustionImpact");
             sigil = Material("MX_Mingyuan_CombustionSigil");
             particle = Material("MX_Mingyuan_CombustionParticle");
-            strips = new Mesh[3];
-            particleMeshes = new Mesh[3];
-            for (int i = 0; i < 3; i++)
-            {
-                strips[i] = BuildMesh(i == 0 ? 6 : i == 1 ? 10 : 16, false);
-                particleMeshes[i] = BuildMesh(i == 0 ? 16 : i == 1 ? 32 : 56, true);
-            }
             bloom = new ScreenBloomProperties { group = DefDatabase<ScreenBloomGroupDef>.GetNamed("MX_ScreenBloom_Glow") };
         }
         catch (Exception ex)
         {
             failed = true;
-            if (strips != null)
-                foreach (Mesh mesh in strips) UnityEngine.Object.Destroy(mesh);
-            if (particleMeshes != null)
-                foreach (Mesh mesh in particleMeshes) UnityEngine.Object.Destroy(mesh);
             Log.ErrorOnce("[明渊瞬时燃烧] 专用 Shader 加载失败，使用原版火光与爆炸。" + ex, 197633803);
         }
     }
@@ -381,7 +370,7 @@ internal sealed class MingyuanCombustionVfx
             throw new InvalidOperationException(name + " 未在原生渲染管线中注册");
         Shader shader = DefDatabase<ShaderDef>.GetNamed(name).Shader;
         if (shader == null) throw new InvalidOperationException(name + " 未能加载");
-        return MaterialPool.MatFrom(new MaterialRequest(BaseContent.WhiteTex, shader, Color.white));
+        return VfxMaterialCache.FromShader(BaseContent.WhiteTex, shader);
     }
 
     internal static bool NeedsFallback
@@ -389,35 +378,46 @@ internal sealed class MingyuanCombustionVfx
         get { EnsureResources(); return failed; }
     }
 
-    private static void DrawLayer(MingyuanVisualEmitter layers, Material material, Mesh mesh, Vector3 at, float angle, float width, float height,
+    private static void DrawLayer(MingyuanVisualEmitter layers, MingyuanFireLayer layer, Vector3 at, float angle, float width, float height,
         float time, float progress, float seed, float alpha, int mode, float detail, float glow,
         bool ground = false, float altitudeOffset = 0f)
     {
         if (alpha <= 0.001f || !Visible(at, Mathf.Max(width, height))) return;
         at.y = (ground ? AltitudeLayer.MoteLow : AltitudeLayer.MoteOverheadLow).AltitudeFor() + altitudeOffset;
         var matrix = Matrix4x4.TRS(at, Quaternion.AngleAxis(angle, Vector3.up), new Vector3(width, 1, height));
-        Block.Clear();
         if (failed)
         {
-            if (ground || mode != 0) return;
-            Material sprite = detail > 0f ? fallbackCore : fallback;
-            if (sprite == null) return;
-            Block.SetColor(ShaderPropertyIDs.Color, Color.white.WithAlpha(alpha));
-            Graphics.DrawMesh(MeshPool.plane10, matrix, sprite, 0, null, 0, Block);
+            if (!ground && mode == 0 && layer == MingyuanFireLayer.CombustionBody)
+                layers?.AddFallback(detail > 0f ? fallbackCore : fallback, matrix, alpha);
             return;
         }
-        if (material == flame && mode == 1) time *= Tuning.trailFlowSpeed * (0.65f + progress);
-        // Frame = seconds, lifecycle, stable seed, opacity.
-        // Shape = profile, core/layer variant, ribbon displacement, quality.
-        if (layers != null && mesh == MeshPool.plane10)
+        bool trail = layer == MingyuanFireLayer.CombustionBody && mode is 1 or 2;
+        bool sparks = layer == MingyuanFireLayer.CombustionParticles;
+        if (trail && mode == 1) time *= Tuning.trailFlowSpeed * (0.65f + progress);
+        if (layers != null)
         {
-            MingyuanFireLayer layer = material == flame ? MingyuanFireLayer.CombustionBody
-                : material == impact ? MingyuanFireLayer.CombustionImpact : MingyuanFireLayer.CombustionSigil;
+            int segments = sparks ? ParticleCount(Quality) : !trail ? 1 : Quality == 0 ? 6 : Quality == 1 ? 10 : 16;
             layers.Batch(layer).Add(matrix, new Vector4(time, progress, seed, alpha),
                 new Vector4(mode, detail, Tuning.trailDistortion, Quality),
-                glow * Mathf.Clamp(Tuning.bloomIntensity, 0f, 0.35f) / 0.16f);
+                glow * Mathf.Clamp(Tuning.bloomIntensity, 0f, 0.35f) / 0.16f, segments, sparks);
             return;
         }
+
+        // The paused targeting preview has no owner in the map simulation.
+        DrawPreview(sparks, matrix, time, progress, seed, alpha, mode, detail, glow);
+    }
+
+    private static void DrawPreview(bool sparks, Matrix4x4 matrix, float time, float progress, float seed,
+        float alpha, int mode, float detail, float glow)
+    {
+        Mesh mesh = MeshPool.plane10;
+        if (sparks)
+        {
+            if (VfxDefCompiler.EffectOf(MingyuanVisualDefOf.MX_MY_Fire) is not MingyuanVisualEffect effect) return;
+            mesh = effect.PreviewParticles(Quality, ParticleCount(Quality));
+        }
+        Material material = sparks ? particle : sigil;
+        Block.Clear();
         Block.SetVector(FrameId, new Vector4(time, progress, seed, alpha));
         Block.SetVector(ShapeId, new Vector4(mode, detail, Tuning.trailDistortion, Quality));
         Block.SetColor("_BloomTint", Color.white);
@@ -428,35 +428,5 @@ internal sealed class MingyuanCombustionVfx
         Block.SetFloat(CaptureId, 1);
         bloom.intensity = glow * Mathf.Clamp(Tuning.bloomIntensity, 0f, 0.35f) / 0.16f;
         ScreenBloom.Submit(bloom, mesh, matrix, material, Block);
-    }
-
-    private static Mesh BuildMesh(int count, bool particles)
-    {
-        var vertices = new List<Vector3>();
-        var uv = new List<Vector2>();
-        var data = new List<Vector4>();
-        var indices = new List<int>();
-        for (int i = 0; i < count; i++)
-        {
-            int start = vertices.Count;
-            for (int corner = 0; corner < 4; corner++)
-            {
-                float x = corner >= 2 ? 1f : 0f;
-                float y = corner == 1 || corner == 2 ? 1f : 0f;
-                float along = particles ? y : (i + y) / count;
-                vertices.Add(new Vector3(x - 0.5f, 0, along - 0.5f));
-                uv.Add(new Vector2(x, along));
-                data.Add(new Vector4(i, 0, 0, 0));
-            }
-            indices.Add(start); indices.Add(start + 1); indices.Add(start + 2);
-            indices.Add(start); indices.Add(start + 2); indices.Add(start + 3);
-        }
-        var mesh = new Mesh { name = particles ? "Mingyuan combustion sparks" : "Mingyuan combustion ribbon" };
-        mesh.SetVertices(vertices);
-        mesh.SetUVs(0, uv);
-        mesh.SetUVs(1, data);
-        mesh.SetTriangles(indices, 0);
-        mesh.bounds = new Bounds(Vector3.zero, new Vector3(8, 2, 10));
-        return mesh;
     }
 }
