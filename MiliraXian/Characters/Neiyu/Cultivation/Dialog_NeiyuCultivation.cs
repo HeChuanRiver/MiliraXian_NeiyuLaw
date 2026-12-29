@@ -28,6 +28,13 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
             Mathf.Min(1680f, Mathf.Max(240f, width - 32f)),
             Mathf.Min(1000f, Mathf.Max(240f, height - 32f)));
 
+        public override void PostClose()
+        {
+            base.PostClose();
+            if (model.LearnedOn != null && model.LearnedOn == model.Pawn.Map && model.LearnedOn == Find.CurrentMap)
+                CultivationService.State(model.Pawn)?.Reactions.Offer(NeiyuReaction.Insight);
+        }
+
         public override void WindowUpdate()
         {
             base.WindowUpdate();

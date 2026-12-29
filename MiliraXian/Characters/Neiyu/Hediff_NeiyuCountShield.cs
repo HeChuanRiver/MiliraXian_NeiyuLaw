@@ -207,6 +207,8 @@ namespace MiliraXian.Characters.Neiyu
                 if (!stage3BuffPhaseAnnounced && IsInStage3BuffWindow(now))
                 {
                     stage3BuffPhaseAnnounced = true;
+                    if (now == phase3AbsorbUntilTick)
+                        CultivationService.State(Pawn)?.Reactions.Offer(NeiyuReaction.Focus);
                     PlayShieldBreakFx();
                     if (Pawn != null)
                     {
@@ -228,9 +230,10 @@ namespace MiliraXian.Characters.Neiyu
         public bool TryAbsorb(ref DamageInfo dinfo, ref bool absorbed)
         {
             int before = phase2Charges, previousStage = stage;
+            bool wasOverloaded = overloadUsed;
             bool result = TryAbsorbCore(ref dinfo, ref absorbed);
             if (result && absorbed)
-                CultivationService.State(Pawn)?.NotifyShield(dinfo);
+                CultivationService.State(Pawn)?.NotifyShield(dinfo, previousStage, stage, !wasOverloaded && overloadUsed);
             if (previousStage == 2 && before > 0 && phase2Charges == 0)
                 CultivationService.State(Pawn)?.Trigger(CultivationEffect.BreakStep);
             return result;
@@ -706,6 +709,7 @@ namespace MiliraXian.Characters.Neiyu
         {
             ApplyStage3BloodLoss();
             EnterWeak(now);
+            if (now == CurrentTick) CultivationService.State(Pawn)?.Reactions.Offer(NeiyuReaction.Exhausted);
             if (Pawn != null)
             {
                 Messages.Message("MX_NL_ShieldStage3Ended".Translate(Pawn.LabelShort), Pawn, MessageTypeDefOf.CautionInput);
@@ -733,6 +737,8 @@ namespace MiliraXian.Characters.Neiyu
             if (weakWasActive && !weakNow)
             {
                 weakShieldExhaustedAnnounced = false;
+                if (now == CurrentTick && now == weakUntilTick)
+                    CultivationService.State(Pawn)?.Reactions.Offer(NeiyuReaction.Relief);
 
                 EnterStage1(now);
             }

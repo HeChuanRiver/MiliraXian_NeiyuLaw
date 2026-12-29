@@ -8,7 +8,7 @@ using Verse;
 
 namespace MiliraXian.Characters.Common
 {
-    // Exact references found in the 1.6 save, routed to the existing owners of their data.
+    // Exact references from older saves, routed to the existing owners of their data.
     // This does not rewrite namespaces generally or add a second component/state implementation.
     internal static class LegacySaveReferences
     {
@@ -21,6 +21,7 @@ namespace MiliraXian.Characters.Common
             { "MiliraXian.Characters.Biography.Hediff_BiographyTracker", typeof(Hediff_BiographyTracker) },
             { "MiliraXian.Characters.Neiyu.GameComponent_NeiyuLawUpdateLog", typeof(GameComponent_NeiyuLawUpdateLog) },
             { "MiliraXian.Characters.Vfx.MapComponent_PawnAfterimages", typeof(MapComponent_PawnAfterimages) },
+            { "MiliraXian.Characters.QingHe.Vfx.MapComponent_QingheVfx", typeof(RetiredQingheVisuals) },
             // Qinghe's posture moved to the shared combat posture (Common/Combat).
             { "MiliraXian.Characters.Neiyu.Hediff_NeiyuPosture", typeof(Combat.Hediff_CombatPosture) },
             { "MiliraXian.Characters.Neiyu.JobDriver_NeiyuPostureBroken", typeof(Combat.JobDriver_CombatPostureBroken) },
@@ -51,6 +52,18 @@ namespace MiliraXian.Characters.Common
                 foreach (string direction in new[] { "North", "East", "South", "West" })
                     aliases.Add("Milira_Fly" + direction + "_" + character, "Milira_Fly" + direction);
             return aliases;
+        }
+    }
+
+    // 旧渲染器只留下空节点。同一张地图已保存共用渲染器，直接改名会让它绘制两次。
+    // CustomMapComponent 不会为新地图自动创建，读完旧档就从该地图移除。
+    internal sealed class RetiredQingheVisuals : CustomMapComponent
+    {
+        public RetiredQingheVisuals(Map map) : base(map) { }
+
+        public override void ExposeData()
+        {
+            if (Scribe.mode == LoadSaveMode.PostLoadInit) map.components.Remove(this);
         }
     }
 

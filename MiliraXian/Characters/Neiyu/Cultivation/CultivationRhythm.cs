@@ -103,7 +103,9 @@ public sealed partial class Hediff_NeiyuCultivation
                 if (ability.def.category == CultivationDefOf.MX_NeiyuSkill && ability.CooldownTicksRemaining > 0)
                     Common.GameComponent_CharacterPowerTransition.ShortenCooldown(ability, reduction);
         }
-        if (InCombat && spellForms == 7 && Trigger(CultivationEffect.Finale)) spellForms = 0;
+        bool finale = InCombat && spellForms == 7 && Trigger(CultivationEffect.Finale);
+        if (finale) spellForms = 0;
+        Reactions.SwitchForm(before, after, finale, Now - lastDamage >= 180);
     }
 
     private static bool IsForm(ThingDef weapon) =>
@@ -115,10 +117,19 @@ public sealed partial class Hediff_NeiyuCultivation
         Combat();
         Count(CultivationTrial.Dodge);
         Trigger(CultivationEffect.DodgeStep);
+        Reactions.Offer(NeiyuReaction.Dodge);
     }
-    internal void NotifyParry() => counterReady = Has(CultivationEffect.ParryCounter);
-    internal void NotifyShield(DamageInfo damage)
+    internal void NotifyParry(bool perfect)
     {
+        counterReady = Has(CultivationEffect.ParryCounter);
+        Reactions.Parried(perfect);
+    }
+    internal void NotifyShield(DamageInfo damage, int before, int after, bool overloaded)
+    {
+        if (before != 3 && after == 3) Reactions.Offer(NeiyuReaction.Startled);
+        else if (overloaded) Reactions.Offer(NeiyuReaction.Exhausted);
+        else if (after != 3 && damage.Instigator?.HostileTo(pawn) == true) Reactions.Blocked(damage.Amount >= 30f);
+        else if (after != 3) Reactions.RecordDecision(NeiyuReaction.Shield, "护身已全挡，未确认敌对攻击者");
         Count(CultivationTrial.ShieldAbsorb);
         if (damage.Instigator == null || !damage.Instigator.HostileTo(pawn)) return;
         Combat();
@@ -127,6 +138,7 @@ public sealed partial class Hediff_NeiyuCultivation
     internal void NotifyCast(Ability ability, LocalTargetInfo? target)
     {
         if (NeiyuPowerBalance.AbilitiesDisabled || !pawn.Spawned || ability?.def == null) return;
+        if (SpellForm(ability.def) != 0) Reactions.Cast();
         if (!InCombat && !(target.HasValue && ValidEnemy(target.Value.Thing))
             && !pawn.Map.mapPawns.AllPawnsSpawned.Any(p => p.HostileTo(pawn) && !p.Dead && !p.Downed
                 && p.Position.DistanceToSquared(pawn.Position) <= 1600)) return;
@@ -148,6 +160,25 @@ public sealed partial class Hediff_NeiyuCultivation
         if (totalDamageDealt <= 0) return;
         lastDamage = Now;
         if (ValidEnemy(dinfo.Instigator)) Combat();
+        if (!dinfo.Def.ExternalViolenceFor(pawn) || dinfo.Instigator == pawn) return;
+        // 坍塌和无来源的直接打击也会造成实伤。周期伤害不能凭扣血单独触发。
+        var armor = dinfo.Def.armorCategory?.armorRatingStat;
+        if (armor == StatDefOf.ArmorRating_Sharp || armor == StatDefOf.ArmorRating_Blunt
+            || dinfo.Tool != null || dinfo.Weapon != null || dinfo.Def.isExplosive
+            || dinfo.Instigator is Pawn or Building or Projectile || Patch_CombatBlockProjectile.Current != null)
+            Reactions.HitBy(dinfo.Instigator);
+    }
+    public override void Notify_PawnDamagedThing(Thing thing, DamageInfo dinfo, DamageWorker.DamageResult result)
+    {
+        base.Notify_PawnDamagedThing(thing, dinfo, result);
+        if (pawn.Spawned && thing is Pawn victim && result?.totalDamageDealt > 0f && dinfo.Def.ExternalViolenceFor(victim))
+            Reactions.Damaged(victim);
+    }
+    public override void Notify_PawnUsedVerb(Verb verb, LocalTargetInfo targets)
+    {
+        base.Notify_PawnUsedVerb(verb, targets);
+        if (targets.Thing is Pawn { Spawned: true, Dead: false, Downed: false } enemy && ValidEnemy(enemy))
+            Reactions.Engage();
     }
     public override void Notify_KilledPawn(Pawn victim, DamageInfo? dinfo)
     {
@@ -211,6 +242,7 @@ public sealed partial class Hediff_NeiyuCultivation
         if (form == NormalHit.None) return;
         if (hostile)
         {
+            Reactions.Engage();
             Combat();
             Count(CultivationTrial.Attack);
         }
@@ -227,6 +259,7 @@ public sealed partial class Hediff_NeiyuCultivation
 
     internal void ConfirmDamage(Pawn enemy, NormalHit form)
     {
+        if (form == NormalHit.Bow && Equipped(form)) Reactions.BowHit();
         if (form == NormalHit.None) Combat();
         if (form is not (NormalHit.Sword or NormalHit.Bow) || !Equipped(form)) return;
         AimAt(enemy);

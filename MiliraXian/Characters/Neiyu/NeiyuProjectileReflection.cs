@@ -47,8 +47,10 @@ internal static class NeiyuProjectileReflection
         start.z = Mathf.Clamp(start.z, .05f, projectile.Map.Size.z - .05f);
         int ticks = Mathf.Max(1, Mathf.CeilToInt((destination - start).magnitude / speed));
 
-        Cultivation.CultivationService.State(defender)?.NotifyParry();
+        var state = Cultivation.CultivationService.State(defender);
+        state?.NotifyParry(outcome == 2);
         Redirect(projectile, defender, shooter, start, destination, ticks);
+        state?.Reactions.Reflected(projectile, outcome == 2);
         NeiyuSwordCombatVfx.Reflect(defender, contact, back, outcome == 2);
         // No posture, stun or opening is applied to the shooter. The existing
         // projectile keeps its Def, equipment, quality, payload, damage override,

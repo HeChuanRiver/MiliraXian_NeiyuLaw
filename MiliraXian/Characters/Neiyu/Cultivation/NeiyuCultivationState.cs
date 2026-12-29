@@ -10,6 +10,8 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
     public sealed partial class Hediff_NeiyuCultivation : Hediff_CharacterPerkTree
     {
         private int schemaVersion;
+        private NeiyuReactions reactions;
+        internal NeiyuReactions Reactions => reactions ??= new NeiyuReactions(this);
         internal bool SuppressInitialGrant;
         private readonly Dictionary<AbilityDef, NeiyuCultivationNodeDef> abilities = new();
         private readonly Dictionary<ThingDef, CultivationEquipmentBonus> equipment = new();
@@ -56,6 +58,24 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
             if (!SuppressInitialGrant) InitializeNew();
         }
 
+        public override void Notify_Spawned()
+        {
+            base.Notify_Spawned();
+            reactions?.Spawned();
+        }
+
+        public override void PostTick()
+        {
+            base.PostTick();
+            if (pawn.Spawned && !pawn.Dead && pawn.Faction == Faction.OfPlayer) Reactions.Tick();
+        }
+
+        public override void Notify_RelationAdded(Pawn otherPawn, PawnRelationDef relationDef)
+        {
+            base.Notify_RelationAdded(otherPawn, relationDef);
+            if (pawn.Spawned) Reactions.RelationAdded(otherPawn, relationDef);
+        }
+
         internal void InitializeNew()
         {
             if (Initialized) return;
@@ -76,6 +96,7 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
             base.ExposeData();
             Scribe_Values.Look(ref schemaVersion, "mx_neiyu_cultivationSchema", 0);
             ExposeRhythm();
+            Reactions.ExposeData();
             if (Scribe.mode == LoadSaveMode.PostLoadInit) RebuildProjection();
         }
 

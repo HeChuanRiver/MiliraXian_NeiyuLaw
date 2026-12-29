@@ -275,6 +275,8 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
             return true;
         }
 
+        internal Map LearnedOn { get; private set; }
+
         internal bool ConfirmLearn(NeiyuCultivationNodeDef node, int level)
         {
             if (node != Selected || Preview != level || !CanBuy
@@ -283,7 +285,10 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
                 Result = "MX_Cultivation_NodeChanged".Translate().ToString();
                 return false;
             }
+            int before = State.Tree.GetNodeLevel(node);
             bool success = CultivationService.TryLearn(Pawn, node, out string message);
+            if (success && State.Tree.GetNodeLevel(node) > before && Pawn.Map == Find.CurrentMap)
+                LearnedOn = Pawn.Map;
             InvalidateInventory();
             RefreshStates(inventoryChanged: true);
             if (success) Select(node);

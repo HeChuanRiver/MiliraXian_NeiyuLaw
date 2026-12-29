@@ -4,6 +4,7 @@ using Verse;
 namespace MiliraXian.Characters.Mingyuan
 {
     // All motion is a function of the saved controller's age, never wall time or Rand.
+    [StaticConstructorOnStartup]
     internal static class MingyuanBowVisualDrawer
     {
         private const int AlphaSteps = 16;

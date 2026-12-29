@@ -40,6 +40,12 @@ public sealed partial class Hediff_NeiyuCultivation
             if (previous >= objective.Target) continue;
             progress[objective.Node] = Math.Min(objective.Target, previous + amount);
             ProgressRevision++;
+            if (trial != CultivationTrial.ColonyTime && progress[objective.Node] == objective.Target
+                && !HasMissingTrial(objective.Node))
+                Reactions.Offer(NeiyuReaction.Victory);
+            else if (trial != CultivationTrial.ColonyTime && objective.Target >= 4
+                && previous < objective.Target / 2 && progress[objective.Node] >= objective.Target / 2)
+                Reactions.InsightMoment();
         }
     }
 

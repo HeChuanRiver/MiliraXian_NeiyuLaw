@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using MiliraXian.Characters.Common;
+using MiliraXian.Characters.Neiyu.Cultivation;
 using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
@@ -128,6 +129,8 @@ namespace MiliraXian.Characters.Neiyu
             out (Hediff_NeiyuSoulRemnant soul, float foodDeficit, bool automatic) __state)
         {
             var soul = Hediff_NeiyuSoulRemnant.Get(ingester);
+            if (__instance.def.IsNutritionGivingIngestible)
+                CultivationService.State(ingester)?.Reactions.BeginMeal(__instance.def);
             Need_Food food = ingester?.needs?.food;
             bool automatic = ingester?.CurJobDef == NeiyuTraitDefOf.MX_Neiyu_ExtraNutrition;
             float deficit = food == null ? 0f : Mathf.Max(0f, food.MaxLevel - food.CurLevel);
@@ -154,10 +157,15 @@ namespace MiliraXian.Characters.Neiyu
         private static void Postfix(Thing __instance, Pawn ingester, float __result,
             (Hediff_NeiyuSoulRemnant soul, float foodDeficit, bool automatic) __state)
         {
-            if (__state.soul?.Active != true || ingester.Dead || !__instance.def.IsNutritionGivingIngestible) return;
+            if (ingester.Dead || !__instance.def.IsNutritionGivingIngestible) return;
             // Thing.Ingested returns actual nutrition before callers fill/clamp the food need.
             // Ordinary sustenance always wins; only otherwise-wasted surplus becomes growth.
-            __state.soul.RecordSurplus(Mathf.Max(0f, __result - __state.foodDeficit), __state.automatic);
+            var soul = __state.soul;
+            float before = soul?.Severity ?? 0f;
+            int stage = soul?.CurStageIndex ?? 0;
+            if (soul?.Active == true) soul.RecordSurplus(Mathf.Max(0f, __result - __state.foodDeficit), __state.automatic);
+            CultivationService.State(ingester)?.Reactions.FinishMeal(__result, soul?.CurStageIndex > stage,
+                __state.automatic && soul?.Severity > before);
         }
     }
 
@@ -182,6 +190,8 @@ namespace MiliraXian.Characters.Neiyu
             base.PostRemoved();
             if (pawn.CurJobDef == NeiyuTraitDefOf.MX_Neiyu_RecoverSoul)
                 pawn.jobs.EndCurrentJob(JobCondition.Succeeded, startNewJob: false);
+            if (GetComp<HediffComp_Disappears>()?.ticksToDisappear <= 0)
+                CultivationService.State(pawn)?.Reactions.WakeFromRecovery();
         }
     }
 

@@ -329,7 +329,10 @@ public partial class NeiyuCombatMapComponent
                 {
                     DamageInfo damage = new(DamageDefOf.Burn, task.damageAmount, 0f, -1f, task.caster);
                     damage.SetIgnoreArmor(true);
-                    target.TakeDamage(damage);
+                    bool hostile = task.caster is { Spawned: true } && task.caster.Map == map && target.HostileTo(task.caster);
+                    var result = target.TakeDamage(damage);
+                    if (hostile && result?.totalDamageDealt > 0f)
+                        CultivationService.State(task.caster)?.Reactions.ThunderHit(task.appliedTick, target);
                 }
                 if (ThunderTargetValid(target) && task.empDamageAmount > 0)
                     target.TakeDamage(new DamageInfo(DamageDefOf.EMP, task.empDamageAmount, 0f, -1f, task.caster));

@@ -438,6 +438,8 @@ namespace MiliraXian.Characters.Neiyu
             NeiyuFlowerArrayEmitter.Play(map, NeiyuVisualDefOf.MX_NY_PrayerBloom, VfxAnchor.At(center),
                 NeiyuFlowerArrayPhase.PrayerBloom, radius, seed, now);
             int affected = 0;
+            List<Pawn> patients = null;
+            bool serious = false;
             HashSet<Pawn> pawns = NeiyuFlowerSwordSkillUtility.CollectPawnsInRadius(map, center, radius);
             foreach (Pawn pawn in pawns)
             {
@@ -456,10 +458,15 @@ namespace MiliraXian.Characters.Neiyu
                     continue;
                 }
 
-                ApplyBlessToPawn(caster, pawn, Duration);
+                bool down = pawn != caster && pawn.Downed;
+                bool injured = pawn != caster && !down && NeiyuReactions.Serious(pawn);
+                float healed = ApplyBlessToPawn(caster, pawn, Duration);
+                if (injured && healed > 0f) serious = true;
+                if (down && healed > 0f) (patients ??= new()).Add(pawn);
                 affected++;
             }
 
+            CultivationService.State(caster)?.Reactions.Prayer(affected, patients, serious);
             if (affected <= 0)
             {
                 Messages.Message("MX_NL_NoValidAllyInRange".Translate(), caster, MessageTypeDefOf.RejectInput);
@@ -468,17 +475,9 @@ namespace MiliraXian.Characters.Neiyu
 
         internal void BlessCaster() => ApplyBlessToPawn(parent.pawn, parent.pawn, Duration);
 
-        private void ApplyBlessToPawn(Pawn caster, Pawn pawn, int durationTicks)
+        private float ApplyBlessToPawn(Pawn caster, Pawn pawn, int durationTicks)
         {
-            if (pawn == null || pawn.health == null)
-            {
-                return;
-            }
-
-            if (IsMechanoid(pawn))
-            {
-                return;
-            }
+            if (pawn?.health == null || IsMechanoid(pawn)) return 0f;
 
             if (Props.buffHediff != null)
             {
@@ -492,10 +491,7 @@ namespace MiliraXian.Characters.Neiyu
                 NeiyuFlowerSwordSkillUtility.TrySetHediffDuration(buff, durationTicks);
             }
 
-            if (!NeiyuPowerBalance.AbilitiesDisabled)
-            {
-                NeiyuFlowerSwordSkillUtility.HealAllInjuries(pawn);
-            }
+            float healed = NeiyuPowerBalance.AbilitiesDisabled ? 0f : NeiyuFlowerSwordSkillUtility.HealAllInjuries(pawn);
 
             if (Props.moodThought != null && pawn.needs != null && pawn.needs.mood != null)
             {
@@ -503,6 +499,7 @@ namespace MiliraXian.Characters.Neiyu
             }
             NeiyuFlowerArrayEmitter.PlayRecipient(pawn, NeiyuFlowerArrayPhase.Blessed,
                 caster.thingIDNumber, Find.TickManager.TicksGame);
+            return healed;
         }
 
         private static bool IsMechanoid(Pawn pawn)
@@ -584,6 +581,7 @@ namespace MiliraXian.Characters.Neiyu
             NeiyuFlowerArrayEmitter.Play(map, NeiyuVisualDefOf.MX_NY_ToxinBloom, VfxAnchor.At(center),
                 NeiyuFlowerArrayPhase.ToxinBloom, radius, caster.thingIDNumber ^ (warmupStart ?? now), now);
             int affected = 0;
+            bool frenzy = false;
             HashSet<Pawn> pawns = NeiyuFlowerSwordSkillUtility.CollectPawnsInRadius(map, center, radius);
             foreach (Pawn pawn in pawns)
             {
@@ -593,6 +591,7 @@ namespace MiliraXian.Characters.Neiyu
                 }
 
                 bool berserk = ApplyToxin(pawn, Props.severeFoodPoisoningSeverity, Props.berserkChance);
+                frenzy |= berserk;
                 NeiyuFlowerArrayPhase phase = berserk ? NeiyuFlowerArrayPhase.Berserk : NeiyuFlowerArrayPhase.Poisoned;
                 NeiyuFlowerArrayEmitter.PlayRecipient(pawn, phase, caster.thingIDNumber, now);
 
@@ -601,8 +600,11 @@ namespace MiliraXian.Characters.Neiyu
 
             if (affected <= 0)
             {
+                CultivationService.State(caster)?.Reactions.Offer(NeiyuReaction.StunnedSilent, use: NeiyuReactions.Scene.Battle, wait: 120);
                 Messages.Message("MX_NL_NoHostileInRange".Translate(), caster, MessageTypeDefOf.RejectInput);
             }
+            else if (frenzy) CultivationService.State(caster)?.Reactions.Offer(NeiyuReaction.Giggle,
+                use: NeiyuReactions.Scene.Battle, wait: 180);
         }
 
         private static bool ApplyToxin(Pawn pawn, float targetSeverity, float berserkChance)
@@ -1131,6 +1133,7 @@ namespace MiliraXian.Characters.Neiyu
             }
 
             DamageDef damageDef = Props.impactDamageDef ?? DamageDefOf.Bomb;
+            bool connected = false;
             HashSet<Pawn> pawns = NeiyuFlowerSwordSkillUtility.CollectPawnsInRadius(map, center, ImpactRadius);
             foreach (Pawn pawn in pawns)
             {
@@ -1139,6 +1142,7 @@ namespace MiliraXian.Characters.Neiyu
                     continue;
                 }
 
+                connected = true;
                 DamageInfo dinfo = new(damageDef, ImpactDamage, Props.impactArmorPen, -1f, caster);
                 if (!NeiyuPowerBalance.AbilitiesDisabled)
                 {
@@ -1157,6 +1161,8 @@ namespace MiliraXian.Characters.Neiyu
                     NeiyuFlowerSwordSkillUtility.TrySetHediffDuration(v, ImpactDuration);
                 }
             }
+            if (!connected) CultivationService.State(caster)?.Reactions.Offer(NeiyuReaction.StunnedSilent,
+                use: NeiyuReactions.Scene.Battle, wait: 180);
         }
     }
     public class CompProperties_AbilityNeiyuSwordExecution : CompProperties_AbilityEffect
@@ -1411,6 +1417,7 @@ namespace MiliraXian.Characters.Neiyu
             }
 
             NeiyuBeheadingPhase? phase = DecapitateTarget(caster, victim);
+            CultivationService.State(caster)?.Reactions.ExecutionFinished(phase == NeiyuBeheadingPhase.HeadCut);
             if (drawImpact && phase is { } outcome)
             {
                 if (outcome == NeiyuBeheadingPhase.HeadCut)

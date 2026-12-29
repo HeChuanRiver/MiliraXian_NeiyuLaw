@@ -95,7 +95,9 @@ public static class CombatBlock
             if (decision == 0) decision = CombatBlockers.TryBlockMelee(verb, target.Pawn, MeleeBlockStage.BeforeHit) ? (byte)2 : (byte)1;
             if (decision == 2) return true;
         }
-        return Rand.Chance(NativeCall.Hit(verb, target));
+        bool hit = Rand.Chance(NativeCall.Hit(verb, target));
+        if (!hit) Neiyu.Cultivation.CultivationService.State(target.Pawn)?.Reactions.NearMiss(verb.CasterPawn);
+        return hit;
     }
 
     public static bool RollDodge(Verb_MeleeAttack verb, LocalTargetInfo target)
