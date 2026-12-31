@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
+using MiliraXian.Characters.Common.Reactions;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -461,7 +462,7 @@ public sealed class JobDriver_CombatPostureBroken : JobDriver
 }
 
 [HarmonyPatch(typeof(Thing), nameof(Thing.TakeDamage))]
-internal static class Patch_CombatPostureOpening
+internal static class Patch_CombatDamage
 {
     private static void Prefix(Thing __instance, ref DamageInfo dinfo, out HediffComp_CombatPosture __state)
     {
@@ -477,8 +478,12 @@ internal static class Patch_CombatPostureOpening
         dinfo.SetAmount(dinfo.Amount * CombatPosture.Config.vulnerabilityMultiplier);
     }
 
-    private static void Postfix(HediffComp_CombatPosture __state, DamageWorker.DamageResult __result) =>
+    private static void Postfix(Thing __instance, DamageInfo dinfo, HediffComp_CombatPosture __state, DamageWorker.DamageResult __result)
+    {
         __state?.CompleteOpening(__result?.totalDamageDealt > 0f);
+        if (__result?.totalDamageDealt > 0f && __instance is Pawn victim)
+            PawnReactions.DamageResolved(victim, dinfo, __result.totalDamageDealt);
+    }
 
     private static void Finalizer(HediffComp_CombatPosture __state) => __state?.ReleaseOpening();
 }

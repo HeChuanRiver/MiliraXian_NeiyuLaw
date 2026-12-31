@@ -216,6 +216,7 @@ namespace MiliraXian.Characters.Zhaoli
             if (overflowAmount > 0 && linkComp != null && linkComp.TryDistributeOverflow(overflowAmount))
             {
                 comp.SetValue(comp.MaxValue);
+                ZhaoliReactions.Get(pawn)?.BurdenShared();
                 return;
             }
 
@@ -223,7 +224,7 @@ namespace MiliraXian.Characters.Zhaoli
             ApplyDormancy(pawn, DormancyDurationTicks);
         }
 
-        private static HediffWithComps GetKarmaHediff(Pawn pawn)
+        internal static HediffWithComps GetKarmaHediff(Pawn pawn)
         {
             if (pawn?.health?.hediffSet == null)
             {

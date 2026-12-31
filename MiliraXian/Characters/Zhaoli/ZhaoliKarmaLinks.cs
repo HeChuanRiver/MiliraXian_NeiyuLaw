@@ -24,7 +24,7 @@ namespace MiliraXian.Characters.Zhaoli
         private List<Pawn> suspendedPlayerLinks;
         private int balanceRevision = -1;
 
-        public bool CanUseSubstitute() => !ZhaoliPowerBalance.Sealed;
+        public bool CanUseSubstitute() => !ZhaoliPowerBalance.Sealed && !ZhaoliDingshuUtility.RevivalLocked(Pawn);
 
         public HediffCompProperties_ZhaoliKarmaLinks PropsLinks => (HediffCompProperties_ZhaoliKarmaLinks)props;
 
@@ -70,11 +70,25 @@ namespace MiliraXian.Characters.Zhaoli
         internal void RestorePlayerLinksAfterChallenge()
         {
             if (suspendedPlayerLinks == null) return;
-            CleanupInvalidLinks();
-            while (linkedPawns.Count > 0) BreakLink(linkedPawns[linkedPawns.Count - 1]);
+            LimitActiveLinks(0);
+            // 旧档在等待归队时可能只保存了挂起名单，原目标的剩余期限仍在。
+            foreach (Pawn target in suspendedPlayerLinks)
+            {
+                if (target == null || target.Dead || target.Destroyed) continue;
+                var link = ZhaoliKarmaUtility.GetLinkTargetComp(target);
+                if (link != null && link.Zhaoli == null && link.parent.TryGetComp<HediffComp_Disappears>()?.ticksToDisappear > 0)
+                    link.SetZhaoli(Pawn);
+            }
             linkedPawns = suspendedPlayerLinks;
             suspendedPlayerLinks = null;
+            LimitActiveLinks(PropsLinks.maxLinks);
+        }
+
+        internal void LimitActiveLinks(int limit)
+        {
+            limit = System.Math.Max(0, limit);
             CleanupInvalidLinks();
+            while (linkedPawns.Count > limit) BreakLink(linkedPawns[^1]);
         }
 
         public override void CompPostTick(ref float severityAdjustment)
@@ -82,15 +96,10 @@ namespace MiliraXian.Characters.Zhaoli
             if (balanceRevision != ZhaoliPowerBalance.Profile.Revision)
             {
                 balanceRevision = ZhaoliPowerBalance.Profile.Revision;
+                // 读入旧档和切换档位时都要执行一次容量限制。
+                LimitActiveLinks(PropsLinks.maxLinks);
                 if (ZhaoliPowerBalance.Sealed)
                 {
-                    // Expire surplus old links on the setting change only, never scan the map each tick.
-                    while (linkedPawns.Count > PropsLinks.maxLinks)
-                    {
-                        Pawn target = linkedPawns[linkedPawns.Count - 1];
-                        if (target == null) linkedPawns.RemoveAt(linkedPawns.Count - 1);
-                        else BreakLink(target);
-                    }
                     foreach (Pawn target in linkedPawns)
                     {
                         var duration = target?.health?.hediffSet?.GetFirstHediffOfDef(
@@ -107,16 +116,10 @@ namespace MiliraXian.Characters.Zhaoli
             }
         }
 
-        public override void Notify_PawnDied(DamageInfo? dinfo, Hediff culprit = null)
-        {
-            base.Notify_PawnDied(dinfo, culprit);
-        }
-
         public bool CanLinkTarget(Pawn target, out string failureReason)
         {
             failureReason = null;
             if (ZhaoliPowerBalance.Sealed) { failureReason = "MX_Power_AbilitiesSealed".Translate(); return false; }
-            CleanupInvalidLinks();
             if (!ZhaoliKarmaUtility.CanCarryKarmaLink(target) || target.health?.hediffSet == null || target.Dead || target.Destroyed)
             {
                 failureReason = "MX_ZL_LinkTargetInvalid".Translate().ToString();
@@ -129,14 +132,21 @@ namespace MiliraXian.Characters.Zhaoli
                 return false;
             }
 
+            return CanAllocateLink(target, out failureReason);
+        }
+
+        internal bool CanAllocateLink(Pawn target, out string failureReason)
+        {
+            failureReason = null;
+            CleanupInvalidLinks();
             HediffComp_ZhaoliKarmaLinkTarget targetComp = ZhaoliKarmaUtility.GetLinkTargetComp(target);
-            if (targetComp != null && targetComp.Zhaoli != null && targetComp.Zhaoli != Pawn)
+            if ((targetComp?.Zhaoli != null && targetComp.Zhaoli != Pawn) || suspendedPlayerLinks?.Contains(target) == true)
             {
                 failureReason = "MX_ZL_LinkTargetAlreadyLinkedOther".Translate().ToString();
                 return false;
             }
 
-            if (targetComp != null && targetComp.Zhaoli == Pawn)
+            if (targetComp?.Zhaoli == Pawn && linkedPawns.Contains(target))
             {
                 return true;
             }
@@ -182,13 +192,12 @@ namespace MiliraXian.Characters.Zhaoli
 
             linkTargetComp.SetZhaoli(Pawn);
             hediffWithComps.GetComp<HediffComp_Disappears>()?.SetDuration(PropsLinks.linkDurationTicks);
-            target.health.Notify_HediffChanged(hediff);
-
             if (!linkedPawns.Contains(target))
             {
                 linkedPawns.Add(target);
                 createdNewLink = true;
             }
+            target.health.Notify_HediffChanged(hediff);
 
             return true;
         }
@@ -277,7 +286,7 @@ namespace MiliraXian.Characters.Zhaoli
             if (!substitute.Dead) return false;
 
             BreakLink(substitute);
-            return Pawn.Dead && ResurrectionUtility.TryResurrect(Pawn, new ResurrectionParams
+            bool returned = Pawn.Dead && ResurrectionUtility.TryResurrect(Pawn, new ResurrectionParams
             {
                 gettingScarsChance = 0f,
                 canKidnap = false,
@@ -288,6 +297,8 @@ namespace MiliraXian.Characters.Zhaoli
                 invisibleStun = true,
                 removeDiedThoughts = true
             });
+            if (returned) ZhaoliReactions.Get(Pawn)?.SubstituteDied(substitute);
+            return returned;
         }
 
         private List<Pawn> GetEligibleOverflowPawns()
@@ -319,15 +330,16 @@ namespace MiliraXian.Characters.Zhaoli
             for (int i = linkedPawns.Count - 1; i >= 0; i--)
             {
                 Pawn linkedPawn = linkedPawns[i];
-                if (linkedPawn == null || linkedPawn.Destroyed || !seenPawns.Add(linkedPawn) || !ZhaoliKarmaUtility.HasLinkFrom(linkedPawn, Pawn))
+                if (linkedPawn == null || linkedPawn.Destroyed || !seenPawns.Add(linkedPawn))
                 {
-                    if (linkedPawn != null && !linkedPawn.Destroyed)
-                    {
-                        ZhaoliKarmaUtility.RemoveOverflowBurden(linkedPawn);
-                    }
-
                     linkedPawns.RemoveAt(i);
+                    continue;
                 }
+                if (ZhaoliKarmaUtility.HasLinkFrom(linkedPawn, Pawn)) continue;
+                // 已转交的链接及其代偿归新施法者所有。
+                if (ZhaoliKarmaUtility.GetLinkTargetComp(linkedPawn)?.Zhaoli == null)
+                    ZhaoliKarmaUtility.RemoveOverflowBurden(linkedPawn);
+                linkedPawns.RemoveAt(i);
             }
         }
 
@@ -400,19 +412,22 @@ namespace MiliraXian.Characters.Zhaoli
 
         public override void CompExposeData()
         {
-            Scribe_References.Look(ref zhaoli, "zhaoli");
+            // 挑战战败后，原角色由 WorldPawns 保管到次日归队。
+            Scribe_References.Look(ref zhaoli, "zhaoli", saveDestroyedThings: zhaoli is { Destroyed: true, Discarded: false }
+                && zhaoli.IsWorldPawn());
         }
 
         public override void CompPostPostRemoved()
         {
             ZhaoliKarmaUtility.GetLinkComp(zhaoli)?.RemoveLinkReference(Pawn);
-            ZhaoliKarmaUtility.RemoveOverflowBurden(Pawn);
+            // 死亡时由代偿自身的移除组件清理，避免在死亡通知中同时删除两个状态。
+            if (!Pawn.Dead) ZhaoliKarmaUtility.RemoveOverflowBurden(Pawn);
         }
 
         public override void Notify_PawnDied(DamageInfo? dinfo, Hediff culprit = null)
         {
             base.Notify_PawnDied(dinfo, culprit);
-            ZhaoliKarmaUtility.GetLinkComp(zhaoli)?.RemoveLinkReference(Pawn);
+            Pawn.health.RemoveHediff(parent);
         }
 
         public void SetZhaoli(Pawn pawn)

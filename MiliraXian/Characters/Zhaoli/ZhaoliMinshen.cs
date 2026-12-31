@@ -193,6 +193,7 @@ namespace MiliraXian.Characters.Zhaoli
                 }
             }
 
+            int contacts = 0;
             foreach (Pawn pawn in tmpTargets)
             {
                 if (!pawn.HostileTo(caster))
@@ -200,6 +201,7 @@ namespace MiliraXian.Characters.Zhaoli
                     continue;
                 }
 
+                contacts++;
                 if (!pawn.RaceProps.IsFlesh)
                 {
                     ApplyEmp(caster, pawn);
@@ -216,6 +218,7 @@ namespace MiliraXian.Characters.Zhaoli
 
                 ApplySlow(pawn);
             }
+            ZhaoliReactions.Get(caster)?.AreaResult(contacts, slash: false);
 
             if (caster.Spawned)
             {

@@ -53,6 +53,7 @@ namespace MiliraXian.Characters.Zhaoli
 
             HediffComp_ZhaoliDeathField comp = field.GetComp<HediffComp_ZhaoliDeathField>();
             comp?.ActivateAt(target.Cell);
+            if (comp != null) ZhaoliReactions.Get(caster)?.Concentrate();
             if (ZhaoliScenarioUtility.IsRaidState(caster))
             {
                 ZhaoliKarmaUtility.AddKarma(caster, ZhaoliScenarioUtility.DeathFieldRaidBonusKarma);
@@ -127,6 +128,7 @@ namespace MiliraXian.Characters.Zhaoli
 
         private Mote fieldAreaMote;
         private ZhaoliClipHandle fieldVisual;
+        private int fieldMapId = -1;
         private int fieldCenterX;
         private int fieldCenterZ;
         private float activeRadius;
@@ -141,6 +143,8 @@ namespace MiliraXian.Characters.Zhaoli
         public void ActivateAt(IntVec3 center, float radiusOverride = -1f)
         {
             if (ZhaoliPowerBalance.Sealed) return;
+            if (Pawn.MapHeld is not { } map || !center.InBounds(map)) return;
+            fieldMapId = map.uniqueID;
             fieldCenterX = center.x;
             fieldCenterZ = center.z;
             activeRadius = radiusOverride > 0f ? radiusOverride : PropsField.radius;
@@ -156,6 +160,7 @@ namespace MiliraXian.Characters.Zhaoli
 
         public override void CompExposeData()
         {
+            Scribe_Values.Look(ref fieldMapId, "fieldMapId", -1);
             Scribe_Values.Look(ref fieldCenterX, "fieldCenterX", 0);
             Scribe_Values.Look(ref fieldCenterZ, "fieldCenterZ", 0);
             Scribe_Values.Look(ref activeRadius, "activeRadius", 0f);
@@ -163,8 +168,11 @@ namespace MiliraXian.Characters.Zhaoli
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
                 LongEventHandler.ExecuteWhenFinished(() =>
                 {
-                    if (active && !ZhaoliPowerBalance.Sealed && Pawn is { Dead: false, MapHeld: { } map }
-                        && FieldCenter.InBounds(map) && Pawn.health.hediffSet.hediffs.Contains(parent)) MaintainAnimation(map, FieldCenter);
+                    if (!active || ZhaoliPowerBalance.Sealed || Pawn is not { Dead: false, MapHeld: { } map }
+                        || !Pawn.health.hediffSet.hediffs.Contains(parent)) return;
+                    // 旧档只记录了格子，沿用读档时所在的地图。
+                    if (fieldMapId == -1) fieldMapId = map.uniqueID;
+                    if (fieldMapId == map.uniqueID && FieldCenter.InBounds(map)) MaintainAnimation(map, FieldCenter);
                 });
         }
 
@@ -178,8 +186,10 @@ namespace MiliraXian.Characters.Zhaoli
 
             Map map = Pawn.MapHeld;
             IntVec3 center = FieldCenter;
-            if (map == null || !center.IsValid || !center.InBounds(map))
+            if (map == null || map.uniqueID != fieldMapId || !center.IsValid || !center.InBounds(map))
             {
+                active = false;
+                Pawn.health.RemoveHediff(parent);
                 return;
             }
 

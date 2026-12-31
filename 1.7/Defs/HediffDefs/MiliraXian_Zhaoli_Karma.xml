@@ -27,6 +27,7 @@
                 <maxLinks>6</maxLinks>
                 <linkDurationTicks>1800000</linkDurationTicks>
             </li>
+            <li Class="MiliraXian.Characters.Zhaoli.HediffCompProperties_ZhaoliReactions" />
         </comps>
     </HediffDef>
 

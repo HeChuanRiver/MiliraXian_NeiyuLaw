@@ -1,137 +1,131 @@
 using System.Collections.Generic;
 using HarmonyLib;
-using MiliraXian.Characters.Neiyu.Cultivation;
 using RimWorld;
 using Verse;
 using Verse.AI;
-using static MiliraXian.Characters.Neiyu.NeiyuReaction;
+using static MiliraXian.Characters.Common.Reactions.ReactionFace;
 
-namespace MiliraXian.Characters.Neiyu;
+namespace MiliraXian.Characters.Common.Reactions;
 
-// 天坠用静默自眩晕锁定施法者。必须在施加时区分来源，事后只剩持续时间。
+// 天坠和断斩用静默自眩晕锁定施法者。必须在施加时区分来源，事后只剩持续时间。
 [HarmonyPatch(typeof(StunHandler), nameof(StunHandler.StunFor))]
-internal static class Patch_NeiyuStun
+internal static class Patch_ReactionStun
 {
     private static void Prefix(StunHandler __instance, Thing instigator, bool showMote, out bool __state)
     {
-        __state = __instance.parent is Pawn p && NeiyuEquipmentUtility.IsNeiyu(p)
-            && (showMote || instigator != p) && !__instance.Stunned;
+        __state = __instance.parent is Pawn p && !__instance.Stunned && PawnReactions.For(p) is { } reactions
+            && reactions.ExternalStun(instigator, showMote);
     }
 
     private static void Postfix(StunHandler __instance, bool __state)
     {
         if (__state && __instance.StunTicksLeft >= 15 && __instance.parent is Pawn p)
-            CultivationService.State(p)?.Reactions.Offer(Dizzy);
+            PawnReactions.For(p)?.Offer(Dizzy);
     }
 }
 
-internal sealed partial class NeiyuReactions
+// 进食会在 Ingested 内产生食物记忆。等角色自己的营养结算结束后再选图。
+[HarmonyPatch(typeof(Thing), nameof(Thing.Ingested))]
+internal static class Patch_ReactionMeal
 {
-    private int engagedUntil, bowUntil = -1;
-    private int lastAimTick = -1, nextNeeds, boredAt, hungryAt, asleepAt = -1, napJob, chewJob = -1;
+    private static void Prefix(Thing __instance, Pawn ingester, out PawnReactions __state)
+    {
+        __state = __instance.def.IsNutritionGivingIngestible ? PawnReactions.For(ingester) : null;
+        __state?.BeginMeal(__instance.def);
+    }
+
+    [HarmonyPriority(Priority.Last)]
+    private static void Postfix(Pawn ingester, float __result, PawnReactions __state)
+    {
+        if (__state != null && !ingester.Dead) __state.FinishMeal(__result);
+    }
+}
+
+internal abstract partial class PawnReactions
+{
+    internal virtual bool ExternalStun(Thing instigator, bool showMote) => showMote || instigator != Pawn;
+    protected int engagedUntil, lastAimTick = -1;
+    private int nextNeeds, boredAt, hungryAt, asleepAt = -1, napJob, chewJob = -1;
     private bool initialized, tired, satisfied, sleepShown;
     private Building_Bed bed;
-    private List<Pawn> patients;
-    private int checkUntil, wakeUntil = -1;
-    private bool eating, badFood, fineMeal;
-    private int lastMealJob = -1, mealMoodUntil, lastDailyJob = -1;
+    private int wakeUntil = -1;
+    private bool eating, fineMeal;
+    protected int lastMealJob = -1, mealMoodUntil, lastDailyJob = -1;
+
+    private int visitMapId = -1;
 
     internal void Spawned()
     {
+        Map map = Pawn.Map;
+        map.GetComponent<MapComponent_ReactionBubbles>().Register(Pawn);
+        bool sameMap = visitMapId == map.uniqueID;
+        visitMapId = map.uniqueID;
         initialized = false;
-        bowUntil = wakeUntil = -1;
-        engagedUntil = interactionUntil = 0;
+        wakeUntil = -1;
+        interactionUntil = 0;
         speaker = null;
         bed = null;
         displayMap = null;
         pending = default;
+        nearbyExplosions?.Clear();
+        if (sameMap) return;
+        engagedUntil = 0;
         ClearVisit();
-        patients = null;
+        ResetVisit();
         bereavedFor = null;
     }
 
     internal void Engage()
     {
-        if (Now >= engagedUntil && !owner.InCombat) Offer(NeiyuReaction.Alert);
+        if (Now >= engagedUntil && !InCombat) Offer(ReactionFace.Alert);
         JoinBattle();
         engagedUntil = Now + 600;
     }
 
-    internal void Parried(bool perfect)
-    {
-        engagedUntil = Now + 600;
-        if (perfect) Offer(Focus);
-    }
+    protected virtual void ResetVisit() { }
+    protected virtual void TickSpecial() { }
+    protected virtual void ReviewSpecial() { }
+    protected virtual bool RetryCraving => true;
+    protected virtual bool ExtraMeal(JobDef def) => false;
+    protected virtual bool IdleSleep(JobDef def) => false;
+    protected virtual bool Satisfied => false;
+    protected abstract bool SpecialFood(ThingDef food);
 
-    internal void BowHit() => bowUntil = Now + 1800;
-
-    internal void SwitchForm(ThingDef before, ThingDef after, bool finale, bool unharmed)
-    {
-        if (finale) Offer(Victory);
-        if (after.defName == "MX_Neiyu_Form_Weapon" && Fighting) Offer(Focus);
-        if (before.defName != "MX_Neiyu_Form_Bow") return;
-        if (!finale && unharmed && after.defName == "MX_Neiyu_Form_Flower" && Now <= bowUntil) Offer(Wink, wait: 240);
-        bowUntil = -1;
-    }
-
-    internal void Prayer(int affected, List<Pawn> healed, bool serious)
-    {
-        if (affected == 0) Offer(StunnedSilent);
-        else if (serious) Offer(Relief);
-        else if (healed == null) RecordDecision(Relief, "祈生范围内有目标，但未治到重伤的同伴");
-        patients = healed;
-        checkUntil = Now + 600;
-        if (patients != null) CheckPatients();
-    }
-
-    private void CheckPatients()
-    {
-        if (Now <= checkUntil && Pawn.Map == Find.CurrentMap && !Pawn.Downed)
-        {
-            foreach (Pawn patient in patients)
-            {
-                if (!patient.Spawned || patient.Map != Pawn.Map || patient.Dead || patient.Downed) continue;
-                patients = null;
-                Saved(patient);
-                return;
-            }
-            return;
-        }
-        if (Now > checkUntil) RecordDecision(Relief, "祈生后未确认同伴站起");
-        patients = null;
-    }
+    protected bool Hungry => CharacterNeeds.IsHungry(Pawn);
+    protected bool Tired => CharacterNeeds.IsTired(Pawn);
 
     internal void WakeFromRecovery()
     {
         if (Pawn.Spawned && Pawn.Map == Find.CurrentMap && !InDanger && !Pawn.Drafted) wakeUntil = Now + 120;
     }
 
-    private ThingDef dish, previousDish;
+    protected virtual void BeginFood(ThingDef food) { }
+    protected ThingDef dish;
+    protected bool badFood;
+    private ThingDef previousDish;
     private int repeats;
 
     internal void BeginMeal(ThingDef food)
     {
         eating = true;
         dish = food;
-        badFood = food.defName == "MealNutrientPaste";
-        fineMeal = food.defName is "Chocolate" or "InsectJelly" or "MealSurvivalPack";
+        badFood = false;
+        BeginFood(food);
+        fineMeal = SpecialFood(food);
     }
 
-    internal void FinishMeal(float nutrition, bool grew, bool automaticStored)
+    internal void FinishMeal(float nutrition)
     {
         eating = false;
         if (nutrition <= 0f) return;
         int job = Pawn.CurJob?.loadID ?? -1;
-        if (job >= 0 && job == lastMealJob) return;
+        if (job >= 0 && job == lastMealJob && EatingJob(Pawn.CurJob)) return;
         lastMealJob = job;
-        // 包装生存餐在原版也归入 MealSimple，霓羽特别喜欢它，不计入吃腻的次数。
         bool plain = !fineMeal && !badFood && dish?.ingestible?.preferability == FoodPreferability.MealSimple;
         repeats = plain ? (previousDish == dish ? repeats + 1 : 1) : 0;
         previousDish = dish;
-        var face = badFood ? Disgust : grew ? Delicious : automaticStored ? Innocent
-            : repeats >= 3 ? Disgust : fineMeal || plain ? Delicious : None;
+        var face = badFood ? Disgust : MealResult(plain, fineMeal, repeats >= 3, nutrition);
         if (repeats >= 3) repeats = 0;
-        if (face == Delicious && !grew && !fineMeal && !Rand.ChanceSeeded(.18f, Gen.HashCombineInt(Pawn.thingIDNumber, Now))) face = None;
         if (face == None)
         {
             normalMealUntil = Now + 30;
@@ -142,7 +136,9 @@ internal sealed partial class NeiyuReactions
         Offer(face, followUp: lastDaily == Craving && lastDailyJob == job && job >= 0, wait: 320);
     }
 
-    // 只观察这位霓羽。短时状态按实际游戏刻计，需求无需逐刻查询。
+    protected abstract ReactionFace MealResult(bool plain, bool fine, bool repeated, float nutrition);
+
+    // 短时状态按实际游戏刻计，需求无需逐刻查询。
     internal void Tick()
     {
         int now = Now;
@@ -152,7 +148,7 @@ internal sealed partial class NeiyuReactions
         if (now >= interactionUntil) speaker = null;
 
         if (bereavedFor != null) ConfirmLoss();
-        if (patients != null) CheckPatients();
+        TickSpecial();
         if (wakeUntil >= now)
         {
             if (InDanger || Pawn.Drafted || Pawn.Map != Find.CurrentMap) wakeUntil = -1;
@@ -173,7 +169,7 @@ internal sealed partial class NeiyuReactions
         if (EatingJob(job) && job.loadID != chewJob && Pawn.jobs.curDriver is JobDriver_Ingest { GainingNutritionNow: true })
         {
             chewJob = job.loadID;
-            if (!initial && NeiyuThoughtUtility.IsHungry(Pawn) && !(lastDaily == Craving && lastDailyJob == job.loadID))
+            if (!initial && RetryCraving && Hungry && !(lastDaily == Craving && lastDailyJob == job.loadID))
                 Offer(Craving, followUp: lastDaily == Pleading, job: job.loadID);
         }
         if (initial || now >= nextNeeds)
@@ -185,14 +181,16 @@ internal sealed partial class NeiyuReactions
     }
 
     private bool Working(Job job) => job != null && !job.def.isIdle && job.def.joyKind == null
-        && job.def != JobDefOf.Ingest && job.def != NeiyuTraitDefOf.MX_Neiyu_ExtraNutrition
+        && !EatingJob(job)
         && Pawn.jobs.curDriver is not JobDriver_LayDown && (job.workGiverDef != null || job.playerForced);
+
+    protected virtual int SleepDelay => 600;
 
     private void Sleep(Job job, bool initial)
     {
         if (IsSleepJob(job) && Pawn.jobs.curDriver?.asleep == true)
         {
-            idleNap = job.def == NeiyuTraitDefOf.MX_Neiyu_IdleSleep;
+            idleNap = IdleSleep(job.def);
             if (asleepAt < 0 || napJob != job.loadID)
             {
                 napJob = job.loadID;
@@ -201,7 +199,7 @@ internal sealed partial class NeiyuReactions
                 bed = job.targetA.Thing as Building_Bed;
             }
             bed ??= job.targetA.Thing as Building_Bed;
-            if (!sleepShown && Now - asleepAt >= (idleNap || Pawn.needs.comfort?.CurLevel >= .85f ? 60 : 300))
+            if (!sleepShown && Now - asleepAt >= SleepDelay)
             {
                 sleepShown = true;
                 Offer(Asleep, followUp: true);
@@ -225,10 +223,10 @@ internal sealed partial class NeiyuReactions
 
     private void Needs(Job job, bool initial)
     {
-        bool low = NeiyuThoughtUtility.IsRecreationLow(Pawn);
-        bool hungry = NeiyuThoughtUtility.IsHungry(Pawn);
-        bool sleepy = NeiyuThoughtUtility.IsTired(Pawn);
-        bool happy = NeiyuThoughtUtility.AreNeedsNormal(Pawn);
+        bool low = CharacterNeeds.IsRecreationLow(Pawn);
+        bool hungry = Hungry;
+        bool sleepy = Tired;
+        bool happy = Satisfied;
         if (initial)
         {
             // 旧档缺少计时字段时从入图开始观察，-1 表示这段需求已处理过。
@@ -261,7 +259,7 @@ internal sealed partial class NeiyuReactions
             Offer(Pleading, wait: 300, job: job?.loadID ?? -1);
         }
         if (sleepy && !tired && Working(job)) Offer(Yawn);
-        if (happy && !satisfied && !NeiyuPowerBalance.PassivesDisabled && Now >= mealMoodUntil)
+        if (happy && !satisfied && Now >= mealMoodUntil)
             Offer(Smile, followUp: Now < normalMealUntil && lastDaily == Craving && lastDailyJob == lastMealJob, wait: 310);
         tired = sleepy;
         satisfied = happy;

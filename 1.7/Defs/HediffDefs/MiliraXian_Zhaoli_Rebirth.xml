@@ -21,13 +21,13 @@
     <HediffDef>
         <defName>MXZL_ZhaoliDingshuMark</defName>
         <label>定数标记</label>
-        <description><![CDATA[定数标记持续<color=#D5CCEA>3天</color>，期间再次死亡将<color=#E3A6BD>无法再次复活</color>。]]></description>
+        <description><![CDATA[定数标记持续<color=#D5CCEA>3天</color>，期间再次死亡，须等到<color=#E3A6BD>标记到期</color>才能复活。]]></description>
         <hediffClass>Verse.HediffWithComps</hediffClass>
         <defaultLabelColor>(0.835, 0.800, 0.918)</defaultLabelColor>
         <isBad>false</isBad>
         <scenarioCanAdd>false</scenarioCanAdd>
         <comps>
-            <li Class="Verse.HediffCompProperties_Disappears">
+            <li Class="MiliraXian.Characters.Zhaoli.HediffCompProperties_DingshuMark">
                 <disappearsAfterTicks>180000</disappearsAfterTicks>
                 <showRemainingTime>true</showRemainingTime>
             </li>

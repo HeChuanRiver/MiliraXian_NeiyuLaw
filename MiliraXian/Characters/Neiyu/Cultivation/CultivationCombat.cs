@@ -31,9 +31,6 @@ internal static class Patch_NeiyuCultivationDamage
     }
     private static void Finalizer(Thing __instance, DamageInfo dinfo, Hit __state, DamageWorker.DamageResult __result, System.Exception __exception)
     {
-        if (__exception == null && __result?.totalDamageDealt >= 20f && __instance is Pawn { Spawned: true, Downed: false } victim
-            && QingHe.MX_QHCharacterUtility.IsQinghe(victim) && victim.Faction == Faction.OfPlayer && dinfo.Instigator?.HostileTo(victim) == true)
-            Patch_NeiyuWitness.Witnesses(victim, victim.Map, false, dinfo.Instigator);
         if (__state.State == null) return;
         if (__exception == null && __result != null)
             __state.State.LandedHit(__state.Form, __state.Enemy != null);

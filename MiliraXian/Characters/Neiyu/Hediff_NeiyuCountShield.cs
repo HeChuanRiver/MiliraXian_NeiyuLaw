@@ -7,6 +7,7 @@ using HarmonyLib;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using MiliraXian.Characters.Common.Reactions;
 using Verse.Sound;
 using MiliraXian.Characters.Neiyu.Cultivation;
 using MiliraXian.Characters.Common;
@@ -208,7 +209,7 @@ namespace MiliraXian.Characters.Neiyu
                 {
                     stage3BuffPhaseAnnounced = true;
                     if (now == phase3AbsorbUntilTick)
-                        CultivationService.State(Pawn)?.Reactions.Offer(NeiyuReaction.Focus);
+                        CultivationService.State(Pawn)?.Reactions.Offer(ReactionFace.Focus);
                     PlayShieldBreakFx();
                     if (Pawn != null)
                     {
@@ -709,7 +710,7 @@ namespace MiliraXian.Characters.Neiyu
         {
             ApplyStage3BloodLoss();
             EnterWeak(now);
-            if (now == CurrentTick) CultivationService.State(Pawn)?.Reactions.Offer(NeiyuReaction.Exhausted);
+            if (now == CurrentTick) CultivationService.State(Pawn)?.Reactions.Offer(ReactionFace.Exhausted);
             if (Pawn != null)
             {
                 Messages.Message("MX_NL_ShieldStage3Ended".Translate(Pawn.LabelShort), Pawn, MessageTypeDefOf.CautionInput);
@@ -738,7 +739,7 @@ namespace MiliraXian.Characters.Neiyu
             {
                 weakShieldExhaustedAnnounced = false;
                 if (now == CurrentTick && now == weakUntilTick)
-                    CultivationService.State(Pawn)?.Reactions.Offer(NeiyuReaction.Relief);
+                    CultivationService.State(Pawn)?.Reactions.Offer(ReactionFace.Relief);
 
                 EnterStage1(now);
             }

@@ -1,302 +1,259 @@
 using System.Collections.Generic;
+using HarmonyLib;
+using MiliraXian.Characters.Common.Combat;
+using MiliraXian.Characters.Common.Reactions;
 using MiliraXian.Characters.Neiyu.Cultivation;
+using MiliraXian.Characters.QingHe;
 using RimWorld;
-using RimWorld.Planet;
+using UnityEngine;
 using Verse;
 using Verse.AI;
-using static MiliraXian.Characters.Neiyu.NeiyuReaction;
+using static MiliraXian.Characters.Common.Reactions.ReactionFace;
 
 namespace MiliraXian.Characters.Neiyu;
 
-// 编号与单图文件名一致，也用于保存每位霓羽的显示间隔。
-internal enum NeiyuReaction
+[StaticConstructorOnStartup]
+internal sealed class NeiyuReactions(Hediff_NeiyuCultivation owner) : PawnReactions
 {
-    None,
-    Bored = 1,
-    Yawn = 2,
-    Asleep = 3,
-    Drowsy = 4,
-    Craving = 5,
-    Delicious = 6,
-    Disgust = 7,
-    Curious = 8,
-    Insight = 9,
-    Smile = 10,
-    Laugh = 11,
-    Wink = 12,
-    Blush = 13,
-    HeartEyes = 14,
-    Kiss = 15,
-    Pleading = 16,
-    Nuzzle = 17,
-    HappyTears = 18,
-    Doubt = 19,
-    Awkward = 20,
-    Innocent = 21,
-    Giggle = 22,
-    Pout = 23,
-    Angry = 24,
-    StunnedSilent = 25,
-    HurtFeelings = 26,
-    Sob = 27,
-    Alert = 28,
-    Focus = 29,
-    Shield = 30,
-    Dodge = 31,
-    Dizzy = 32,
-    Exhausted = 33,
-    Startled = 34,
-    Relief = 35,
-    Victory = 36,
-    Ouch = 37,
+    private static readonly Texture2D[] Icons = ReactionTextures.Load("MiliraXianNeiyu/UI/Reactions/NY");
+    internal static NeiyuReactions Get(Pawn pawn) => CultivationService.State(pawn)?.Reactions;
+    protected override Texture2D[] Faces => Icons;
+    protected override Pawn Pawn => owner.pawn;
+    protected override bool InCombat => owner.InCombat;
+    protected override bool Dormant => NeiyuSoulRecoveryUtility.IsRecovering(Pawn);
+    protected override bool IdleSleep(JobDef def) => def != null && def == NeiyuTraitDefOf.MX_Neiyu_IdleSleep;
+    protected override bool ExtraMeal(JobDef def) => def != null && def == NeiyuTraitDefOf.MX_Neiyu_ExtraNutrition;
+    protected override bool Satisfied => !NeiyuPowerBalance.PassivesDisabled && NeiyuThoughtUtility.AreNeedsNormal(Pawn);
+    internal override void SawInjury(Pawn victim, Thing attacker, float damage)
+    {
+        if (damage >= 20f && victim.Faction == Faction.OfPlayer && IsStudent(victim)) Witness(victim, false, true);
+    }
+
+    protected override bool IsStudent(Pawn other) => MX_QHCharacterUtility.IsQinghe(other);
+    protected override bool Enemy(Pawn other) => owner.ValidEnemy(other);
+    protected override bool SpecialFood(ThingDef food) => food.defName is "Chocolate" or "InsectJelly" or "MealSurvivalPack";
+
+    protected override int SleepDelay => IdleSleep(Pawn.CurJobDef) || Pawn.needs.comfort?.CurLevel >= .85f ? 60 : 300;
+    private bool grew, stored;
+    protected override void BeginFood(ThingDef food)
+    {
+        grew = stored = false;
+        badFood = food.defName == "MealNutrientPaste";
+    }
+
+    internal void Surplus(bool advanced, bool saved)
+    {
+        grew = advanced;
+        stored = saved;
+    }
+
+    protected override ReactionFace MealResult(bool plain, bool fine, bool repeated, float nutrition)
+    {
+        if (grew) return Delicious;
+        if (stored) return Innocent;
+        if (repeated) return Disgust;
+        return fine || plain && Rand.ChanceSeeded(.18f, Gen.HashCombineInt(Pawn.thingIDNumber, Now)) ? Delicious : None;
+    }
+
+    private int bowUntil = -1, checkUntil;
+    private List<Pawn> patients;
+    private Pawn executionTarget;
+    private readonly Dictionary<int, int> reflected = new();
+    private int lastBurst, castCount, lastBlow, blows, strongUntil;
+    protected override void ResetVisit()
+    {
+        bowUntil = lastStorm = -1;
+        patients = null;
+        blows = castCount = 0;
+        executionTarget = null;
+        reflected.Clear();
+    }
+
+    protected override void TickSpecial()
+    {
+        if (patients != null) CheckPatients();
+    }
+
+    protected override void ReviewSpecial()
+    {
+        foreach (int id in reflected.Keys)
+            if (reflected[id] < Now) reflected.Remove(id);
+    }
+
+    internal void Parried(bool perfect)
+    {
+        engagedUntil = Now + 600;
+        if (perfect) Offer(Focus);
+    }
+
+    internal void BowHit() => bowUntil = Now + 1800;
+
+    internal void SwitchForm(ThingDef before, ThingDef after, bool finale, bool unharmed)
+    {
+        if (finale) Offer(Victory);
+        if (after.defName == "MX_Neiyu_Form_Weapon" && Fighting) Offer(Focus);
+        if (before.defName != "MX_Neiyu_Form_Bow") return;
+        if (!finale && unharmed && after.defName == "MX_Neiyu_Form_Flower" && Now <= bowUntil) Offer(Wink, wait: 240);
+        bowUntil = -1;
+    }
+
+    internal void Prayer(int affected, List<Pawn> healed, bool serious)
+    {
+        if (affected == 0) Offer(StunnedSilent);
+        else if (serious) Offer(Relief);
+        else if (healed == null) RecordDecision(Relief, "祈生范围内有目标，但未治到重伤的同伴");
+        patients = healed;
+        checkUntil = Now + 600;
+        if (patients != null) CheckPatients();
+    }
+
+    private void CheckPatients()
+    {
+        if (Now <= checkUntil && Pawn.Map == Find.CurrentMap && !Pawn.Downed)
+        {
+            foreach (Pawn patient in patients)
+            {
+                if (!patient.Spawned || patient.Map != Pawn.Map || patient.Dead || patient.Downed) continue;
+                patients = null;
+                Saved(patient);
+                return;
+            }
+            return;
+        }
+        if (Now > checkUntil) RecordDecision(Relief, "祈生后未确认同伴站起");
+        patients = null;
+    }
+
+    private int lastStorm = -1, firstThunder;
+    internal void ThunderHit(int cast, Pawn target)
+    {
+        if (lastStorm != cast)
+        {
+            lastStorm = cast;
+            firstThunder = target.thingIDNumber;
+        }
+        else if (firstThunder > 0 && firstThunder != target.thingIDNumber)
+        {
+            firstThunder = 0;
+            Offer(Wink, wait: 180);
+        }
+    }
+    internal void Blocked(bool heavy)
+    {
+        JoinBattle();
+        if (heavy || Now - lastBlow >= 600) Offer(Shield, wait: 100);
+        else Offer(Shield);
+        Blows();
+    }
+
+    private void Blows()
+    {
+        blows = Now - lastBlow > 180 ? 1 : blows + 1;
+        lastBlow = Now;
+        if (blows < 4) return;
+        blows = 0;
+        Offer(Angry, wait: 240);
+    }
+
+    internal void Reflected(Projectile shot, bool perfect)
+    {
+        reflected[shot.thingIDNumber] = Now + 900;
+        if (!perfect) Offer(Wink, wait: 130);
+    }
+
+    protected override void OnDamageDealt(Pawn target)
+    {
+        bool returned = Patch_CombatBlockProjectile.Current is { } shot && reflected.Remove(shot.thingIDNumber);
+        if (target.Faction == Faction.OfPlayer)
+        {
+            if (!target.Dead) Offer(Awkward, use: Scene.Battle, wait: 120);
+            return;
+        }
+        if (!target.HostileTo(Pawn)) return;
+        if (returned) Offer(Giggle, use: Scene.Battle, wait: 300);
+        if (target.kindDef.combatPower >= 250f && (target.Dead || target.Downed)) Offer(Victory, wait: 240);
+    }
+
+    protected override void OnHit(Thing attacker)
+    {
+        if (attacker?.HostileTo(Pawn) == true) Blows();
+        else if (attacker?.Faction == Faction.OfPlayer && Pawn.MentalStateDef != MentalStateDefOf.SocialFighting)
+            Offer(HurtFeelings, attacker.thingIDNumber, wait: 360);
+    }
+
+    internal void Cast()
+    {
+        if (lastBurst == 0 || Now - lastBurst > 1200) { castCount = 0; lastBurst = Now; }
+        if (++castCount >= 3)
+        {
+            castCount = 0;
+            Offer(Exhausted, wait: 240);
+        }
+    }
+
+    protected override void CheckWarmup(Stance_Warmup warmup, bool initial)
+    {
+        if (executionTarget != null)
+        {
+            if (executionTarget.Dead) Offer(StunnedSilent, use: Scene.Battle, wait: 180);
+            if (executionTarget.Dead || warmup?.startedTick != lastAimTick) executionTarget = null;
+        }
+        if (warmup == null || warmup.startedTick == lastAimTick) return;
+        string spell = (warmup.verb as Verb_CastAbility)?.ability?.def.defName;
+        if (spell == "MX_Neiyu_Sword_ExecuteHead") executionTarget = warmup.focusTarg.Pawn;
+        if (!initial && spell is ("MX_Neiyu_Sword_Skyfall" or "MX_Neiyu_Sword_ExecuteHead")) Offer(Focus);
+        if (!initial && warmup.focusTarg.Pawn is { Spawned: true, Dead: false, Downed: false } enemy
+            && Enemy(enemy) && enemy.kindDef.combatPower >= 250f && Now >= strongUntil)
+        {
+            strongUntil = Now + 1200;
+            Offer(Focus);
+        }
+    }
+
+    internal void ExecutionFinished(bool cut)
+    {
+        executionTarget = null;
+        if (cut) Offer(Victory, wait: 210);
+    }
 }
 
-internal sealed partial class NeiyuReactions(Hediff_NeiyuCultivation owner)
+[HarmonyPatch(typeof(CompFoodPoisonable), nameof(CompFoodPoisonable.Notify_RecipeProduced))]
+internal static class Patch_NeiyuBadCooking
 {
-    private Pawn Pawn => owner.pawn;
-    private static int Now => Hediff_NeiyuCultivation.Now;
-    private int Day => GenLocalDate.Year(Pawn) * GenDate.DaysPerYear + GenLocalDate.DayOfYear(Pawn);
-    private int dailyUntil, combatUntil, quietUntil;
-    private NeiyuReaction lastDaily;
-    private Dictionary<NeiyuReaction, int> readyAt = new();
-    private int localDay = -1, nuzzles;
-    private HashSet<int> familiar = new();
-    private HashSet<ThingDef> tried = new();
-    private HashSet<int> missing = new();
-    private HashSet<long> today = new();
-    private Dictionary<int, int> doubtUntil = new();
-
-    internal void ExposeData()
+    private static void Postfix(CompFoodPoisonable __instance, Pawn pawn)
     {
-        Scribe_Collections.Look(ref familiar, "nyKnownFaces", LookMode.Value);
-        Scribe_Collections.Look(ref tried, "nyTriedActivities", LookMode.Def);
-        Scribe_Collections.Look(ref missing, "nyMissingFriends", LookMode.Value);
-        Scribe_Values.Look(ref dailyUntil, "nyDailyUntil");
-        Scribe_Values.Look(ref combatUntil, "nyBattleUntil");
-        Scribe_Values.Look(ref quietUntil, "nyQuietUntil");
-        Scribe_Values.Look(ref lastDaily, "nyLastDaily");
-        Scribe_Values.Look(ref lastDailyJob, "nyLastDailyJob", -1);
-        Scribe_Values.Look(ref napJob, "nyNapJob", -1);
-        Scribe_Values.Look(ref asleepAt, "nyAsleepAt", -1);
-        Scribe_Values.Look(ref sleepShown, "nySleepShown");
-        Scribe_Values.Look(ref boredAt, "nyBoredAt");
-        Scribe_Values.Look(ref hungryAt, "nyHungryAt");
-        Scribe_Values.Look(ref localDay, "nyReactionDay", -1);
-        Scribe_Values.Look(ref nuzzles, "nyNuzzles");
-        Scribe_Collections.Look(ref today, "nyShownToday", LookMode.Value);
-        Scribe_Collections.Look(ref readyAt, "nyReactionReady", LookMode.Value, LookMode.Value);
-        Scribe_Collections.Look(ref doubtUntil, "nyDoubtUntil", LookMode.Value, LookMode.Value);
-        if (Scribe.mode == LoadSaveMode.LoadingVars)
-        {
-            today ??= new();
-            readyAt ??= new();
-            doubtUntil ??= new();
-            familiar ??= new();
-            tried ??= new();
-            missing ??= new();
-        }
+        if (__instance.PoisonPercent > 0f && __instance.Cause is FoodPoisonCause.FilthyKitchen or FoodPoisonCause.IncompetentCook)
+            CultivationService.State(pawn)?.Reactions.Offer(Awkward);
     }
+}
 
-    private enum Group { Daily, Change, Combat, Urgent }
-    internal enum Scene { Normal, Battle, Standby, Illness, Idle }
-    private Scene scene;
-    private static Group GroupFor(NeiyuReaction face, Scene use) => use switch
+[HarmonyPatch(typeof(Recipe_Surgery), "CheckSurgeryFail")]
+internal static class Patch_NeiyuFailedSurgery
+{
+    private static void Postfix(Pawn surgeon, Pawn patient, bool __result)
     {
-        Scene.Idle => Group.Daily,
-        Scene.Battle when Category(face) == Group.Daily => Group.Combat,
-        _ => Category(face)
-    };
-    private static Group Category(NeiyuReaction face) => face switch
-    {
-        Dizzy or Ouch or Sob or Startled or Exhausted or Relief or Angry or HurtFeelings => Group.Urgent,
-        Focus or Shield or Dodge or NeiyuReaction.Alert or Victory or Wink => Group.Combat,
-        Insight or HeartEyes or HappyTears or Awkward or StunnedSilent => Group.Change,
-        _ => Group.Daily
-    };
-
-    private static int Priority(NeiyuReaction face) => face switch
-    {
-        None => 0, Dizzy => 12, Ouch => 11, Sob => 10, Startled => 9, Exhausted => 8,
-        Relief or Angry or HurtFeelings => 7, Focus => 6, Dodge => 5, Shield => 4,
-        _ => (int)Category(face) + 1
-    };
-
-    private static int Interval(NeiyuReaction face) => face switch
-    {
-        Bored or Yawn => 7500, Craving or Disgust or Pout or Pleading => 2500,
-        Asleep or Drowsy or Laugh or Giggle or Kiss or Blush or Nuzzle => 6000,
-        Curious or Wink or Doubt or Awkward => 1800, NeiyuReaction.Alert or StunnedSilent or Victory => 600,
-        Angry or Startled or Relief or Exhausted => 900, HeartEyes => 2500,
-        Focus or Shield => 300, Dodge => 240, Ouch => 150, _ => 0
-    };
-
-    private static bool OnceADay(NeiyuReaction face) =>
-        face is Smile or Innocent or Laugh or Blush or Kiss or Giggle;
-
-    private static long DailyKey(NeiyuReaction face, int other) => ((long)other << 8) | (byte)face;
-
-    private static bool BattleFace(NeiyuReaction face, Scene use) => use == Scene.Battle || GroupFor(face, use) == Group.Combat
-        || face is Dizzy or Ouch or Exhausted or Startled;
-
-    private bool InDanger => owner.InCombat || Now < engagedUntil || Pawn.CurJobDef == JobDefOf.Rescue
-        || Pawn.CurJobDef == JobDefOf.TendPatient || Pawn.CurJobDef == JobDefOf.BeatFire;
-
-    private string StateBlock(NeiyuReaction face, Scene use)
-    {
-        Pawn p = Pawn;
-        if (!p.Spawned || p.Map != Find.CurrentMap || !WorldRendererUtility.DrawingMap) return "不在当前地图";
-        if (p.Faction != Faction.OfPlayer) return "不属于玩家派系";
-        if (p.Dead || p.Downed || !p.health.capacities.CanBeAwake || NeiyuSoulRecoveryUtility.IsRecovering(p))
-            return "倒地、失去意识或残魂休眠";
-        if (!p.Awake())
-            return face == Asleep && !InDanger && !p.Drafted && IsSleepJob(p.CurJob)
-                ? null : "正在睡觉";
-        if (face == Asleep) return "小睡已结束";
-        if (use == Scene.Idle && p.CurJobDef != NeiyuTraitDefOf.MX_Neiyu_IdleSleep) return "已取消小睡";
-        if (use == Scene.Standby && face == Bored && !p.Drafted) return "已结束站岗";
-        if (p.stances?.stunner?.Stunned == true) return face == Dizzy ? null : "正在眩晕";
-        if (face == Dizzy && use != Scene.Illness) return "眩晕已结束";
-        if (p.MentalStateDef == MentalStateDefOf.SocialFighting && face is not (Angry or Ouch)) return "正在社交斗殴";
-        if (quietUntil > Now && face is Laugh or Wink or Kiss or Innocent or Giggle or StunnedSilent or Shield or Victory or Smile or Curious or Nuzzle)
-            return "刚目睹友方伤亡";
-        if (GroupFor(face, use) == Group.Daily || face is HeartEyes or HappyTears || use != Scene.Battle && face is (Awkward or Insight))
-        {
-            if (p.Drafted && face != Insight && use != Scene.Standby) return "已征召";
-            if (InDanger || p.InMentalState) return "正在交战、救援或精神失控";
-        }
-        return null;
+        if (__result && !patient.Dead) CultivationService.State(surgeon)?.Reactions.Offer(Awkward);
     }
+}
 
-    private string IntervalBlock(NeiyuReaction face, int other)
+// 复用原版找食物和娱乐的结果，不为了画气泡再搜索一次地图。
+[HarmonyPatch(typeof(JobGiver_GetFood), "TryGiveJob")]
+internal static class Patch_NeiyuNoFood
+{
+    private static void Postfix(JobGiver_GetFood __instance, Pawn pawn, Job __result)
     {
-        if (face == Doubt && other > 0)
-        {
-            if (Now < doubtUntil.GetValueOrDefault(other)) return "半天内已回应过此人的轻慢";
-            foreach (int id in doubtUntil.Keys)
-                if (doubtUntil[id] <= Now) doubtUntil.Remove(id);
-        }
-        if (face == HurtFeelings && other == 0) return null;
-        if (Now < readyAt.GetValueOrDefault(face)) return "这张表情还在冷却";
-        if (face != Nuzzle && !OnceADay(face)) return null;
-        int day = Day;
-        if (localDay != day)
-        {
-            today.Clear();
-            nuzzles = 0;
-            localDay = day;
-        }
-        return face == Nuzzle && nuzzles >= 2 || OnceADay(face) && today.Contains(DailyKey(face, other))
-            ? "今天已达到显示次数" : null;
+        if (__result == null && NeiyuEquipmentUtility.IsNeiyu(pawn) && Common.CharacterNeeds.IsHungry(pawn)
+            && __instance.GetPriority(pawn) > 0f)
+            CultivationService.State(pawn)?.Reactions.UnmetNeed();
     }
+}
 
-    // 同一帧先选出最重要的结果，只有真正画到屏幕上才开始计时。
-    private NeiyuReaction current;
-    private int partner, interactionUntil, lastFrameTick;
-    private float remaining;
-    private bool displayed, preview;
-    private Map displayMap;
-
-    // 遇到短暂的显示冲突只保留一个结果。离图、过期或情境改变时丢弃。
-    private readonly record struct Pending(NeiyuReaction Face, int Other, Scene Use, int Until, int Job, bool Follow);
-    private Pending pending;
-    private int retryAt;
-
-    internal void Offer(NeiyuReaction face, int other = 0, bool followUp = false, int percent = 100,
-        Scene use = Scene.Normal, int wait = 0, int job = -1)
+[HarmonyPatch(typeof(JobGiver_GetJoy), "TryGiveJob")]
+internal static class Patch_NeiyuNoJoy
+{
+    private static void Postfix(Pawn pawn, Job __result)
     {
-        if (Current.ProgramState != ProgramState.Playing) return;
-        if (percent < 100 && !Rand.ChanceSeeded(percent / 100f, Gen.HashCombineInt(
-                Gen.HashCombineInt(Pawn.thingIDNumber, Now), other)))
-        {
-            RecordDecision(face, "本次概率未命中");
-            return;
-        }
-        Present(new Pending(face, other, use, Now + wait, job, followUp));
-    }
-
-    private void Retry()
-    {
-        if (pending.Face == None || Now < retryAt) return;
-        var next = pending;
-        pending = default;
-        if (Now > next.Until || next.Job >= 0 && Pawn.CurJob?.loadID != next.Job)
-        {
-            RecordDecision(next.Face, "等待过久或相关活动已结束");
-            return;
-        }
-        Present(next);
-    }
-
-    private void Present(Pending item)
-    {
-        var (face, other, use, until, _, follow) = item;
-        string block = StateBlock(face, use);
-        bool waitingForLanding = face == StunnedSilent && use == Scene.Battle && Pawn.stances?.stunner?.Stunned == true;
-        if (waitingForLanding && Pawn.Spawned && Pawn.Map == Find.CurrentMap && !Pawn.Downed) block = null;
-        block ??= IntervalBlock(face, other);
-        if (block != null)
-        {
-            RecordDecision(face, block);
-            return;
-        }
-        if (waitingForLanding) block = "等待天坠落地";
-        else if (!preview && displayMap == Pawn.Map && StateBlock(current, scene) == null
-            && (Priority(current) > Priority(face) || Priority(current) == Priority(face)
-                && (!follow || until > Now && (!displayed || remaining > 65f))))
-            block = "保留已出现的同级或更重要表情";
-        else if (!follow && GroupFor(face, use) == Group.Daily && Now < dailyUntil) block = "日常表情间隔";
-        else if (!follow && GroupFor(face, use) == Group.Combat && Now < combatUntil) block = "战斗表情间隔";
-        if (block != null)
-        {
-            if (until > Now && (pending.Face == None || Priority(face) >= Priority(pending.Face)))
-            {
-                pending = item;
-                retryAt = Now + 10;
-            }
-            RecordDecision(face, block);
-            return;
-        }
-        if (pending.Face == face || Priority(face) > Priority(pending.Face)) pending = default;
-        if (preview && displayMap != null && !displayed) PreviewResult("已让位给实际事件");
-        RecordDecision(face, "等待地图绘制");
-        scene = use;
-        StartBubble(face, other, false);
-    }
-
-    private void StartBubble(NeiyuReaction face, int other, bool isPreview)
-    {
-        current = face;
-        partner = other;
-        displayed = false;
-        preview = isPreview;
-        remaining = isPreview ? 180 : BattleFace(face, scene) ? 72 : 120;
-        lastFrameTick = Now;
-        displayMap = Pawn.Map;
-        displayMap.GetComponent<NeiyuCombatMapComponent>().ShowReaction(this);
-    }
-
-    private void BeginInterval()
-    {
-        displayed = true;
-        if (preview) return;
-        if (Prefs.DevMode) lastShown = (current, Now);
-        RecordDecision(current, "已绘制");
-        if (current == Curious)
-        {
-            if (partner > 0) familiar.Add(partner);
-            else if (activity != null) tried.Add(activity);
-        }
-        if (GroupFor(current, scene) == Group.Daily)
-        {
-            lastDaily = current;
-            lastDailyJob = Pawn.CurJob?.loadID ?? -1;
-            dailyUntil = Now + 300;
-        }
-        if (BattleFace(current, scene)) combatUntil = Now + 60;
-        if (OnceADay(current)) today.Add(DailyKey(current, partner));
-        if (current == Doubt && partner > 0) doubtUntil[partner] = Now + 30000;
-        if (current == Nuzzle) nuzzles++;
-        if (current == HurtFeelings && partner != 0) readyAt[current] = Now + 30000;
-        if (Interval(current) > 0) readyAt[current] = Now + Interval(current);
+        if (__result == null && NeiyuEquipmentUtility.IsNeiyu(pawn) && pawn.needs?.joy?.CurLevelPercentage < .15f)
+            CultivationService.State(pawn)?.Reactions.UnmetNeed();
     }
 }

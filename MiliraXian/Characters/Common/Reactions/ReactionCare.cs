@@ -1,91 +1,48 @@
 using System.Collections.Generic;
 using HarmonyLib;
-using MiliraXian.Characters.Neiyu.Cultivation;
-using MiliraXian.Characters.QingHe;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
 using Verse.AI;
-using static MiliraXian.Characters.Neiyu.NeiyuReaction;
+using static MiliraXian.Characters.Common.Reactions.ReactionFace;
 
-namespace MiliraXian.Characters.Neiyu;
+namespace MiliraXian.Characters.Common.Reactions;
 
 // 原版的治疗记录会在一次实际包扎完成后递增。区分提前返回、治疗自己和帮助别人。
 [HarmonyPatch(typeof(TendUtility), nameof(TendUtility.DoTend))]
-internal static class Patch_NeiyuCare
+internal static class Patch_ReactionCare
 {
-    private static void Prefix(Pawn doctor, Pawn patient, out (int count, bool serious) __state)
+    private static void Prefix(Pawn doctor, Pawn patient, out (int count, bool serious, bool critical) __state)
     {
-        __state = (-1, false);
+        __state = (-1, false, false);
         if (doctor == null || doctor == patient || patient?.records == null ||
-            !NeiyuEquipmentUtility.IsNeiyu(doctor) && !NeiyuEquipmentUtility.IsNeiyu(patient)) return;
-        __state = (patient.records.GetAsInt(RecordDefOf.TimesTendedTo), NeiyuReactions.Serious(patient));
+            PawnReactions.For(doctor) == null && PawnReactions.For(patient) == null) return;
+        __state = (patient.records.GetAsInt(RecordDefOf.TimesTendedTo), PawnReactions.Serious(patient), PawnReactions.Critical(patient));
     }
 
-    private static void Postfix(Pawn doctor, Pawn patient, (int count, bool serious) __state)
+    private static void Postfix(Pawn doctor, Pawn patient, (int count, bool serious, bool critical) __state)
     {
         if (__state.count < 0 || patient.records.GetAsInt(RecordDefOf.TimesTendedTo) <= __state.count || patient.Dead) return;
-        CultivationService.State(patient)?.Reactions.Care(Blush, doctor);
-        if (__state.serious && !patient.HostileTo(doctor)) CultivationService.State(doctor)?.Reactions.Treated(patient);
+        PawnReactions.For(patient)?.CaredFor(doctor);
+        if (!patient.HostileTo(doctor)) PawnReactions.For(doctor)?.Treated(patient, __state.serious, __state.critical);
     }
 }
 
 [HarmonyPatch(typeof(ResearchManager), nameof(ResearchManager.FinishProject))]
-internal static class Patch_NeiyuResearch
+internal static class Patch_ReactionResearch
 {
     private static void Postfix(Pawn researcher)
     {
-        if (researcher != null) CultivationService.State(researcher)?.Reactions.InsightMoment();
+        if (researcher != null) PawnReactions.For(researcher)?.InsightMoment();
     }
 }
 
-[HarmonyPatch(typeof(CompFoodPoisonable), nameof(CompFoodPoisonable.Notify_RecipeProduced))]
-internal static class Patch_NeiyuBadCooking
+internal abstract partial class PawnReactions
 {
-    private static void Postfix(CompFoodPoisonable __instance, Pawn pawn)
-    {
-        if (__instance.PoisonPercent > 0f && __instance.Cause is FoodPoisonCause.FilthyKitchen or FoodPoisonCause.IncompetentCook)
-            CultivationService.State(pawn)?.Reactions.Offer(Awkward);
-    }
-}
-
-[HarmonyPatch(typeof(Recipe_Surgery), "CheckSurgeryFail")]
-internal static class Patch_NeiyuFailedSurgery
-{
-    private static void Postfix(Pawn surgeon, Pawn patient, bool __result)
-    {
-        if (__result && !patient.Dead) CultivationService.State(surgeon)?.Reactions.Offer(Awkward);
-    }
-}
-
-// 复用原版找食物和娱乐的结果，不为了画气泡再搜索一次地图。
-[HarmonyPatch(typeof(JobGiver_GetFood), "TryGiveJob")]
-internal static class Patch_NeiyuNoFood
-{
-    private static void Postfix(JobGiver_GetFood __instance, Pawn pawn, Job __result)
-    {
-        if (__result == null && NeiyuEquipmentUtility.IsNeiyu(pawn) && NeiyuThoughtUtility.IsHungry(pawn)
-            && __instance.GetPriority(pawn) > 0f)
-            CultivationService.State(pawn)?.Reactions.UnmetNeed();
-    }
-}
-
-[HarmonyPatch(typeof(JobGiver_GetJoy), "TryGiveJob")]
-internal static class Patch_NeiyuNoJoy
-{
-    private static void Postfix(Pawn pawn, Job __result)
-    {
-        if (__result == null && NeiyuEquipmentUtility.IsNeiyu(pawn) && pawn.needs?.joy?.CurLevelPercentage < .15f)
-            CultivationService.State(pawn)?.Reactions.UnmetNeed();
-    }
-}
-
-internal sealed partial class NeiyuReactions
-{
-    private readonly Dictionary<Pawn, int> patientChecks = new();
+    protected readonly Dictionary<Pawn, int> patientChecks = new();
     private readonly Dictionary<int, bool> visitors = new();
     private int nextVisits, careUntil, caregiver, nextRequest;
-    private NeiyuReaction careFace;
+    private ReactionFace careFace;
 
     internal void UnmetNeed()
     {
@@ -94,34 +51,44 @@ internal sealed partial class NeiyuReactions
         Offer(Pleading);
     }
 
+    internal static bool Critical(Pawn patient) => patient.health.summaryHealth.SummaryHealthPercent <= .35f ||
+        HealthUtility.TicksUntilDeathDueToBloodLoss(patient) < 45000;
+
     internal static bool Serious(Pawn patient) => patient.Downed ||
         patient.health.summaryHealth.SummaryHealthPercent <= .55f || patient.health.hediffSet.BleedRateTotal >= .5f;
 
-    private bool CloseTo(Pawn person) => Partner(person) || MX_QHCharacterUtility.IsQinghe(person)
+    protected virtual bool CloseTo(Pawn person) => Partner(person) || IsStudent(person)
         || Pawn.relations.OpinionOf(person) >= 60 || Pawn.relations.DirectRelationExists(PawnRelationDefOf.Parent, person)
         || Pawn.relations.DirectRelationExists(PawnRelationDefOf.Child, person);
 
-    internal void Care(NeiyuReaction face, Pawn other)
+    internal void Care(ReactionFace face, Pawn other)
     {
-        if (careUntil > Now && careFace is HeartEyes or HappyTears) return;
+        if (careUntil > Now && careFace is HeartEyes or HappyTears or Sob) return;
         careFace = face;
         caregiver = other?.thingIDNumber ?? 0;
         careUntil = Now + 15000;
     }
 
-    internal void Treated(Pawn patient)
+    internal virtual void CaredFor(Pawn other) => Care(Blush, other);
+
+    internal virtual void Treated(Pawn patient, bool serious, bool critical)
     {
+        if (!serious) return;
         if (patient.Downed && CloseTo(patient)) WatchPatient(patient);
         Offer(Relief, wait: 150);
     }
 
-    private void WatchPatient(Pawn patient) => patientChecks[patient] = Now + 15000;
-    private void Saved(Pawn patient)
+    protected void WatchPatient(Pawn patient) => patientChecks[patient] = Now + 15000;
+    protected virtual bool Stable(Pawn patient) => !patient.Downed && patient.Awake() && !InDanger && !Pawn.Drafted;
+    protected virtual void Saved(Pawn patient)
     {
         patientChecks.Remove(patient);
         Offer(Relief);
         if (CloseTo(patient)) Care(HappyTears, patient);
     }
+
+    protected virtual void Reunited(Pawn love, bool caravan) =>
+        Offer(caravan ? Kiss : HeartEyes, love.thingIDNumber, wait: 320);
 
     private void ReviewPeople()
     {
@@ -135,7 +102,7 @@ internal sealed partial class NeiyuReactions
             Pawn patient = pair.Key;
             if (patient.Dead || !patient.Spawned || patient.Map != Pawn.Map || pair.Value < Now)
                 patientChecks.Remove(patient);
-            else if (!patient.Downed && patient.Awake() && !InDanger && !Pawn.Drafted)
+            else if (Stable(patient))
             {
                 Saved(patient);
                 break;
@@ -152,7 +119,7 @@ internal sealed partial class NeiyuReactions
             else if (love.Spawned && love.Map != Pawn.Map) visitors.TryAdd(love.thingIDNumber, false);
             else if (love.Spawned && love.Map == Pawn.Map && !love.Downed && !InDanger && !Pawn.Drafted
                 && !missing.Contains(love.thingIDNumber) && visitors.Remove(love.thingIDNumber, out bool caravan))
-                Offer(caravan ? Kiss : HeartEyes, love.thingIDNumber, wait: 320);
+                Reunited(love, caravan);
         }
         if (missing.Count == 0 || InDanger || Pawn.Drafted) return;
         foreach (Pawn friend in Pawn.Map.mapPawns.FreeColonistsSpawned)

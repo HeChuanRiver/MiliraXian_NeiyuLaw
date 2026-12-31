@@ -1,6 +1,13 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Patch>
 
+    <Operation Class="PatchOperationAdd">
+        <xpath>/Defs/StatDef[@Name="AccuracyBase" or defName="RangedWeapon_DamageMultiplier" or defName="RangedWeapon_ArmorPenetrationMultiplier"]/parts</xpath>
+        <value>
+            <li Class="MiliraXian.Characters.Zhaoli.StatPart_ZhaoliMinghuo" />
+        </value>
+    </Operation>
+
     <!-- Zhaoli -->
     <Operation Class="PatchOperationAdd">
         <xpath>/Defs/AlienRace.ThingDef_AlienRace[defName='Milira_Race']/alienRace/generalSettings/alienPartGenerator/bodyAddons</xpath>

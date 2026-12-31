@@ -16,7 +16,8 @@ public sealed class MingyuanEmberCombat : HediffComp
     private MingyuanEmberBook book;
     private MingyuanEmberBook Book => book ??= parent.TryGetComp<MingyuanEmberBook>();
     private int Now => Find.TickManager.TicksGame;
-    internal int AttackCount => attackCount;
+    internal int AttackCount => Book.InCombat ? attackCount : 0;
+    internal void EndCombat() => attackCount = 0;
     internal int RemainingTicks(EmberEffect effect) => effect switch
     {
         EmberEffect.CastMove => castMoveUntil - Now,
@@ -70,11 +71,12 @@ public sealed class MingyuanEmberCombat : HediffComp
                 MingyuanUtility.AddAttackLifeBurn(victim, Pawn, 0f);
             return;
         }
-        NotifyAttack();
+        NotifyAttack(target);
     }
 
-    internal void NotifyAttack()
+    internal void NotifyAttack(LocalTargetInfo target)
     {
+        if (MingyuanPowerBalance.Sealed || target.Thing?.HostileTo(Pawn) != true) return;
         Book.NotifyCombat();
         var rank = Book.Rank(EmberEffect.AttackInterval);
         if (attackCount * rank.amount < rank.limit) attackCount++;
@@ -100,10 +102,9 @@ public sealed class MingyuanEmberCombat : HediffComp
         if (drafted != wasDrafted || (castMoveUntil != 0 && Now >= castMoveUntil))
         {
             if (Now >= castMoveUntil) castMoveUntil = 0;
-            if (!drafted && wasDrafted) attackCount = 0;
             wasDrafted = drafted;
             RefreshBoons();
         }
-        if (attackCount != 0 && !drafted && !Book.InCombat) attackCount = 0;
+        if (attackCount != 0 && !Book.InCombat) EndCombat();
     }
 }

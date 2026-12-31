@@ -34,6 +34,8 @@ namespace MiliraXian.Characters.Zhaoli
                 action = delegate(LocalTargetInfo target, LocalTargetInfo dest)
                 {
                     SpawnLinkPulse(target.Pawn, ZhaoliEffectUtility.GuiyiLinkStripeMoteDef);
+                    if (target.Pawn != null && ZhaoliReactions.Critical(target.Pawn))
+                        ZhaoliReactions.Get(parent.pawn)?.Concentrate();
                 }
             };
 
@@ -88,10 +90,12 @@ namespace MiliraXian.Characters.Zhaoli
                 }
             }
 
+            bool critical = ZhaoliReactions.Critical(targetPawn);
             int restoredParts = CharacterHealthUtility.RestoreMissingParts(targetPawn);
             int removedHediffs = RemoveNegativeHediffs(targetPawn);
             if (restoredParts + removedHediffs > 0)
             {
+                ZhaoliReactions.Get(caster)?.Healed(targetPawn, critical, restoredParts);
                 SpawnLinkPulse(targetPawn, ZhaoliEffectUtility.GuiyiLinkPulseMoteDef);
 
                 if (targetPawn.Spawned)

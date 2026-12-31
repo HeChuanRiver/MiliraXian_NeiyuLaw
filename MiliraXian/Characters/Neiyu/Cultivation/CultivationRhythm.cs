@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using MiliraXian.Characters.Common.Combat;
+using MiliraXian.Characters.Common.Reactions;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -117,7 +118,6 @@ public sealed partial class Hediff_NeiyuCultivation
         Combat();
         Count(CultivationTrial.Dodge);
         Trigger(CultivationEffect.DodgeStep);
-        Reactions.Offer(NeiyuReaction.Dodge);
     }
     internal void NotifyParry(bool perfect)
     {
@@ -126,10 +126,11 @@ public sealed partial class Hediff_NeiyuCultivation
     }
     internal void NotifyShield(DamageInfo damage, int before, int after, bool overloaded)
     {
-        if (before != 3 && after == 3) Reactions.Offer(NeiyuReaction.Startled);
-        else if (overloaded) Reactions.Offer(NeiyuReaction.Exhausted);
+        Reactions.ExplosionHit(damage);
+        if (before != 3 && after == 3) Reactions.Offer(ReactionFace.Startled);
+        else if (overloaded) Reactions.Offer(ReactionFace.Exhausted);
         else if (after != 3 && damage.Instigator?.HostileTo(pawn) == true) Reactions.Blocked(damage.Amount >= 30f);
-        else if (after != 3) Reactions.RecordDecision(NeiyuReaction.Shield, "护身已全挡，未确认敌对攻击者");
+        else if (after != 3) Reactions.RecordDecision(ReactionFace.Shield, "护身已全挡，未确认敌对攻击者");
         Count(CultivationTrial.ShieldAbsorb);
         if (damage.Instigator == null || !damage.Instigator.HostileTo(pawn)) return;
         Combat();
@@ -160,13 +161,8 @@ public sealed partial class Hediff_NeiyuCultivation
         if (totalDamageDealt <= 0) return;
         lastDamage = Now;
         if (ValidEnemy(dinfo.Instigator)) Combat();
-        if (!dinfo.Def.ExternalViolenceFor(pawn) || dinfo.Instigator == pawn) return;
-        // 坍塌和无来源的直接打击也会造成实伤。周期伤害不能凭扣血单独触发。
-        var armor = dinfo.Def.armorCategory?.armorRatingStat;
-        if (armor == StatDefOf.ArmorRating_Sharp || armor == StatDefOf.ArmorRating_Blunt
-            || dinfo.Tool != null || dinfo.Weapon != null || dinfo.Def.isExplosive
-            || dinfo.Instigator is Pawn or Building or Projectile || Patch_CombatBlockProjectile.Current != null)
-            Reactions.HitBy(dinfo.Instigator);
+        Reactions.ExplosionHit(dinfo);
+        if (PawnReactions.DirectHit(pawn, dinfo)) Reactions.HitBy(dinfo.Instigator);
     }
     public override void Notify_PawnDamagedThing(Thing thing, DamageInfo dinfo, DamageWorker.DamageResult result)
     {

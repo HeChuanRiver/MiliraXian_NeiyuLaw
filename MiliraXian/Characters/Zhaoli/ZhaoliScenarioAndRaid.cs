@@ -31,6 +31,8 @@ namespace MiliraXian.Characters.Zhaoli
         public static HediffDef MXZL_ZhaoliHideoutState;
         public static HediffDef MXZL_ZhaoliRaidState;
         public static HediffDef MXZL_ZhaoliDeathFieldActive;
+        public static SongDef MXZL_XuanSi;
+        public static SongDef MXZL_LiDuan;
         public static DutyDef MXZL_ZhaoliRaidAnchor;
         public static ThingDef MX_Zhaoli_DuanzhanBlade;
         public static AbilityDef MX_Zhaoli_DeathField;
@@ -1056,7 +1058,7 @@ namespace MiliraXian.Characters.Zhaoli
         }
     }
 
-    public class GameComponent_ZhaoliScenario : GameComponent
+    public partial class GameComponent_ZhaoliScenario : GameComponent
     {
         private const int TickCheckInterval = 250;
 
@@ -1862,6 +1864,29 @@ namespace MiliraXian.Characters.Zhaoli
 
     internal static class ZhaoliDebugActions
     {
+        [DebugAction("Milira Xian - Zhaoli", "昭离 · 结束当前阶段（第四阶段获胜）",
+            actionType = DebugActionType.ToolMap, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void EndRaidPhase()
+        {
+            Map map = Find.CurrentMap;
+            if (!Prefs.DevMode || map == null || WorldRendererUtility.WorldSelected) return;
+            IntVec3 cell = UI.MouseCell();
+            if (!cell.InBounds(map)) return;
+
+            // ToolMapForPawns 会遍历同格的所有角色，这里一次只推进一场战斗。
+            foreach (Thing thing in cell.GetThingList(map))
+            {
+                if (thing is not Pawn pawn || pawn.Dead || !pawn.Spawned) continue;
+                HediffComp_ZhaoliRaidState raid = ZhaoliScenarioUtility.GetRaidStateComp(pawn);
+                if (raid == null || !raid.IsFightingOn(map)) continue;
+
+                raid.DebugEndCurrentPhase();
+                return;
+            }
+
+            Messages.Message("请点击正在与我方交战的昭离。", MessageTypeDefOf.RejectInput, false);
+        }
+
         [DebugAction("Milira Xian - Zhaoli", "Force friendly dead Zhaoli return now", false, false, false, false, false, 0, false, allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void ForceFriendlyDeadZhaoliReturnNow()
         {
@@ -2323,6 +2348,22 @@ namespace MiliraXian.Characters.Zhaoli
 
         private HediffCompProperties_ZhaoliRaidState PropsRaid => (HediffCompProperties_ZhaoliRaidState)props;
         public int SubstituteDeathsUsed => substituteDeathsUsed;
+        private int RemainingRaidSubstitutes => Mathf.Max(0, ZhaoliProgressionUtility.BossLinkCount - substituteDeathsUsed);
+
+        // 起跳时角色由飞行物承载。只认起跳者，避免把被携带的角色也算作参战。
+        internal Map BattleMap => Pawn.Spawned ? Pawn.Map : Pawn.ParentHolder switch
+        {
+            Milira.MiliraPawnFlyer { Spawned: true } flyer when flyer.FlyingPawn == Pawn => flyer.Map,
+            PawnFlyer { Spawned: true } flyer when flyer.FlyingPawn == Pawn => flyer.Map,
+            _ => null
+        };
+
+        internal bool IsFightingOn(Map map)
+        {
+            return raidInitialized && !challengeReturnPending && BattleMap == map
+                && ZhaoliKarmaUtility.IsZhaoli(Pawn) && !Pawn.Downed && !Pawn.IsPrisoner
+                && Pawn.Faction?.HostileTo(Faction.OfPlayer) == true && Pawn.HostileTo(Faction.OfPlayer);
+        }
 
         private struct DeathFieldClusterInfo
         {
@@ -2421,6 +2462,24 @@ namespace MiliraXian.Characters.Zhaoli
             {
                 Current.Game?.GetComponent<GameComponent_ZhaoliScenario>()?.MarkMurmurOffered(targetMap);
             }
+        }
+
+        internal void DebugEndCurrentPhase()
+        {
+            // 跳过替身死亡，只保留后续阶段需要的链接。最终战败仍由原来的死亡回调结算。
+            int remaining = RemainingRaidSubstitutes;
+            ZhaoliKarmaUtility.GetLinkComp(Pawn)?.LimitActiveLinks(remaining - 1);
+            if (remaining > 0)
+            {
+                NotifySubstituteTriggered();
+                return;
+            }
+
+            Pawn.Kill(null);
+            if (Pawn.Dead)
+                Messages.Message("已击败昭离。", MessageTypeDefOf.PositiveEvent, false);
+            else
+                Messages.Message("昭离仍然存活，战斗尚未结束。", MessageTypeDefOf.RejectInput, false);
         }
 
         public void NotifySubstituteTriggered()
@@ -2813,7 +2872,8 @@ namespace MiliraXian.Characters.Zhaoli
                 return;
             }
 
-            int desiredLinkCount = Mathf.Max(0, ZhaoliProgressionUtility.BossLinkCount);
+            // 暂停时也能用开发工具推进阶段，首次 Tick 不应再补回已跳过的替身。
+            int desiredLinkCount = RemainingRaidSubstitutes;
             int attempts = 0;
             int maxAttempts = Mathf.Max(12, desiredLinkCount * 6);
             while (linkComp.ActiveLinkCount < desiredLinkCount && attempts < maxAttempts && candidates.Count > 0)

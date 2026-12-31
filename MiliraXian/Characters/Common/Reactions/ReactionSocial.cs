@@ -1,39 +1,38 @@
 using System.Collections.Generic;
 using HarmonyLib;
 using MiliraXian.Characters.Mingyuan;
-using MiliraXian.Characters.Neiyu.Cultivation;
-using MiliraXian.Characters.QingHe;
+using MiliraXian.Characters.Zhaoli;
 using RimWorld;
 using Verse;
-using static MiliraXian.Characters.Neiyu.NeiyuReaction;
+using static MiliraXian.Characters.Common.Reactions.ReactionFace;
 
-namespace MiliraXian.Characters.Neiyu;
+namespace MiliraXian.Characters.Common.Reactions;
 
 // 原版先赋予双方记忆，再决定斗殴与关系变化。等互动成功返回后才按结果选图。
 [HarmonyPatch(typeof(Pawn_InteractionsTracker), nameof(Pawn_InteractionsTracker.TryInteractWith))]
-internal static class Patch_NeiyuInteraction
+internal static class Patch_ReactionInteraction
 {
     private static void Postfix(Pawn ___pawn, Pawn recipient, InteractionDef intDef, bool __result)
     {
         if (!__result || Current.ProgramState != ProgramState.Playing) return;
-        CultivationService.State(___pawn)?.Reactions.Interacted(intDef, recipient, true);
-        CultivationService.State(recipient)?.Reactions.Interacted(intDef, ___pawn, false);
+        PawnReactions.For(___pawn)?.Interacted(intDef, recipient, true);
+        PawnReactions.For(recipient)?.Interacted(intDef, ___pawn, false);
     }
 }
 
 // 合并记忆也会刷新原有条目的年龄。未通过原版条件的记忆不能作为吃饭或社交的依据。
 [HarmonyPatch(typeof(MemoryThoughtHandler), nameof(MemoryThoughtHandler.TryGainMemory),
     new[] { typeof(Thought_Memory), typeof(Pawn) })]
-internal static class Patch_NeiyuMemory
+internal static class Patch_ReactionMemory
 {
     private static void Postfix(MemoryThoughtHandler __instance, Thought_Memory newThought)
     {
         if (newThought?.pawn is not { Spawned: true } p || Current.ProgramState != ProgramState.Playing
-            || CultivationService.State(p) is not { } state) return;
+            || PawnReactions.For(p) is not { } reactions) return;
         foreach (Thought_Memory memory in __instance.Memories)
         {
             if (memory.def != newThought.def || memory.age != 0 || memory.otherPawn != newThought.otherPawn) continue;
-            if (!ThoughtUtility.ThoughtNullified(p, memory.def)) state.Reactions.Remember(memory);
+            if (!ThoughtUtility.ThoughtNullified(p, memory.def)) reactions.Remember(memory);
             break;
         }
     }
@@ -42,7 +41,7 @@ internal static class Patch_NeiyuMemory
 // 使用原版倒地和死亡共用的通知，只在事发时找附近的目击者。
 [HarmonyPatch(typeof(PawnDiedOrDownedThoughtsUtility), nameof(PawnDiedOrDownedThoughtsUtility.TryGiveThoughts),
     new[] { typeof(Pawn), typeof(DamageInfo?), typeof(PawnDiedOrDownedThoughtsKind) })]
-internal static class Patch_NeiyuWitness
+internal static class Patch_ReactionWitness
 {
     private static void Postfix(Pawn victim, DamageInfo? dinfo, PawnDiedOrDownedThoughtsKind thoughtsKind)
     {
@@ -50,43 +49,58 @@ internal static class Patch_NeiyuWitness
             || Current.ProgramState != ProgramState.Playing || victim?.MapHeld is not { } map
             || victim.Faction is not { } faction || faction != Faction.OfPlayer
             && faction.RelationKindWith(Faction.OfPlayer) != FactionRelationKind.Ally) return;
-        Witnesses(victim, map, thoughtsKind == PawnDiedOrDownedThoughtsKind.Died, dinfo?.Instigator);
+        bool died = thoughtsKind == PawnDiedOrDownedThoughtsKind.Died;
+        if (died && faction == Faction.OfPlayer)
+            map.GetComponent<MapComponent_ReactionBubbles>().LastLoss = Find.TickManager.TicksGame;
+        Witnesses(victim, map, died, dinfo?.Instigator);
     }
 
-    internal static void Witnesses(Pawn victim, Map map, bool died, Thing attacker)
+    internal static void Witnesses(Pawn victim, Map map, bool died, Thing attacker, float damage = 0f)
     {
-        foreach (Pawn observer in map.mapPawns.FreeColonistsSpawned)
+        var observers = map.GetComponent<MapComponent_ReactionBubbles>().Observers;
+        for (int i = observers.Count - 1; i >= 0; i--)
         {
-            if (observer == victim || !NeiyuEquipmentUtility.IsNeiyu(observer) || observer.Downed || !observer.Awake()
-                || observer.Position.DistanceToSquared(victim.PositionHeld) > 144
+            Pawn observer = observers[i];
+            if (observer.Map != map || !observer.IsFreeColonist || observer.Dead) continue;
+            if (observer == victim || observer.Position.DistanceToSquared(victim.PositionHeld) > 144
+                || PawnReactions.For(observer) is not { } reactions || observer.Downed || !observer.Awake()
                 || !observer.health.capacities.CapableOf(PawnCapacityDefOf.Sight)
                 || !GenSight.LineOfSight(observer.Position, victim.PositionHeld, map)) continue;
-            CultivationService.State(observer)?.Reactions.Witness(victim, died, attacker?.HostileTo(observer) == true);
+            if (damage > 0f) reactions.SawInjury(victim, attacker, damage);
+            else reactions.Witness(victim, died, attacker?.HostileTo(observer) == true);
         }
     }
 }
 
-internal sealed partial class NeiyuReactions
+internal abstract partial class PawnReactions
 {
     private int memoryTick = -1, memoryPartner, relationTick = -1, relationPartner;
     private ThoughtDef socialMemory;
     private PawnRelationDef newRelation;
-    private Pawn bereavedFor;
+    protected Pawn bereavedFor;
     private readonly Dictionary<int, (int tick, bool angry)> insults = new();
 
     private int disturbedAt = -5000;
+    protected virtual bool IsStudent(Pawn other) => false;
+    internal virtual void SawInjury(Pawn victim, Thing attacker, float damage) { }
+
     internal void Witness(Pawn victim, bool died, bool attacked)
     {
         quietUntil = Now + 600;
+        SawCasualty(victim, died, attacked);
+    }
+
+    protected virtual void SawCasualty(Pawn victim, bool died, bool attacked)
+    {
         if (died)
         {
-            if (MX_QHCharacterUtility.IsQinghe(victim) || victim.RaceProps.Humanlike && Pawn.relations.OpinionOf(victim) >= 60)
+            if (IsStudent(victim) || victim.RaceProps.Humanlike && Pawn.relations.OpinionOf(victim) >= 60)
                 bereavedFor = victim;
         }
         else if (victim.RaceProps.Humanlike)
         {
             if (CloseTo(victim)) WatchPatient(victim);
-            if (attacked || MX_QHCharacterUtility.IsQinghe(victim)) Offer(Angry);
+            if (attacked || IsStudent(victim)) Offer(Angry);
         }
     }
 
@@ -100,12 +114,12 @@ internal sealed partial class NeiyuReactions
         newRelation = def;
     }
 
-    internal void Remember(Thought_Memory memory)
+    internal virtual void Remember(Thought_Memory memory)
     {
         if (memory.def.showBubble) interactionUntil = Now + 111;
         switch (memory.def.defName)
         {
-            case "AteKibble" or "AteRawFood" or "AteRottenFood":
+            case "AteKibble" or "AteRawFood" or "AteRottenFood" or "AteNutrientPasteMeal":
                 if (eating) badFood = true;
                 break;
             case "AteFineMeal" or "AteLavishMeal":
@@ -122,7 +136,7 @@ internal sealed partial class NeiyuReactions
                 disturbedAt = Now;
                 break;
             case "PawnWithGoodOpinionDied" or "KnowColonistDied":
-                if (memory.otherPawn != null && MX_QHCharacterUtility.IsQinghe(memory.otherPawn)) bereavedFor = memory.otherPawn;
+                if (memory.otherPawn != null && IsStudent(memory.otherPawn)) bereavedFor = memory.otherPawn;
                 break;
             case "PawnWithGoodOpinionLost" or "MyLoverLost" or "MyFianceLost" or "MyHusbandLost" or "MyWifeLost"
                 or "MyFatherLost" or "MyMotherLost" or "MySonLost" or "MyDaughterLost" or "MyBrotherLost" or "MySisterLost":
@@ -152,8 +166,10 @@ internal sealed partial class NeiyuReactions
     {
         Pawn lost = bereavedFor;
         bereavedFor = null;
-        if (lost.Dead && Current.Game.GetComponent<GameComponent_MingyuanRebirth>()?.IsPending(lost) != true)
-            Offer(Sob);
+        if (lost.Dead && Current.Game.GetComponent<GameComponent_MingyuanRebirth>()?.IsPending(lost) != true
+            && Current.Game.GetComponent<GameComponent_ZhaoliRebirth>()?.IsPending(lost) != true
+            && Current.Game.GetComponent<GameComponent_ZhaoliKarma>()?.IsPending(lost) != true)
+            Offer(Sob, wait: 300);
     }
 
     internal void Interacted(InteractionDef interaction, Pawn other, bool initiated)
@@ -165,21 +181,21 @@ internal sealed partial class NeiyuReactions
         bool received = !initiated && memoryTick == Now && memoryPartner == id && interaction.recipientThought == socialMemory;
         if (Pawn.MentalStateDef == MentalStateDefOf.SocialFighting)
         {
-            if (!initiated && interaction.defName is "Insult" or "Slight") Insult(id, true);
+            if (!initiated && interaction.defName is "Insult" or "Slight") Insult(other, true);
             return;
         }
         switch (interaction.defName)
         {
-            case "Slight" when received: Offer(Doubt, id); break;
-            case "Insult" when received: Insult(id, false); break;
+            case "Slight" when received: Slighted(other); break;
+            case "Insult" when received: Insult(other, false); break;
             case "KindWords" when received: Offer(Blush, id); break;
             case "Nuzzle" when !initiated && memoryTick == Now && socialMemory?.defName == "Nuzzled":
                 Offer(Nuzzle);
                 break;
-            case "RomanceAttempt" when relationTick == Now && relationPartner == id && newRelation == PawnRelationDefOf.Lover:
+            case "RomanceAttempt" when RelationshipFormed(other, PawnRelationDefOf.Lover):
                 Offer(HeartEyes);
                 break;
-            case "MarriageProposal" when relationTick == Now && relationPartner == id && newRelation == PawnRelationDefOf.Fiance:
+            case "MarriageProposal" when RelationshipFormed(other, PawnRelationDefOf.Fiance):
                 Offer(HappyTears);
                 break;
             case "AnimalChat" or "TameAttempt" or "TrainAttempt" when other.RaceProps.Animal:
@@ -191,16 +207,19 @@ internal sealed partial class NeiyuReactions
                 Talk(other, initiated, interaction == InteractionDefOf.DeepTalk);
                 break;
             default:
-                if (initiated && MX_QHCharacterUtility.IsQinghe(other) &&
+                if (initiated && IsStudent(other) &&
                     (interaction.defName.StartsWith("Lesson", System.StringComparison.Ordinal) || interaction.defName == "OccultTeaching"))
                     Offer(Smile, wait: 300);
                 break;
         }
     }
 
-    private bool Partner(Pawn other) => LovePartnerRelationUtility.LovePartnerRelationExists(Pawn, other);
+    protected virtual bool RelationshipFormed(Pawn other, PawnRelationDef relation) =>
+        relationTick == Now && relationPartner == other.thingIDNumber && newRelation == relation;
 
-    private void Talk(Pawn other, bool initiated, bool deep)
+    protected bool Partner(Pawn other) => LovePartnerRelationUtility.LovePartnerRelationExists(Pawn, other);
+
+    protected virtual void Talk(Pawn other, bool initiated, bool deep)
     {
         if (other.InMentalState || other.Downed || other.health.summaryHealth.SummaryHealthPercent < .5f) return;
         int id = other.thingIDNumber;
@@ -214,7 +233,7 @@ internal sealed partial class NeiyuReactions
             Offer(Curious, id, wait: 310);
             return;
         }
-        bool student = MX_QHCharacterUtility.IsQinghe(other);
+        bool student = IsStudent(other);
         int opinion = Pawn.relations.OpinionOf(other);
         if (opinion < (student ? 0 : 20)) return;
         if (student && !deep)
@@ -227,20 +246,24 @@ internal sealed partial class NeiyuReactions
         else Offer(initiated ? Laugh : Giggle, id, percent: student ? 100 : deep ? 65 : 30, wait: 300);
     }
 
-    private void SharedJoy(Pawn other)
+    protected virtual void SharedJoy(Pawn other)
     {
         if (!other.Spawned || other.Dead || other.Downed || other.Map != Pawn.Map) return;
         Offer(Partner(other) ? Kiss : Laugh, other.thingIDNumber, wait: 300);
     }
 
-    private void Insult(int id, bool fight)
+    protected virtual void Slighted(Pawn other) => Offer(Doubt, other.thingIDNumber);
+    protected virtual ReactionFace FirstInsult(Pawn other) => HurtFeelings;
+
+    private void Insult(Pawn other, bool fight)
     {
+        int id = other.thingIDNumber;
         foreach (int key in insults.Keys)
             if (Now - insults[key].tick > 2500) insults.Remove(key);
         if (!insults.TryGetValue(id, out var last))
         {
             insults[id] = (Now, fight);
-            Offer(fight ? Angry : HurtFeelings, id);
+            Offer(fight ? Angry : FirstInsult(other), id);
         }
         else if (!last.angry)
         {

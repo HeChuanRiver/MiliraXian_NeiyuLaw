@@ -6,6 +6,7 @@ using RimWorld;
 using UnityEngine;
 using Verse;
 using MiliraXian.Characters.Common;
+using MiliraXian.Characters.Neiyu;
 
 namespace MiliraXian.Characters.Zhaoli
 {
@@ -73,6 +74,7 @@ namespace MiliraXian.Characters.Zhaoli
             }
 
             minghuoComp.BindWeapon(weapon);
+            ZhaoliReactions.Get(caster)?.Concentrate();
             disappearsComp.SetDuration(Props.durationTicks);
             caster.health.Notify_HediffChanged(hediff);
             if (caster.Spawned)
@@ -264,10 +266,11 @@ namespace MiliraXian.Characters.Zhaoli
     {
         public const string MinghuoHediffDefName = "MXZL_ZhaoliMinghuo";
 
-        public static HediffComp_ZhaoliMinghuo GetActiveComp(Verb verb)
+        public static HediffComp_ZhaoliMinghuo GetActiveComp(Verb verb) =>
+            GetActiveComp(verb?.CasterPawn, verb?.EquipmentSource);
+
+        internal static HediffComp_ZhaoliMinghuo GetActiveComp(Pawn pawn, ThingWithComps weapon)
         {
-            Pawn pawn = verb?.CasterPawn;
-            ThingWithComps weapon = verb?.EquipmentSource;
             if (pawn?.health?.hediffSet == null || weapon == null)
             {
                 return null;
@@ -282,6 +285,29 @@ namespace MiliraXian.Characters.Zhaoli
             Hediff hediff = pawn.health.hediffSet.GetFirstHediffOfDef(hediffDef);
             HediffComp_ZhaoliMinghuo comp = hediff?.TryGetComp<HediffComp_ZhaoliMinghuo>();
             return comp != null && comp.IsActiveFor(pawn, weapon) ? comp : null;
+        }
+    }
+
+    // 原版子弹和命中报告读取武器属性。换手后按当前持有者和绑定武器重新判断。
+    public sealed class StatPart_ZhaoliMinghuo : StatPart
+    {
+        private float Factor(StatRequest req)
+        {
+            if (req.Thing is not ThingWithComps weapon) return 1f;
+            Pawn owner = MXNeiyuShieldUtility.TryGetEquipmentOwnerPawn(weapon);
+            var props = ZhaoliMinghuoUtility.GetActiveComp(owner, weapon)?.PropsMinghuo;
+            if (props == null) return 1f;
+            if (parentStat == StatDefOf.RangedWeapon_DamageMultiplier) return props.damageMultiplier;
+            if (parentStat == StatDefOf.RangedWeapon_ArmorPenetrationMultiplier) return props.armorPenetrationMultiplier;
+            return props.hitChanceMultiplier;
+        }
+
+        public override void TransformValue(StatRequest req, ref float val) => val *= Factor(req);
+
+        public override string ExplanationPart(StatRequest req)
+        {
+            float factor = Factor(req);
+            return Mathf.Approximately(factor, 1f) ? null : $"{ZhaoliEffectUtility.MinghuoHediffDef.LabelCap} ×{factor.ToStringPercent()}";
         }
     }
 
@@ -303,6 +329,7 @@ namespace MiliraXian.Characters.Zhaoli
     {
         public static void Postfix(Verb ownerVerb, Pawn attacker, ref float __result)
         {
+            if (ownerVerb is not Verb_MeleeAttack) return;
             HediffComp_ZhaoliMinghuo comp = ZhaoliMinghuoUtility.GetActiveComp(ownerVerb);
             if (comp != null)
             {
@@ -316,6 +343,7 @@ namespace MiliraXian.Characters.Zhaoli
     {
         public static void Postfix(Verb ownerVerb, Thing attacker, ref float __result)
         {
+            if (ownerVerb is not Verb_MeleeAttack) return;
             HediffComp_ZhaoliMinghuo comp = ZhaoliMinghuoUtility.GetActiveComp(ownerVerb);
             if (comp != null)
             {

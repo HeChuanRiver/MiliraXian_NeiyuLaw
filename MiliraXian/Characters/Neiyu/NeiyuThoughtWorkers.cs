@@ -23,32 +23,6 @@ namespace MiliraXian.Characters.Neiyu
                        || joyCategory == JoyCategory.High
                        || joyCategory == JoyCategory.Extreme);
         }
-
-        internal static bool IsHungry(Pawn pawn)
-        {
-            Need_Food food = pawn?.needs?.food;
-            return food != null && food.CurCategory != HungerCategory.Fed;
-        }
-
-        internal static bool IsTired(Pawn pawn)
-        {
-            Need_Rest rest = pawn?.needs?.rest;
-            return rest != null && rest.CurCategory != RestCategory.Rested;
-        }
-
-        internal static bool IsRecreationLow(Pawn pawn)
-        {
-            Need_Joy joy = pawn?.needs?.joy;
-            if (joy == null)
-            {
-                return false;
-            }
-
-            JoyCategory category = joy.CurCategory;
-            return category == JoyCategory.Low
-                   || category == JoyCategory.VeryLow
-                   || category == JoyCategory.Empty;
-        }
     }
 
     public sealed class ThoughtWorker_NeiyuJoyful : ThoughtWorker
@@ -114,7 +88,7 @@ namespace MiliraXian.Characters.Neiyu
                 return ThoughtState.Inactive;
             }
 
-            return NeiyuThoughtUtility.IsHungry(p)
+            return Common.CharacterNeeds.IsHungry(p)
                 ? ThoughtState.ActiveAtStage(0)
                 : ThoughtState.Inactive;
         }
@@ -129,7 +103,7 @@ namespace MiliraXian.Characters.Neiyu
                 return ThoughtState.Inactive;
             }
 
-            return NeiyuThoughtUtility.IsTired(p)
+            return Common.CharacterNeeds.IsTired(p)
                 ? ThoughtState.ActiveAtStage(0)
                 : ThoughtState.Inactive;
         }
@@ -144,7 +118,7 @@ namespace MiliraXian.Characters.Neiyu
                 return ThoughtState.Inactive;
             }
 
-            return NeiyuThoughtUtility.IsRecreationLow(p)
+            return Common.CharacterNeeds.IsRecreationLow(p)
                 ? ThoughtState.ActiveAtStage(0)
                 : ThoughtState.Inactive;
         }

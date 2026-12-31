@@ -5,22 +5,22 @@ using RimWorld.Planet;
 using UnityEngine;
 using Verse;
 
-namespace MiliraXian.Characters.Neiyu;
+namespace MiliraXian.Characters.Common.Reactions;
 
 [StaticConstructorOnStartup]
-internal static class NeiyuReactionTextures
+internal static class ReactionTextures
 {
     // 镜头只决定角色的屏幕位置，所有尺寸按界面单位计算。
     private const int BodyWidth = 60, BodyHeight = 54, Tail = 14, Padding = 4, FaceSize = 42;
     private const int Width = BodyWidth + Tail + Padding * 2, Height = BodyHeight + Padding * 2;
     private static readonly Texture2D Frame = MakeFrame();
-    internal static readonly Texture2D[] Faces = new Texture2D[(int)NeiyuReaction.Ouch + 1];
-
-    static NeiyuReactionTextures()
+    internal static Texture2D[] Load(string path)
     {
-        foreach (var face in Enum.GetValues<NeiyuReaction>())
-            if (face != NeiyuReaction.None)
-                Faces[(int)face] = ContentFinder<Texture2D>.Get($"MiliraXianNeiyu/UI/Reactions/NY_{(int)face:00}_{face}");
+        var faces = new Texture2D[(int)ReactionFace.Ouch + 1];
+        foreach (var face in Enum.GetValues<ReactionFace>())
+            if (face != ReactionFace.None)
+                faces[(int)face] = ContentFinder<Texture2D>.Get($"{path}_{(int)face:00}_{face}");
+        return faces;
     }
 
     // 框体和尖尾使用同一条轮廓，避免接缝处出现横线。
@@ -63,7 +63,7 @@ internal static class NeiyuReactionTextures
         }
         var texture = new Texture2D(w, h, TextureFormat.RGBA32, true)
         {
-            name = "Neiyu speech bubble", filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp
+            name = "Character speech bubble", filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp
         };
         texture.SetPixels32(pixels);
         texture.Apply(updateMipmaps: true, makeNoLongerReadable: true);
@@ -80,23 +80,42 @@ internal static class NeiyuReactionTextures
 
     private static float Snap(float value) => Mathf.Round(value * Prefs.UIScale) / Prefs.UIScale;
 
-    internal static void Draw(Rect bounds, bool left, NeiyuReaction face)
+    internal static void Draw(Rect bounds, bool left, Texture2D texture)
     {
         // 左侧只翻转底框，让发饰和符号保持原来的方向。
         GUI.DrawTextureWithTexCoords(bounds, Frame, left ? new Rect(1, 0, -1, 1) : new Rect(0, 0, 1, 1), true);
         float x = bounds.x + Padding + (left ? 0 : Tail) + (BodyWidth - FaceSize) * .5f;
         float y = bounds.y + Padding + (BodyHeight - FaceSize) * .5f;
-        GUI.DrawTexture(new Rect(Snap(x), Snap(y), FaceSize, FaceSize), Faces[(int)face]);
+        GUI.DrawTexture(new Rect(Snap(x), Snap(y), FaceSize, FaceSize), texture);
     }
 }
 
-public partial class NeiyuCombatMapComponent
+public sealed class MapComponent_ReactionBubbles : MapComponent
 {
-    // 只记录当前要显示的角色。离开地图时清空，画面本身不进存档。
-    private readonly List<NeiyuReactions> reactions = new();
+    public MapComponent_ReactionBubbles(Map map) : base(map) { }
+
+    // 观察者由角色状态在入图时登记。绘制列表只保留正在显示的气泡。
+    private readonly List<Pawn> observers = new();
+    internal IReadOnlyList<Pawn> Observers => observers;
+
+    internal void Register(Pawn pawn)
+    {
+        if (!observers.Contains(pawn)) observers.Add(pawn);
+    }
+
+    internal void Forget(Pawn pawn) => observers.Remove(pawn);
+
+    public override void MapComponentTick()
+    {
+        for (int i = observers.Count - 1; i >= 0; i--)
+            if (observers[i].Map != map || observers[i].Dead) observers.RemoveAt(i);
+    }
+
+    internal int LastLoss { get; set; } = -1;
+    private readonly List<PawnReactions> reactions = new();
     private readonly List<Rect> drawn = new();
 
-    internal void ShowReaction(NeiyuReactions item)
+    internal void ShowReaction(PawnReactions item)
     {
         if (!reactions.Contains(item)) reactions.Add(item);
     }
@@ -129,7 +148,7 @@ public partial class NeiyuCombatMapComponent
     }
 }
 
-internal sealed partial class NeiyuReactions
+internal abstract partial class PawnReactions
 {
     private Pawn speaker;
 
@@ -174,22 +193,22 @@ internal sealed partial class NeiyuReactions
         if (talking && speaker is { Spawned: true } && speaker.Map == map)
         {
             // 原版 InteractionMoteBase 偏移 (0.75, 0.75)，对话图标宽 1.25 格。
-            float cell = UI.CurUICellSize();
+            float cell = Verse.UI.CurUICellSize();
             Vector2 pos = GenMapUI.LabelDrawPosFor(speaker, .75f);
             speech = new Rect(pos.x + .125f * cell, pos.y - .625f * cell, 1.25f * cell, 1.25f * cell);
         }
         bool left = talking;
-        Rect rect = NeiyuReactionTextures.Bounds(anchor, left);
+        Rect rect = ReactionTextures.Bounds(anchor, left);
         if (!Free(rect, drawn) || rect.Overlaps(speech))
         {
             left = !left;
-            rect = NeiyuReactionTextures.Bounds(anchor, left);
+            rect = ReactionTextures.Bounds(anchor, left);
             if ((talking && speaker == null) || !Free(rect, drawn) || rect.Overlaps(speech))
                 return Dismiss("屏幕边缘或对话气泡遮挡");
         }
 
         GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01(remaining / 9f));
-        NeiyuReactionTextures.Draw(rect, left, current);
+        ReactionTextures.Draw(rect, left, Faces[(int)current]);
         drawn.Add(rect);
         if (!displayed)
         {
@@ -201,7 +220,7 @@ internal sealed partial class NeiyuReactions
 
     private static bool Free(Rect area, List<Rect> drawn)
     {
-        if (area.x < 0 || area.y < 0 || area.xMax > UI.screenWidth || area.yMax > UI.screenHeight) return false;
+        if (area.x < 0 || area.y < 0 || area.xMax > Verse.UI.screenWidth || area.yMax > Verse.UI.screenHeight) return false;
         foreach (Rect other in drawn)
             if (area.Overlaps(other)) return false;
         return true;

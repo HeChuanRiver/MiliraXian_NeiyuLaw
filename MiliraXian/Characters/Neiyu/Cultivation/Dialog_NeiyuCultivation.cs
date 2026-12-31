@@ -1,5 +1,6 @@
 using UnityEngine;
 using Verse;
+using MiliraXian.Characters.Common.Reactions;
 
 namespace MiliraXian.Characters.Neiyu.Cultivation
 {
@@ -32,7 +33,7 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
         {
             base.PostClose();
             if (model.LearnedOn != null && model.LearnedOn == model.Pawn.Map && model.LearnedOn == Find.CurrentMap)
-                CultivationService.State(model.Pawn)?.Reactions.Offer(NeiyuReaction.Insight);
+                CultivationService.State(model.Pawn)?.Reactions.Offer(ReactionFace.Insight);
         }
 
         public override void WindowUpdate()

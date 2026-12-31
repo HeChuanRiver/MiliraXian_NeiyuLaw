@@ -635,7 +635,8 @@ namespace MiliraXian.Characters.Neiyu
 
                 if (Prefs.DevMode && DebugSettings.ShowDevGizmos)
                 {
-                    yield return NeiyuReactions.DebugCommand(__instance);
+                    if (CultivationService.State(__instance) is { } state)
+                        yield return state.Reactions.DebugCommand();
                     yield return new Command_Action
                     {
                         defaultLabel = "MX_Cultivation_DevCompleteAllLabel".Translate().ToString(),

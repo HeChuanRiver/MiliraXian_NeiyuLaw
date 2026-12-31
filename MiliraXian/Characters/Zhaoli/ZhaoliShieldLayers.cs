@@ -214,6 +214,7 @@ namespace MiliraXian.Characters.Zhaoli
             // of its amount or type. The last layer still absorbs the whole hit.
             shieldLayers--;
             absorbed = true;
+            ZhaoliReactions.Get(Pawn)?.Absorbed(dinfo, shieldLayers);
             PlayShieldHitFx();
             return true;
         }

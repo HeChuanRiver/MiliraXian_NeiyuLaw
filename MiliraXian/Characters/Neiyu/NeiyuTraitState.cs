@@ -129,8 +129,6 @@ namespace MiliraXian.Characters.Neiyu
             out (Hediff_NeiyuSoulRemnant soul, float foodDeficit, bool automatic) __state)
         {
             var soul = Hediff_NeiyuSoulRemnant.Get(ingester);
-            if (__instance.def.IsNutritionGivingIngestible)
-                CultivationService.State(ingester)?.Reactions.BeginMeal(__instance.def);
             Need_Food food = ingester?.needs?.food;
             bool automatic = ingester?.CurJobDef == NeiyuTraitDefOf.MX_Neiyu_ExtraNutrition;
             float deficit = food == null ? 0f : Mathf.Max(0f, food.MaxLevel - food.CurLevel);
@@ -164,8 +162,9 @@ namespace MiliraXian.Characters.Neiyu
             float before = soul?.Severity ?? 0f;
             int stage = soul?.CurStageIndex ?? 0;
             if (soul?.Active == true) soul.RecordSurplus(Mathf.Max(0f, __result - __state.foodDeficit), __state.automatic);
-            CultivationService.State(ingester)?.Reactions.FinishMeal(__result, soul?.CurStageIndex > stage,
-                __state.automatic && soul?.Severity > before);
+            if (soul != null)
+                CultivationService.State(ingester)?.Reactions.Surplus(soul.CurStageIndex > stage,
+                    __state.automatic && soul.Severity > before);
         }
     }
 

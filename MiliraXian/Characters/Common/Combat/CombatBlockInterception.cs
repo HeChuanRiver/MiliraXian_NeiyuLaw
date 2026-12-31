@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;
+using MiliraXian.Characters.Common.Reactions;
 using MiliraXian.Characters.Neiyu;
 using RimWorld;
 using Verse;
@@ -96,7 +97,7 @@ public static class CombatBlock
             if (decision == 2) return true;
         }
         bool hit = Rand.Chance(NativeCall.Hit(verb, target));
-        if (!hit) Neiyu.Cultivation.CultivationService.State(target.Pawn)?.Reactions.NearMiss(verb.CasterPawn);
+        if (!hit) PawnReactions.MeleeMiss(verb.CasterPawn, target.Pawn);
         return hit;
     }
 
@@ -106,7 +107,12 @@ public static class CombatBlock
         // native chance, including other mods' patches on GetDodgeChance.
         if (Blocked(verb, target)) return false;
         bool dodged = Rand.Chance(NativeCall.Dodge(verb, target));
-        if (dodged) Neiyu.Cultivation.CultivationService.State(target.Pawn)?.NotifyDodge(verb.CasterPawn);
+        if (dodged)
+        {
+            Neiyu.Cultivation.CultivationService.State(target.Pawn)?.NotifyDodge(verb.CasterPawn);
+            PawnReactions.MeleeMiss(verb.CasterPawn, target.Pawn);
+        }
+        else PawnReactions.For(verb.CasterPawn)?.Swing(target.Pawn, false);
         return dodged;
     }
 
@@ -141,7 +147,7 @@ internal static class Patch_CombatBlockOrder
     private static bool ResolveNativeSwing(Verb_MeleeAttack verb, LocalTargetInfo target)
     {
         NeiyuSwordCombat.NotifySwordSwing(verb);
-        Mingyuan.MingyuanEmberBook.For(verb.CasterPawn)?.Combat.NotifyAttack();
+        Mingyuan.MingyuanEmberBook.For(verb.CasterPawn)?.Combat.NotifyAttack(target);
         return CombatBlock.RollHit(verb, target);
     }
 
@@ -296,9 +302,16 @@ internal static class Patch_CombatBlockProjectile
 {
     [ThreadStatic] private static Projectile activeProjectile;
     internal static Projectile Current => activeProjectile;
-    internal readonly struct Scope(Projectile previous, bool owns)
+    [ThreadStatic] private static bool blockedByShield;
+    internal static bool BlockedByShield => blockedByShield;
+
+    internal readonly struct Scope(Projectile previous, bool previousBlock)
     {
-        internal void Restore() { if (owns) activeProjectile = previous; }
+        internal void Restore()
+        {
+            activeProjectile = previous;
+            blockedByShield = previousBlock;
+        }
     }
 
     internal static void Register(Harmony harmony)
@@ -314,9 +327,10 @@ internal static class Patch_CombatBlockProjectile
     [HarmonyPriority(Priority.First)]
     private static bool Prefix(Projectile __instance, Thing __0, bool __1, out Scope __state)
     {
-        __state = default;
-        if (activeProjectile == __instance) return true;
-        __state = new Scope(activeProjectile, true);
+        __state = new Scope(activeProjectile, blockedByShield);
+        bool nested = activeProjectile == __instance;
+        blockedByShield = __1 || (nested && blockedByShield);
+        if (nested) return true;
         activeProjectile = __instance;
         if (__1 || __0 is not Pawn defender || !CombatBlockers.Covers(defender)) return true;
         return !CombatBlockers.TryBlockProjectile(__instance, defender);

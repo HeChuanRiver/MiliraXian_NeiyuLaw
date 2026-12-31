@@ -7,6 +7,8 @@ using HarmonyLib;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using MiliraXian.Characters.Common.Combat;
+using MiliraXian.Characters.Common.Reactions;
 using Verse.AI;
 using Verse.Sound;
 using MiliraXian.Characters.Common;
@@ -459,7 +461,7 @@ namespace MiliraXian.Characters.Neiyu
                 }
 
                 bool down = pawn != caster && pawn.Downed;
-                bool injured = pawn != caster && !down && NeiyuReactions.Serious(pawn);
+                bool injured = pawn != caster && !down && PawnReactions.Serious(pawn);
                 float healed = ApplyBlessToPawn(caster, pawn, Duration);
                 if (injured && healed > 0f) serious = true;
                 if (down && healed > 0f) (patients ??= new()).Add(pawn);
@@ -600,11 +602,11 @@ namespace MiliraXian.Characters.Neiyu
 
             if (affected <= 0)
             {
-                CultivationService.State(caster)?.Reactions.Offer(NeiyuReaction.StunnedSilent, use: NeiyuReactions.Scene.Battle, wait: 120);
+                CultivationService.State(caster)?.Reactions.Offer(ReactionFace.StunnedSilent, use: PawnReactions.Scene.Battle, wait: 120);
                 Messages.Message("MX_NL_NoHostileInRange".Translate(), caster, MessageTypeDefOf.RejectInput);
             }
-            else if (frenzy) CultivationService.State(caster)?.Reactions.Offer(NeiyuReaction.Giggle,
-                use: NeiyuReactions.Scene.Battle, wait: 180);
+            else if (frenzy) CultivationService.State(caster)?.Reactions.Offer(ReactionFace.Giggle,
+                use: PawnReactions.Scene.Battle, wait: 180);
         }
 
         private static bool ApplyToxin(Pawn pawn, float targetSeverity, float berserkChance)
@@ -1161,8 +1163,8 @@ namespace MiliraXian.Characters.Neiyu
                     NeiyuFlowerSwordSkillUtility.TrySetHediffDuration(v, ImpactDuration);
                 }
             }
-            if (!connected) CultivationService.State(caster)?.Reactions.Offer(NeiyuReaction.StunnedSilent,
-                use: NeiyuReactions.Scene.Battle, wait: 180);
+            if (!connected) CultivationService.State(caster)?.Reactions.Offer(ReactionFace.StunnedSilent,
+                use: PawnReactions.Scene.Battle, wait: 180);
         }
     }
     public class CompProperties_AbilityNeiyuSwordExecution : CompProperties_AbilityEffect
@@ -1390,35 +1392,25 @@ namespace MiliraXian.Characters.Neiyu
             Pawn caster = parent != null ? parent.pawn : null;
             Pawn victim = target.Pawn;
             Map map = caster != null ? caster.MapHeld : null;
-            if (caster == null || map == null || victim == null || victim.Destroyed || victim.Dead)
-            {
+            if (caster == null || !caster.Spawned || caster.Dead || victim == null || !victim.Spawned
+                || victim.Dead || victim.Map != map || !NeiyuFlowerSwordSkillUtility.IsHostile(caster, victim))
                 return;
-            }
 
             IntVec3 hitCell = victim.Position;
             NeiyuWeaponVisualHooks.Notify(caster, "SwordExecute_DashTipForward", hitCell, Props.dashWeaponScale, Props.dashWeaponAngle);
 
-            bool drawImpact = caster.Spawned && victim.Spawned && victim.Map == map;
-            Vector3 impact = default;
+            Vector3 impact = victim.DrawPos;
             Vector3 headOffset = default;
-            Vector3 forward = default;
-            if (caster.Spawned && victim.Spawned)
-            {
-                if (drawImpact)
-                {
-                    impact = victim.DrawPos;
-                    forward = AimDirection(caster, impact);
-                    if (victim.RaceProps.Humanlike && victim.story?.bodyType != null
-                        && victim.GetPosture() == PawnPosture.Standing && !victim.Crawling)
-                        headOffset = victim.Drawer.renderer.BaseHeadOffsetAt(victim.Rotation) * 0.72f;
-                }
-                caster.rotationTracker?.Face(victim.DrawPos);
-                caster.Drawer.Notify_MeleeAttackOn(victim);
-            }
+            Vector3 forward = AimDirection(caster, impact);
+            if (victim.RaceProps.Humanlike && victim.story?.bodyType != null
+                && victim.GetPosture() == PawnPosture.Standing && !victim.Crawling)
+                headOffset = victim.Drawer.renderer.BaseHeadOffsetAt(victim.Rotation) * 0.72f;
+            caster.rotationTracker?.Face(victim.DrawPos);
+            caster.Drawer.Notify_MeleeAttackOn(victim);
 
             NeiyuBeheadingPhase? phase = DecapitateTarget(caster, victim);
             CultivationService.State(caster)?.Reactions.ExecutionFinished(phase == NeiyuBeheadingPhase.HeadCut);
-            if (drawImpact && phase is { } outcome)
+            if (phase is { } outcome)
             {
                 if (outcome == NeiyuBeheadingPhase.HeadCut)
                     impact += headOffset;
@@ -1450,7 +1442,9 @@ namespace MiliraXian.Characters.Neiyu
             BodyPartRecord head = victim.health.hediffSet.GetNotMissingParts().FirstOrDefault(p => p.def == BodyPartDefOf.Head);
             if (head != null)
             {
-                victim.health.AddHediff(HediffDefOf.MissingBodyPart, head);
+                DamageInfo execution = new(DamageDefOf.ExecutionCut, 1f, 0f, -1f, caster, head, caster.equipment?.Primary?.def);
+                if (ExecutionGuard.TryNegate(victim, execution)) return null;
+                victim.health.AddHediff(HediffDefOf.MissingBodyPart, head, execution);
                 return NeiyuBeheadingPhase.HeadCut;
             }
 

@@ -10,7 +10,7 @@ namespace MiliraXian.Characters.Zhaoli
 {
     public class CompProperties_AbilityZhaoliDingshu : CompProperties_AbilityEffect
     {
-        public int markDurationTicks = 720000;
+        public int markDurationTicks = 3 * GenDate.TicksPerDay;
         public float overlayScale = 1.75f;
         public int pulseMoteIntervalTicks = 120;
 
@@ -18,6 +18,19 @@ namespace MiliraXian.Characters.Zhaoli
         {
             compClass = typeof(CompAbilityEffect_ZhaoliDingshu);
         }
+    }
+
+    public sealed class HediffCompProperties_DingshuMark : HediffCompProperties_Disappears
+    {
+        public HediffCompProperties_DingshuMark() => compClass = typeof(HediffComp_DingshuMark);
+    }
+
+    public sealed class HediffComp_DingshuMark : HediffComp_Disappears
+    {
+        // 尸体不推进健康状态。原版已保存添加刻和总时长，旧标记也可据此计算。
+        public int Remaining => disappearsAfterTicks - (Find.TickManager.TicksGame - parent.tickAdded);
+
+        public override void CompPostTick(ref float severityAdjustment) => ticksToDisappear = Remaining;
     }
 
     internal static class ZhaoliDingshuUtility
@@ -29,11 +42,10 @@ namespace MiliraXian.Characters.Zhaoli
 
         public static AbilityDef DingshuAbilityDef => DefDatabase<AbilityDef>.GetNamedSilentFail(DingshuAbilityDefName);
 
-        public static bool HasDeadRevivalLock(Pawn pawn)
+        public static bool RevivalLocked(Pawn pawn)
         {
-            if (ZhaoliPowerBalance.Sealed) return false;
-            HediffDef markDef = DingshuMarkHediffDef;
-            return pawn != null && pawn.Dead && markDef != null && (pawn.health?.hediffSet?.HasHediff(markDef) ?? false);
+            if (ZhaoliPowerBalance.Sealed || DingshuMarkHediffDef is not { } markDef) return false;
+            return pawn?.health?.hediffSet?.GetFirstHediffOfDef(markDef)?.TryGetComp<HediffComp_DingshuMark>()?.Remaining > 0;
         }
 
         public static void ApplyRevivalLock(Pawn pawn, int durationTicks)
@@ -45,8 +57,9 @@ namespace MiliraXian.Characters.Zhaoli
             }
 
             Hediff hediff = pawn.health.GetOrAddHediff(markDef);
+            hediff.tickAdded = Find.TickManager.TicksGame;
+            hediff.TryGetComp<HediffComp_DingshuMark>().SetDuration(durationTicks);
             pawn.health.Notify_HediffChanged(hediff);
-            (hediff as HediffWithComps)?.GetComp<HediffComp_Disappears>()?.SetDuration(durationTicks);
         }
 
         public static bool CanLinkRevivedPawn(Pawn caster, Pawn target, HediffComp_ZhaoliKarmaLinks linkComp, out string failureReason)
@@ -71,25 +84,7 @@ namespace MiliraXian.Characters.Zhaoli
                 return false;
             }
 
-            HediffComp_ZhaoliKarmaLinkTarget targetComp = ZhaoliKarmaUtility.GetLinkTargetComp(target);
-            if (targetComp != null && targetComp.Zhaoli != null && targetComp.Zhaoli != caster)
-            {
-                failureReason = "MX_ZL_LinkTargetAlreadyLinkedOther".Translate().ToString();
-                return false;
-            }
-
-            if (targetComp != null && targetComp.Zhaoli == caster)
-            {
-                return true;
-            }
-
-            if (linkComp.ActiveLinkCount >= linkComp.PropsLinks.maxLinks)
-            {
-                failureReason = "MX_ZL_LinkLimitReached".Translate().ToString();
-                return false;
-            }
-
-            return true;
+            return linkComp.CanAllocateLink(target, out failureReason);
         }
 
         public static bool TryFinalizeRevivalLink(Pawn caster, Pawn target, HediffComp_ZhaoliKarmaLinks linkComp, out string failureReason)
@@ -224,6 +219,13 @@ namespace MiliraXian.Characters.Zhaoli
         private bool openingPulseSpawned;
         private int lastPulseTick = -99999;
 
+        public override void PostExposeData()
+        {
+            base.PostExposeData();
+            Scribe_Values.Look(ref openingPulseSpawned, "zlDingshuOpeningPulse");
+            Scribe_Values.Look(ref lastPulseTick, "zlDingshuPulseTick", -99999);
+        }
+
         public override IEnumerable<Mote> CustomWarmupMotes(LocalTargetInfo target)
         {
             Pawn caster = parent?.pawn;
@@ -243,7 +245,11 @@ namespace MiliraXian.Characters.Zhaoli
         {
             if (!parent.Casting)
             {
-                openingPulseSpawned = false;
+                if (openingPulseSpawned)
+                {
+                    openingPulseSpawned = false;
+                    lastPulseTick = -99999;
+                }
                 return;
             }
 
@@ -260,6 +266,7 @@ namespace MiliraXian.Characters.Zhaoli
             }
 
             lastPulseTick = ticksGame;
+            if (!openingPulseSpawned) ZhaoliReactions.Get(caster)?.Concentrate();
             ZhaoliDingshuVisualUtility.SpawnPulse(caster, corpse, useStripe: !openingPulseSpawned);
             ZhaoliDingshuVisualUtility.SpawnReviveGlow(corpse, Props.overlayScale);
             openingPulseSpawned = true;
@@ -290,7 +297,7 @@ namespace MiliraXian.Characters.Zhaoli
                 return false;
             }
 
-            if (ZhaoliDingshuUtility.HasDeadRevivalLock(targetPawn))
+            if (ZhaoliDingshuUtility.RevivalLocked(targetPawn))
             {
                 if (throwMessages)
                 {
@@ -369,6 +376,7 @@ namespace MiliraXian.Characters.Zhaoli
             }
 
             ZhaoliDingshuUtility.ApplyRevivalLock(targetPawn, Props.markDurationTicks);
+            ZhaoliReactions.Get(caster)?.Revived(targetPawn);
             if (!ZhaoliDingshuUtility.TryFinalizeRevivalLink(caster, targetPawn, linkComp, out string failureReason) && caster.Faction == Faction.OfPlayer && !failureReason.NullOrEmpty())
             {
                 Messages.Message(failureReason, targetPawn, MessageTypeDefOf.NeutralEvent, historical: false);
@@ -447,7 +455,7 @@ namespace MiliraXian.Characters.Zhaoli
     {
         public static bool Prefix(Pawn pawn)
         {
-            return !ZhaoliDingshuUtility.HasDeadRevivalLock(pawn);
+            return pawn?.Dead != true || !ZhaoliDingshuUtility.RevivalLocked(pawn);
         }
     }
 }

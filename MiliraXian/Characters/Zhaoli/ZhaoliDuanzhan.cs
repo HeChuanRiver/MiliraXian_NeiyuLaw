@@ -322,6 +322,7 @@ namespace MiliraXian.Characters.Zhaoli
             }
 
             caster.rotationTracker?.FaceCell(targetCell);
+            ZhaoliReactions.Get(caster)?.BeginSlash(totalLockTicks);
             RefreshVisualState(caster);
             PlayChargeEffects(map, originCell);
             chargeFxPlayed = true;
@@ -549,6 +550,7 @@ namespace MiliraXian.Characters.Zhaoli
             HediffComp_ZhaoliMinghuo minghuoComp = GetActiveMinghuoComp(caster, weapon);
             float searchRadius = Mathf.Max(Props.impactRadius, Props.lineLengthCells + Props.lineWidthCells);
             HashSet<Pawn> targets = NeiyuFlowerSwordSkillUtility.CollectPawnsInRadius(map, center, searchRadius);
+            int contacts = 0;
 
             foreach (Pawn pawn in targets)
             {
@@ -568,6 +570,7 @@ namespace MiliraXian.Characters.Zhaoli
                 }
 
                 bool directLine = IsInsideDirectLine(center, pawn.Position, forward, Props.lineLengthCells, Props.lineWidthCells);
+                contacts++;
                 float damageAmount = Props.damageAmount * (directLine ? Mathf.Max(1f, Props.lineDamageMultiplier) : 1f);
                 ApplyPrimaryDamage(caster, pawn, weapon, damageAmount);
                 ApplyMinghuoDamage(caster, pawn, weapon, minghuoComp, damageAmount);
@@ -578,6 +581,7 @@ namespace MiliraXian.Characters.Zhaoli
                     caster.Drawer.Notify_MeleeAttackOn(pawn);
                 }
             }
+            ZhaoliReactions.Get(caster)?.AreaResult(contacts, slash: true);
         }
 
         private static bool IsInsideSlashArea(IntVec3 center, IntVec3 targetCell, Vector3 forward, float radius, float dotThreshold, float lineLength, float lineWidth)

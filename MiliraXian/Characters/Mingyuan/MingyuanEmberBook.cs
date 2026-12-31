@@ -156,6 +156,7 @@ public sealed partial class MingyuanEmberBook : HediffComp, IPerkEventListener
     }
     internal void NotifyCombat()
     {
+        if (!InCombat) Combat.EndCombat();
         lastCombatTick = Now;
     }
     internal void NotifyCast(Ability ability, LocalTargetInfo? target)
@@ -163,8 +164,8 @@ public sealed partial class MingyuanEmberBook : HediffComp, IPerkEventListener
         if (MingyuanPowerBalance.Sealed || Pawn.Dead) return;
         Combat.OnCast();
         if (!CanEarn) return;
-        if (target?.Pawn is { } victim && victim.HostileTo(Pawn)) NotifyCombat();
-        if (!InCombat && !Pawn.Drafted) return;
+        if (target?.Thing is { } victim && victim.HostileTo(Pawn)) NotifyCombat();
+        if (!InCombat) return;
         AdvanceTrials(EmberTrial.Cast);
         AdvanceTrials(EmberTrial.Combo, ability: ability.def);
         if (Config.mainSkills.Contains(ability.def) && Now >= nextCastRewardTick)
@@ -218,7 +219,7 @@ public sealed partial class MingyuanEmberBook : HediffComp, IPerkEventListener
 
     internal void NotifyShieldRepair(float actualHealed)
     {
-        if (!CanEarn || actualHealed <= 0f || !(InCombat || Pawn.Drafted)) return;
+        if (!CanEarn || actualHealed <= 0f || !InCombat) return;
         int before = Mathf.FloorToInt(repairedDamage / Math.Max(1f, Config.shieldRepairPerAsh));
         repairedDamage += actualHealed;
         int gained = Mathf.FloorToInt(repairedDamage / Math.Max(1f, Config.shieldRepairPerAsh)) - before;

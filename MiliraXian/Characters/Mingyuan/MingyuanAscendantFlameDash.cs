@@ -405,9 +405,10 @@ public class CompMingyuanAscendantFlameScorch : ThingComp
             data = new ScorchedCell { NextPulse = nextPulse ?? now + Mathf.Max(1, Props.pulseIntervalTicks) };
             cells.Add(cell, data);
         }
-        else if (data.Expires > expires) return;
+        // 重燃只更新来源和到期时间，同一格沿用原来的脉冲时刻。
+        else expires = Mathf.Max(data.Expires, expires);
         data.Caster = caster;
-        data.Duration = lifetime;
+        data.Duration = expires - now;
         data.Expires = expires;
         data.RenderedExpiry = expires + DurationBonusFor(data);
         meshDirty = true;

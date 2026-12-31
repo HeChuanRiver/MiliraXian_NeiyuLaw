@@ -965,10 +965,10 @@ namespace MiliraXian.Characters.Mingyuan
             invulnerableUntilTick = Find.TickManager.TicksGame + Mathf.Max(1, PropsBody.invulnerableTicks);
             MingyuanUtility.AddSelfBurn(Pawn, PropsBody.selfBurnOnHit);
 
-            Pawn attacker = dinfo.Instigator as Pawn;
-            if (attacker != null && attacker != Pawn && attacker.HostileTo(Pawn) && !attacker.Dead)
+            if (dinfo.Instigator?.HostileTo(Pawn) != true) return;
+            MingyuanEmberBook.For(Pawn)?.NotifyCombat();
+            if (dinfo.Instigator is Pawn { Dead: false } attacker && attacker != Pawn)
             {
-                MingyuanEmberBook.For(Pawn)?.NotifyCombat();
                 float reflected = Mathf.Max(1f, dinfo.Amount);
                 MingyuanUtility.ApplyTrueDamage(attacker, dinfo.Def ?? DamageDefOf.Burn, reflected, Pawn);
                 MingyuanUtility.AddLifeBurn(attacker, Pawn, PropsBody.reflectLifeBurnLayers);

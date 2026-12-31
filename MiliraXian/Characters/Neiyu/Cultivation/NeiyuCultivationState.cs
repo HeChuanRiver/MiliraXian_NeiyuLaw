@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 using MiliraXian.Characters.Common.PerkSystem;
+using MiliraXian.Characters.Common.Reactions;
 using RimWorld;
 using Verse;
 
@@ -56,12 +57,19 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
         {
             base.PostAdd(dinfo);
             if (!SuppressInitialGrant) InitializeNew();
+            if (pawn.Spawned) Reactions.Spawned();
         }
 
         public override void Notify_Spawned()
         {
             base.Notify_Spawned();
-            reactions?.Spawned();
+            Reactions.Spawned();
+        }
+
+        public override void PostRemoved()
+        {
+            pawn.Map?.GetComponent<MapComponent_ReactionBubbles>().Forget(pawn);
+            base.PostRemoved();
         }
 
         public override void PostTick()
@@ -96,7 +104,7 @@ namespace MiliraXian.Characters.Neiyu.Cultivation
             base.ExposeData();
             Scribe_Values.Look(ref schemaVersion, "mx_neiyu_cultivationSchema", 0);
             ExposeRhythm();
-            Reactions.ExposeData();
+            Reactions.ExposeData("ny");
             if (Scribe.mode == LoadSaveMode.PostLoadInit) RebuildProjection();
         }
 

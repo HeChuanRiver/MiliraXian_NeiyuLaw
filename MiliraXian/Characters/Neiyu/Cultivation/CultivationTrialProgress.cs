@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Verse;
+using MiliraXian.Characters.Common.Reactions;
 
 namespace MiliraXian.Characters.Neiyu.Cultivation;
 
@@ -42,7 +43,7 @@ public sealed partial class Hediff_NeiyuCultivation
             ProgressRevision++;
             if (trial != CultivationTrial.ColonyTime && progress[objective.Node] == objective.Target
                 && !HasMissingTrial(objective.Node))
-                Reactions.Offer(NeiyuReaction.Victory);
+                Reactions.Offer(ReactionFace.Victory);
             else if (trial != CultivationTrial.ColonyTime && objective.Target >= 4
                 && previous < objective.Target / 2 && progress[objective.Node] >= objective.Target / 2)
                 Reactions.InsightMoment();

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 在曲库中显示曲名，排除日常随机播放。 -->
+  <SongDef>
+    <defName>MXZL_XuanSi</defName>
+    <label>昭离 · 悬丝</label>
+    <clipPath>MiliraXianZhaoli/Battle/XuanSi</clipPath>
+    <playOnMap>false</playOnMap>
+    <tense>true</tense>
+  </SongDef>
+
+  <SongDef>
+    <defName>MXZL_LiDuan</defName>
+    <label>昭离 · 离断</label>
+    <clipPath>MiliraXianZhaoli/Battle/LiDuan</clipPath>
+    <playOnMap>false</playOnMap>
+    <tense>true</tense>
+  </SongDef>
+
+  <MusicTransitionDef>
+    <defName>MXZL_BattleMusic</defName>
+    <workerType>MiliraXian.Characters.Zhaoli.ZhaoliBattleTransition</workerType>
+    <sequence>MXZL_BattleMusic</sequence>
+    <priority>300</priority>
+    <overridesInterruptions>true</overridesInterruptions>
+  </MusicTransitionDef>
+
+  <MusicSequenceDef>
+    <defName>MXZL_BattleMusic</defName>
+    <workerType>MiliraXian.Characters.Zhaoli.ZhaoliBattleSequence</workerType>
+    <!-- 仅当目标曲目变化时重新进入本序列，让原版在同一音乐通道淡出再淡入。 -->
+    <nextSequence>MXZL_BattleMusic</nextSequence>
+    <loop>true</loop>
+    <fadeoutLastSongDuration>1.6</fadeoutLastSongDuration>
+    <fadeInDuration>1.8</fadeInDuration>
+    <overrideFadeout>0.75</overrideFadeout>
+    <pausedVolumeFactor>0.5</pausedVolumeFactor>
+  </MusicSequenceDef>
+</Defs>

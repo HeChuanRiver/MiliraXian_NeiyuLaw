@@ -75,7 +75,7 @@ public sealed partial class MingyuanEmberBook
 
     internal void ObserveOverburn(bool active)
     {
-        if (active && (Pawn.Drafted || InCombat) && CanEarn) AdvanceTrials(EmberTrial.Overburn);
+        if (active && InCombat && CanEarn) AdvanceTrials(EmberTrial.Overburn);
     }
 
     private void AdvanceTrials(EmberTrial trial, float amount = 1f, AbilityDef ability = null)
