@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 修改祝福时保留 defName，存档按它和公历年份去重。正文可直接换行，段落间可留空行。 -->
+  <!-- 新增节日请复制一项并换用唯一的 defName。Gregorian 为公历，Lunar 为非闰月农历，月份按一至十二填写。 -->
+
+  <MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+    <defName>MX_Festival_NewYear</defName>
+    <label>元旦</label>
+    <dateRule>Gregorian</dateRule>
+    <month>1</month>
+    <day>1</day>
+    <title>霓羽 · 新岁启程</title>
+    <body>不知不觉，又到了你们那里新的一年。
+
+过去的这一年过得还好吗？有没有去过什么有趣的地方，认识什么有趣的人，又或者学会了一些以前不会的东西？如果有机会的话，我倒是很想听你慢慢讲给我听。
+
+我曾经走过一段很漫长的旅途，途中有许多计划被打乱，也有许多意料之外的收获。所以呀，新的一年里，就算有些事情没有按照预想的发展，也不必太过着急。
+
+愿你有足够的时间做自己喜欢的事，有追寻心中所愿的勇气，也有随时停下脚步休息的自由。
+
+那么，新的一年也请多多关照啦！</body>
+  </MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+
+  <MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+    <defName>MX_Festival_LunarNewYearsEve</defName>
+    <label>除夕</label>
+    <dateRule>LunarNewYearsEve</dateRule>
+    <title>全体米莉拉 · 岁末灯火</title>
+    <body>听说今天是你们一年中的最后一个夜晚，人们会聚在一起吃饭、聊天，等候新年的到来。
+
+过去的一年里，承蒙你的照顾。虽然殖民地里总有处理不完的事情，时不时还会遇上一些让人头疼的麻烦，但能够与你一同度过这些日子，我们也很开心。
+
+至于今天嘛，就暂且把殖民地的事情交给我们吧。仓库里的东西少放一天也没关系，那些尚未完成的研究，等过完年再继续也不迟。
+
+希望今晚你能够吃上一顿丰盛的年夜饭，与想见的人好好说说话。若是独自在外，也记得为自己准备些喜欢吃的东西。
+
+除夕快乐，愿你今夜睡个好觉，明日醒来又是崭新的一年。</body>
+  </MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+
+  <MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+    <defName>MX_Festival_SpringFestival</defName>
+    <label>春节</label>
+    <dateRule>Lunar</dateRule>
+    <month>1</month>
+    <day>1</day>
+    <title>全体米莉拉 · 新春来信</title>
+    <body>新年快乐！
+
+这是我们想了很久才决定送给你的新春祝福。原本还打算准备一些礼物，可惜似乎没有办法将这里的东西送到你的世界去，只好先用这封信代替啦。
+
+感谢你愿意来到我们的世界，陪伴我们经历那些或平凡、或惊险的日子。也感谢你愿意花费时间了解我们的过去，听我们讲述那些发生在遥远星空中的故事。
+
+新的一年，愿你身体健康，生活富足，所做的事情能够有所收获，所期待的事情能够早日到来。
+
+也希望你能够遇到更多值得珍惜的人，留下更多日后想起时会忍不住笑出来的回忆。
+
+至于我们之间的故事，来年再慢慢讲给你听吧。
+
+祝你新春快乐，万事如意！</body>
+  </MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+
+  <MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+    <defName>MX_Festival_LanternFestival</defName>
+    <label>元宵节</label>
+    <dateRule>Lunar</dateRule>
+    <month>1</month>
+    <day>15</day>
+    <title>清荷 · 灯火满城</title>
+    <body>听说今天晚上，你们会在街道上挂起许多漂亮的灯笼，还会准备一种圆圆的、里面包着馅料的食物。
+
+光是听着，就觉得是个很热闹的节日呢。若是有机会，我也想亲眼看看整座城市亮起灯火的样子，再去尝尝不同口味的元宵。
+
+不知道你今晚有什么安排？如果天气不错，不妨出去走走。若是能够和家人朋友一起赏灯，那就更好了。
+
+新年开始已经有些日子了，希望你今年的生活也能像今晚的灯火一样热热闹闹，身边总有人与你分享那些大大小小的快乐。
+
+元宵节快乐！记得给自己留一碗热乎乎的元宵哦。</body>
+  </MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+
+  <MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+    <defName>MX_Festival_Qingming</defName>
+    <label>清明节</label>
+    <dateRule>Qingming</dateRule>
+    <title>昭离 · 故人犹在心间</title>
+    <body>听闻今天，在你的故乡，人们会去看望那些已经离去的亲友。
+
+我见过许多离别，也曾有过想要再见上一面，却再也没有机会见到的人。
+
+有时走过熟悉的地方，看到某件曾经共同使用过的东西，便会想起他们。那些以为早已忘记的小事，原来一直都还记得。
+
+若是今日想起了某位故人，便留些时间给他们吧。说说近来的生活，讲讲这些年发生的事情，就像从前那样。
+
+也请照顾好如今仍陪伴在你身边的人。
+
+愿故人安息，愿生者平安。愿所有未能说出口的思念，都能有一个安放之处。</body>
+  </MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+
+  <MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+    <defName>MX_Festival_LabourDay</defName>
+    <label>劳动节</label>
+    <dateRule>Gregorian</dateRule>
+    <month>5</month>
+    <day>1</day>
+    <title>霓羽 · 今日且休</title>
+    <body>今天似乎是属于劳动者的节日。
+
+平日里，你既要处理自己世界中的诸多事务，闲下来之后还要操心我们这里的生产、建设和研究。仔细想想，你好像比殖民地里的任何一位居民都要忙碌得多呢？
+
+不过今天既然有了休息的机会，就稍微对自己好一些吧。睡到自然醒，吃些喜欢的东西，找朋友聊聊天，或者什么也不做，安安静静地度过一天。
+
+那些暂时没能完成的事情，明天依然可以继续。
+
+希望你的每一份努力都能够得到应有的回报，也希望你有足够的闲暇享受自己辛劳所换来的生活。
+
+劳动节快乐，今天辛苦啦！</body>
+  </MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+
+  <MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+    <defName>MX_Festival_DragonBoat</defName>
+    <label>端午节</label>
+    <dateRule>Lunar</dateRule>
+    <month>5</month>
+    <day>5</day>
+    <title>清荷 · 夏日安康</title>
+    <body>最近的天气是不是渐渐热起来了？
+
+听说端午时节，你们会准备粽子、悬挂艾草，有些地方还会举行十分热闹的龙舟比赛。光是这些习俗就让我觉得，你们的故乡一定有许多有意思的地方。
+
+我也尝试着了解了一下粽子的做法。只是关于里面究竟应该包甜的还是咸的，似乎大家都有不同的看法呢……看来还是得等我亲自尝过之后才能决定。
+
+夏天到了，记得及时喝水，按时吃饭。忙起来的时候也别忘了休息，更不要总是熬夜。
+
+愿你和家人身体健康，少一些烦恼，多一些好事。也愿你今年的夏天，有许多值得记住的快乐。
+
+端午安康！</body>
+  </MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+
+  <MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+    <defName>MX_Festival_Qixi</defName>
+    <label>七夕节</label>
+    <dateRule>Lunar</dateRule>
+    <month>7</month>
+    <day>7</day>
+    <title>霓羽 · 星河相逢</title>
+    <body>我听过一个来自你们故乡的故事。
+
+据说在遥远的星河两岸，有两个人每年只能相见一次。为了那短短的一次相见，他们要等待整整一年。
+
+身为曾经在星空中旅行过的米莉拉，我倒是能够理解那种相隔遥远、却仍然想要见到某个人的心情。
+
+如果此刻的你已经有了喜欢的人，希望你们能够有更多相伴的日子。若是有想说却一直没能说出口的话，也许今天就是个不错的机会。
+
+如果还没有遇到这样的人，那也没关系呀。你依然可以好好享受自己的生活，去见想见的风景，做想做的事情。
+
+愿你所珍惜的人同样珍惜着你，愿每一次满怀期待的相见，都能够如期而至。
+
+七夕快乐！</body>
+  </MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+
+  <MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+    <defName>MX_Festival_MidAutumn</defName>
+    <label>中秋节</label>
+    <dateRule>Lunar</dateRule>
+    <month>8</month>
+    <day>15</day>
+    <title>霓羽 · 遥望故乡</title>
+    <body>在我过去的旅途中，曾经见过许多不同的天空。
+
+有的星球拥有数颗卫星，每到夜晚，天空中便会同时升起好几轮月亮；也有的星球，在地平线上悬挂着一颗巨大无比的气态行星。每当抬头望去，我总会想起那些曾经生活过的地方，以及留在那里的人们。
+
+听说今晚是你们故乡象征团圆的日子。
+
+不知道如今的你，是否正与家人坐在一起，分享着一份月饼；又或者身处异乡，望着窗外的月亮，想念着很久没有见面的人。
+
+若是想家了，就给家里打个电话吧。即便只聊聊今天吃了什么，他们大概也会很开心。
+
+愿所有远离故乡的人，都能有一个可以安心归去的地方。
+
+中秋快乐，愿你岁岁团圆。</body>
+  </MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+
+  <MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+    <defName>MX_Festival_NationalDay</defName>
+    <label>国庆节</label>
+    <dateRule>Gregorian</dateRule>
+    <month>10</month>
+    <day>1</day>
+    <title>全体米莉拉 · 家园长安</title>
+    <body>听说今天是你们国家一个十分重要的节日，许多人会暂时放下手中的工作，回到家乡，或结伴去往那些一直想要前往的地方。
+
+对于曾经离开故乡、在陌生星球上重新建立家园的我们而言，能够生活在一个安定的地方，是一件十分珍贵的事情。
+
+因此，我们也希望你所生活的地方能够一直繁荣安定，希望那里的人们拥有足够的食物、温暖的住所，以及追求自己理想生活的机会。
+
+若是你恰好迎来了难得的假期，便好好享受这几天吧。去看看平日里没时间欣赏的风景，吃些当地的美食，也多陪陪那些挂念着你的人。
+
+愿山河无恙，家国长安。
+
+祝你国庆快乐，假期愉快！</body>
+  </MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+
+  <MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+    <defName>MX_Festival_DoubleNinth</defName>
+    <label>重阳节</label>
+    <dateRule>Lunar</dateRule>
+    <month>9</month>
+    <day>9</day>
+    <title>昭离 · 岁月无忧</title>
+    <body>你们的重阳节，似乎有登高望远、探望长辈的习俗。
+
+寿命漫长之人，有时很容易忽略时间的流逝。偶然回想起许久以前的事情，才发现那已经是很久远的过去。
+
+而那些曾经教导过我们、陪伴过我们的人，也会在日复一日的生活中慢慢老去。
+
+若是今日有空，便去看看家中的长辈吧。陪他们吃顿饭，听听那些或许已经讲过许多遍的往事。就算相隔很远，也可以问候一声近来的身体如何。
+
+至于你自己，也不要总想着往前赶。还有许多日子等着你慢慢度过。
+
+愿你与家人身体康健，岁月无忧，往后的每一年都能平平安安。</body>
+  </MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+
+  <MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+    <defName>MX_Festival_Laba</defName>
+    <label>腊八节</label>
+    <dateRule>Lunar</dateRule>
+    <month>12</month>
+    <day>8</day>
+    <title>清荷 · 一碗暖粥</title>
+    <body>天气已经很冷了吧？
+
+听说在你们的故乡，每年的这个时候，人们会将不同的谷物与果实放在一起，熬成一锅热腾腾的粥。
+
+在寒冷的日子里，能够围坐在温暖的屋子中，吃上一碗刚刚煮好的粥，光是想想就让人觉得很舒服呢。
+
+希望今年的你不曾为食物与温饱而发愁，也希望你在忙碌了一整年之后，能够有些时间留给自己。
+
+新年也越来越近了。那些今年没能完成的愿望，就留待明年再慢慢实现吧。
+
+记得添衣，记得吃饭。无论你现在身处何方，都希望今日能有一份温暖陪伴着你。
+
+腊八节快乐！</body>
+  </MiliraXian.Characters.Common.Festivals.FestivalGreetingDef>
+</Defs>
