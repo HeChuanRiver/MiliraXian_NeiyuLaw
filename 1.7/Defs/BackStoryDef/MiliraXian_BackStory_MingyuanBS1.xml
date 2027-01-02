@@ -3,9 +3,9 @@
 
     <AlienRace.AlienBackstoryDef>
         <defName>MiliraXian_BackStoryChild_Mingyuan_BS1</defName>
-        <title>米莉拉精英贵族</title>
+        <title>精英贵族</title>
         <titleShort>精英贵族</titleShort>
-        <description>&#x200B;</description>
+        <description>[PAWN_nameDef]出身于米莉拉贵族之家。她从小就跟着长辈学习礼仪和政务。尽管家乡已太平多年，家里对她的武艺仍要求很严。除了练习射击和格斗，她还得学会在荒野中独自求生。</description>
         <slot>Childhood</slot>
         <skillGains>
             <Shooting>5</Shooting>
@@ -32,9 +32,9 @@
 
     <AlienRace.AlienBackstoryDef>
         <defName>MiliraXian_BackStoryAdult_Mingyuan_BS1</defName>
-        <title>米莉拉异界生还者</title>
+        <title>异界生还者</title>
         <titleShort>异界生还者</titleShort>
-        <description>&#x200B;</description>
+        <description>一个来历不明的超凡机械智能将[PAWN_nameDef]的家园拖入异空间，投下了成群的战争兽。为了活下去，她学会了用异界火灼烧自己的身体，在短时间内释放大量生命能量。最终，她用这股火焰烧开了一道空间裂隙，逃了出来。&#10;&#10;回来后，她曾跟随一群米莉拉寻找“霁”。她原想过几天安稳日子，却始终忘不了与战争兽厮杀的那些年。后来，她离开了队伍，独自流浪。</description>
         <slot>Adulthood</slot>
         <skillGains>
             <Shooting>30</Shooting>
